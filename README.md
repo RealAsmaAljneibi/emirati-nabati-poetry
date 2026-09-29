@@ -16,21 +16,14 @@ Masoud (traditional Nabati poetry expert and educator).
 - **Phase 3** — post-graduation production/scale (not started).
 
 ## Status
-Structural scaffolding only, set up 2026-09-29. `AGENTS.md`, `.agents/skills/`, and the
-docs/ skeleton files are placeholders pending a dedicated agent session run from
-`docs/Global_Skill_Prompt.docx`. See that file's own "How to use" section before running it
-— it also expects a few inputs not yet in this repo (see below).
+`extract_poems.py` is verified working end-to-end against the current layout (see "Running
+the extraction script" below). `AGENTS.md`, `.agents/skills/`, and the docs/ skeleton files
+are still placeholders — `docs/Global_Skill_Prompt.docx` is on hold for now, not being run.
 
 Milestones, budgets, and task-level tracking live in
-`docs/rights/Emirati_Poetry_Capstone_Tracker.xlsx` (Milestones sheet). Current extraction
-progress: `data/processed/DS01_poems_sample.xlsx` has 365 poems (ZAY 225, MIT 127, TAN 13
-partial; MAJ not yet run). See `RIGHTS.md` for a known book-ID citation bug in that file.
-
-### Inputs still missing for the Global Skill Prompt session
-Per `docs/Global_Skill_Prompt.docx` §2, these are expected under `docs/inputs/` but do not
-exist in this repo yet: `MAAI7601_syllabus.pdf`, `Nabati_All_Needs.xlsx`, `segment_map.html`,
-`architecture_blueprint.*`. The prompt is tolerant of missing files ("if a file is missing,
-say so and continue") but the session will do better work with them present.
+`docs/rights/Emirati_Poetry_Capstone_Tracker.xlsx` (Milestones sheet). `data/processed/`
+holds the extraction output (git-ignored). The previous `BK-002` mislabeling of Zayed vol. 2
+poems (should be `BK-001`) is fixed in `extract_poems.py`; see `RIGHTS.md`.
 
 ## Repository layout
 ```
@@ -38,26 +31,28 @@ AGENTS.md, CLAUDE.md, GEMINI.md   pending — written by the Global Skill Prompt
 .agents/skills/                    canonical skills folder
 .claude/skills -> .agents/skills   symlink for Claude Code
 docs/
-  inputs/        binding/reference docs for the Global Skill Prompt session
+  inputs/        binding/reference docs for the (currently on-hold) Global Skill Prompt session
   decisions/     ADR template + future ADRs
+  diwans/        git-ignored. Book source files, one folder per book ID (BK-001 ... BK-008)
   rights/        rights tracker, permission emails, per-book rights-evidence photos
   knowledge/     Nabati prosody/vocabulary notes, per-book poem counts
   expert-rulings.md, glossary.md, ai-use-log.md
   ip/innovation-ledger.md
   Global_Skill_Prompt.docx
-data/            git-ignored — see RIGHTS.md. raw/ (one folder per book ID), interim/, processed/
-src/             extraction pipeline package (Step 2 — not yet converted from extract_poems.py)
+data/            git-ignored — see RIGHTS.md. interim/, processed/ (extraction output)
+src/             extraction pipeline package (not yet converted from extract_poems.py)
 tests/guardrails/   L1 ethics/rights tests (not yet written)
 notebooks/, reports/
-extract_poems.py, README_extract_poems.md   current (pre-Step 2) extraction script + its own README
+extract_poems.py, README_extract_poems.md   extraction script + its own README
 requirements.txt, Makefile, RIGHTS.md, .gitignore
 ```
 
-## Running the current extraction script
-See `README_extract_poems.md`. Note: it currently expects a flat source folder (e.g.
-`diwans/`) with hardcoded filenames; those files now live under `data/raw/BK-xxx/`, so the
-script needs a path update before `make extract` will actually run (tracked as a Step 2
-TODO in the Makefile).
+## Running the extraction script
+See `README_extract_poems.md`. `python3 extract_poems.py` (or `make extract`) reads
+`docs/diwans/BK-xxx/` and writes `data/processed/DS01_poems.xlsx` — verified working for all
+four sources (zayed, mitrif, tannaf, majidi). `pytesseract` is required for the two OCR
+sources (tannaf, majidi); install it plus system deps per `README_extract_poems.md` §1 if
+missing. Full Tannaf OCR takes ~20–40 min; use `--pages` to test a range first.
 
 ## Standing rules (apply everywhere in this repo)
 - Never write, invent, complete or paraphrase Nabati verse — not in code, data, tests,

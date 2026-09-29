@@ -8,14 +8,14 @@ Reads the permitted books and writes ONE Excel workbook with the DS01 columns:
   sheet "hemistichs": hemistich_id, poem_id, bayt_no, position(sadr|ajuz), original_text
   sheet "review"    : poems that need a human look (odd line count, empty title...)
 
-Sources (put them all in one folder, default ./diwans):
-  zayed   -> "دراسة تحليلية٢.docx" (Zayed vol.2 - real 3-cell tables, exact)   [no OCR]
-  mitrif  -> '02 Bin Mitrif Poetry.pdf'  (text layer, reversed - repaired) [no OCR]
-  tannaf  -> '01 Bin Tannaf Poetry.pdf'  (broken fonts -> OCR)
-  majidi  -> 'The Poems of Al-Majidi.pdf' (broken fonts -> OCR)
+Sources (one folder per book ID under --src, default ./docs/diwans):
+  zayed   -> BK-001/BK001_dirasa-tahliliya-vol2.docx (Zayed vol.2 - real 3-cell tables, exact)   [no OCR]
+  mitrif  -> BK-007/BK007_bin-mitrif-poetry.pdf  (text layer, reversed - repaired) [no OCR]
+  tannaf  -> BK-006/BK006_bin-tannaf-poetry.pdf  (broken fonts -> OCR)
+  majidi  -> BK-005/BK005_poems-of-al-majidi.pdf (broken fonts -> OCR)
 
 Usage:
-  python3 extract_poems.py --src diwans --out DS01_poems.xlsx
+  python3 extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx
   python3 extract_poems.py --only zayed mitrif          # skip the OCR books
   python3 extract_poems.py --pages tannaf=17-40         # test a page range
 
@@ -29,17 +29,18 @@ from docx import Document
 from openpyxl import Workbook
 
 # ------------------------------------------------------------------ config
+# Paths are relative to --src (default docs/diwans), one folder per book ID.
 SOURCES = {
-    "zayed":  dict(file="دراسة تحليلية٢.docx", prefix="ZAY", poet="زايد بن سلطان آل نهيان",
-                   region="Abu Dhabi", era="modern", ref="BK-002 (vol. 2)",
+    "zayed":  dict(file="BK-001/BK001_dirasa-tahliliya-vol2.docx", prefix="ZAY", poet="زايد بن سلطان آل نهيان",
+                   region="Abu Dhabi", era="modern", ref="BK-001 (vol. 2)",
                    permission="Tier1-RAG-only"),
-    "mitrif": dict(file="02 Bin Mitrif Poetry.pdf", prefix="MIT", poet="خليفة بن مترف",
+    "mitrif": dict(file="BK-007/BK007_bin-mitrif-poetry.pdf", prefix="MIT", poet="خليفة بن مترف",
                    region="Abu Dhabi", era="19th-20th c.", ref="BK-007",
                    permission="Tier1-RAG-only"),
-    "tannaf": dict(file="01 Bin Tannaf Poetry.pdf", prefix="TAN", poet="راشد بن طناف",
+    "tannaf": dict(file="BK-006/BK006_bin-tannaf-poetry.pdf", prefix="TAN", poet="راشد بن طناف",
                    region="Ajman", era="19th-20th c.", ref="BK-006",
                    permission="Tier1-RAG-only"),
-    "majidi": dict(file="The Poems of Al-Majidi.pdf", prefix="MAJ", poet="ابن ظاهر (الماجدي)",
+    "majidi": dict(file="BK-005/BK005_poems-of-al-majidi.pdf", prefix="MAJ", poet="ابن ظاهر (الماجدي)",
                    region="", era="", ref="BK-005",
                    permission="Tier1-RAG-only"),
 }
@@ -288,8 +289,8 @@ def assign_split(key):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default="diwans")
-    ap.add_argument("--out", default="DS01_poems.xlsx")
+    ap.add_argument("--src", default="docs/diwans")
+    ap.add_argument("--out", default="data/processed/DS01_poems.xlsx")
     ap.add_argument("--only", nargs="*", choices=list(SOURCES))
     ap.add_argument("--pages", nargs="*", default=[], help="e.g. tannaf=17-40")
     a = ap.parse_args()

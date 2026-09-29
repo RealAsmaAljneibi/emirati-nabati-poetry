@@ -1,10 +1,7 @@
 .PHONY: extract test check-counts
 
-# TODO(Step 2): extract_poems.py currently reads a flat source folder (e.g. --src diwans)
-# with hardcoded filenames. Now that books live under data/raw/BK-xxx/, the script needs
-# updating before this target will actually run. Keep its extraction behaviour unchanged.
 extract:
-	python3 extract_poems.py --src data/raw --out data/processed/DS01_poems.xlsx
+	python3 extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx
 
 test:
 	pytest tests/

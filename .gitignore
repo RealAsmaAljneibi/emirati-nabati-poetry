@@ -1,5 +1,6 @@
-# Rights: raw/interim/processed data and rights evidence are never committed. See RIGHTS.md.
+# Rights: book source files, extracted data, and rights evidence are never committed. See RIGHTS.md.
 data/
+docs/diwans/
 docs/rights/photos/
 docs/rights/*.eml
 
