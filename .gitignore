@@ -1,0 +1,21 @@
+# Rights: raw/interim/processed data and rights evidence are never committed. See RIGHTS.md.
+data/
+docs/rights/photos/
+docs/rights/*.eml
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Word / Excel lock files
+~$*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Env
+.env

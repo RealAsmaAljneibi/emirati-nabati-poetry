@@ -1,0 +1,9 @@
+# extract_poems.py (Step 2 will move this into src/)
+pdfplumber
+python-docx
+openpyxl
+pytesseract
+pillow
+
+# System dependencies (not pip-installable), macOS:
+#   brew install tesseract tesseract-lang poppler
