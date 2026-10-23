@@ -22,7 +22,7 @@ Usage:
 Needs: pip install pdfplumber python-docx openpyxl pytesseract pillow
        brew install tesseract tesseract-lang poppler      (Mac)
 """
-import argparse, collections, hashlib, os, re, subprocess, tempfile, unicodedata
+import argparse, collections, difflib, hashlib, os, re, subprocess, tempfile, unicodedata
 
 import pdfplumber
 from docx import Document
@@ -39,7 +39,8 @@ SOURCES = {
                    permission="cleared"),
     "tannaf": dict(file="BK-006/BK006_bin-tannaf-poetry.pdf", prefix="TAN", poet="راشد بن طناف",
                    region="Ajman", era="19th-20th c.", ref="BK-006",
-                   permission="cleared"),
+                   permission="cleared",
+                   phase1_use=False),
     "majidi": dict(file="BK-005/BK005_poems-of-al-majidi.pdf", prefix="MAJ", poet="ابن ظاهر (الماجدي)",
                    region="", era="", ref="BK-005",
                    permission="cleared"),
@@ -65,6 +66,12 @@ def norm_key(s):
     return re.sub(r"[^ء-ي ]", "", s)
 
 
+def normalise_hemistich(s):
+    """normalised_text: ONLY strips tatweel (kashida, U+0640). original_text is never touched, because
+    kasr spans index into it."""
+    return s.replace("\u0640", "")
+
+
 def page_range(spec, n):
     if not spec:
         return range(n)
@@ -78,6 +85,7 @@ class Poem:
         self.bayts = []
         self.notes = []
         self.flags = []
+        self.loose = []
         self.pg = None
 
 
@@ -86,13 +94,47 @@ def read_zayed(path, pages=None):
     from docx.table import Table
     from docx.text.paragraph import Paragraph
     doc = Document(path)
+    body = list(doc.element.body.iterchildren())
+
+    def lines_of(p):
+        return [x.strip() for x in p.text.split("\n") if x.strip()]
+
+    def is_h3(p):
+        return p.style.name.lower().startswith("heading 3") and p.text.strip()
+
+    # Poet-attribution lines seen under real Heading 3 titles. A "title \n poet" paragraph in ANY
+    # style whose second line is one of these is a poem heading too (the book misses the style on a few).
+    poet_lines = set()
+    for el in body:
+        if el.tag.endswith("}p"):
+            p = Paragraph(el, doc)
+            if is_h3(p) and len(lines_of(p)) > 1:
+                poet_lines.add(" ".join(clean_line(lines_of(p)[1]).split()))
+
+    def heading_parts(p):
+        ls = lines_of(p)
+        if is_h3(p):
+            return ls
+        if p.style.name.lower().startswith("heading"):
+            return None                                   # chapter / section headings are not poems
+        if len(ls) == 2 and " ".join(clean_line(ls[1]).split()) in poet_lines:
+            return ls
+        return None
+
     poems, cur = [], None
-    for el in doc.element.body.iterchildren():
+    for el in body:
         tag = el.tag.split("}")[1]
         if tag == "p":
             p = Paragraph(el, doc)
-            if p.style.name.lower().startswith("heading 3") and p.text.strip():
-                parts = [x.strip() for x in p.text.split("\n") if x.strip()]
+            parts = heading_parts(p)
+            if parts:
+                # a poem whose title and poet name were typed as two separate Heading 3 paragraphs:
+                # title only, nothing under it yet, followed by a one-line heading -> that is the poet
+                if (len(parts) == 1 and cur is not None and not cur.poet and not cur.bayts
+                        and not cur.loose and is_h3(p)):
+                    cur.poet = clean_line(parts[0])
+                    cur.flags.append("title and poet were separate headings (merged)")
+                    continue
                 cur = Poem(clean_line(parts[0]), clean_line(parts[1]) if len(parts) > 1 else "", "zayed")
                 cur.loose = []
                 poems.append(cur)
@@ -234,43 +276,123 @@ def read_tannaf(path, pages=None):
             for top, ws in lines:
                 if sum(len(w[3]) for w in ws) < 6:
                     continue
-                gaps = [(ws[i][0] - (ws[i + 1][0] + ws[i + 1][1]), i) for i in range(len(ws) - 1)]
-                cand = [g for g in gaps
-                        if abs((ws[g[1]][0] + ws[g[1] + 1][0] + ws[g[1] + 1][1]) / 2 - W * 0.5) < W * 0.2]
-                if cand and max(cand)[0] > W * 0.03:
-                    i = max(cand)[1]
-                    cur.bayts.append((join(ws[:i + 1]), join(ws[i + 1:])))
+                if re.match(r"^\(?\d+\)?\s", join(ws)) and ":" in join(ws):
+                    continue                                    # numbered footnote glossing a word
+                split = _tannaf_split(ws)
+                if split:
+                    cur.bayts.append((join(split[0]), join(split[1])))
                 else:
                     cur.bayts.append((join(ws), ""))
                     cur.flags.append(f"no column gap p{pn+1}")
+    poems = [p for p in poems if not norm_key(p.title).startswith("فهرس")]     # the book's own index page
+    return _tannaf_drop_repeats(poems)
+
+
+def _tannaf_split(ws):
+    """Split an OCR line (words right-to-left) into (sadr words, ajuz words) at the widest gap in its
+    middle half, if that gap is clearly wider than the normal word gap; else None."""
+    if len(ws) < 4:
+        return None
+    right, left = ws[0][0] + ws[0][1], ws[-1][0]
+    ext = right - left
+    gaps = [(ws[i][0] - (ws[i + 1][0] + ws[i + 1][1]), i) for i in range(len(ws) - 1)]
+    cand = [g for g in gaps if 0.25 * ext <= right - ws[g[1]][0] <= 0.75 * ext]
+    if not cand:
+        return None
+    g, i = max(cand)
+    rest = sorted(x for x, j in gaps if j != i)
+    typical = rest[len(rest) // 2] if rest else 0
+    if g < max(25, 1.8 * typical):
+        return None
+    return ws[:i + 1], ws[i + 1:]
+
+
+def _tannaf_drop_repeats(poems):
+    """The book prints some poems twice (near the end). Keep the first printing: a later poem is a
+    repeat if an earlier one has the same title AND an almost identical opening."""
+    def opening(p):
+        return norm_key(" ".join(s + j for s, j in p.bayts[:3]))
+    kept = []
+    for p in poems:
+        t = norm_key(p.title)
+        dup = any(norm_key(q.title) == t and
+                  difflib.SequenceMatcher(None, opening(q), opening(p)).ratio() >= 0.6 for q in kept)
+        if dup:
+            continue
+        kept.append(p)
+    return kept
     return poems
 
 
 # ------------------------------------------------------------------ MAJIDI (OCR, hemistichs one per line)
+# Only the numbered poems ("القصيدة الأولى" ...) are poems. Other bold headings (chapters, forewords,
+# lists of incomplete poems) only END the previous poem; their prose is not collected.
+ORDINALS = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة",
+            "التاسعة", "العاشرة", "الحادية عشرة", "الثانية عشرة", "الثالثة عشرة", "الرابعة عشرة",
+            "الخامسة عشرة", "السادسة عشرة"]
+_ORD_KEYS = sorted(((norm_key(o), i + 1) for i, o in enumerate(ORDINALS)), key=lambda x: -len(x[0]))
+
+
+def _ordinal_of(title):
+    """ordinal number named in an OCR'd 'القصيدة <ordinal>' title, or None if lost/damaged"""
+    k = norm_key(title).strip()
+    k = re.sub(r"^القصيده\s*", "", k)
+    for key, n in _ORD_KEYS:
+        if k.startswith(key):
+            return n
+    return None
+
+
+def _is_majidi_poem(title):
+    k = norm_key(title).strip()
+    return k.startswith("القصيده") or k.startswith("قصيده بنت")
+
+
 def read_majidi(path, pages=None):
     poems, cur = [], None
     with pdfplumber.open(path) as pdf:
         for pn in page_range(pages, len(pdf.pages)):
             pg = pdf.pages[pn]
             bold = [c for c in pg.chars if "Bold" in c["fontname"] and round(c["size"]) == 11]
-            body = [c for c in pg.chars if "Light" in c["fontname"]]
-            if not body and not bold:
-                continue
+            body = [c for c in pg.chars if "Light" in c["fontname"] and round(c["size"]) >= 10]
+            if any(round(c["size"]) >= 14 for c in pg.chars):
+                cur = None                                   # big chapter/appendix title: verse is over
+            if (not body and not bold) or (not bold and cur is None):
+                continue                                     # nothing to read, or prose outside any poem
             img, data = ocr_page(path, pn, psm=4)
             sc = img.height / pg.height
             lines = ocr_lines(data)
             if bold:
                 bt, bb = min(c["top"] for c in bold) * sc, max(c["bottom"] for c in bold) * sc
                 tl = [l for l in lines if bt - 12 <= l[0] <= bb + 12]
-                cur = Poem(clean_line(" ".join(join(ws) for _, ws in tl)), "", "majidi")
-                cur.pg = pn; cur.hem = []; poems.append(cur)
+                title = clean_line(" ".join(join(ws) for _, ws in tl))
                 lines = [l for l in lines if l[0] > bb + 12]
+                if _is_majidi_poem(title):
+                    cur = Poem(title, "", "majidi")
+                    cur.pg = pn; cur.hem = []; poems.append(cur)
+                else:
+                    cur = None
             if cur is None:
                 continue
             for top, ws in lines:
                 txt = join(ws)
                 if len(txt) > 5 and not re.fullmatch(r"[\d\s]+", txt):
                     cur.hem.append(txt)
+    # repair damaged titles from position: numbered poems run 1..n inside a section
+    prev = 0
+    for p in poems:
+        if norm_key(p.title).startswith("قصيده بنت"):
+            p.title = "قصيدة بنت ابن ظاهر"
+            continue
+        n = _ordinal_of(p.title)
+        if n is None or not (n == 1 or n > prev):
+            inferred = prev + 1
+            p.flags.append(f"title repaired from position (OCR read {p.title!r})")
+            n = inferred
+        elif p.title != "القصيدة " + ORDINALS[n - 1]:
+            p.flags.append(f"title cleaned (OCR read {p.title!r})")
+        p.title = "القصيدة " + ORDINALS[n - 1]
+        prev = n
     for p in poems:
         h = p.hem
         if len(h) % 2:
@@ -300,8 +422,8 @@ def main():
     ws_p = wb.active; ws_p.title = "poems"
     ws_h = wb.create_sheet("hemistichs"); ws_r = wb.create_sheet("review")
     ws_p.append(["poem_id", "group_id", "title", "poet", "era", "region", "source_type", "source_ref",
-                 "permission", "raw_text", "n_abyat", "split"])
-    ws_h.append(["hemistich_id", "poem_id", "bayt_no", "position", "original_text"])
+                 "permission", "raw_text", "n_abyat", "split", "phase1_use"])
+    ws_h.append(["hemistich_id", "poem_id", "bayt_no", "position", "original_text", "normalised_text"])
     ws_r.append(["poem_id", "title", "n_abyat", "issue"])
     seen = {}
     for name in (a.only or SOURCES):
@@ -319,10 +441,11 @@ def main():
             gid = seen.setdefault(key, pid) if key else pid
             sref = cfg["ref"] + (f", pdf p.{p.pg + 1}" if p.pg is not None else "")
             ws_p.append([pid, gid, p.title, p.poet or cfg["poet"], cfg["era"], cfg["region"], "book",
-                         sref, cfg["permission"], raw, len(p.bayts), assign_split(gid)])
+                         sref, cfg["permission"], raw, len(p.bayts), assign_split(gid),
+                         cfg.get("phase1_use", True)])
             for b, (s, j) in enumerate(p.bayts, 1):
-                ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s])
-                ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j])
+                ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s, normalise_hemistich(s)])
+                ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])
             issues = list(dict.fromkeys(p.flags))
             if not p.title: issues.append("empty title")
             if len(p.bayts) < 2: issues.append("fewer than 2 abyat")

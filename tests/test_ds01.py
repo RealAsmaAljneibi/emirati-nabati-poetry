@@ -41,7 +41,8 @@ def spec_columns(table):
 
 @needs_ds01
 def test_poems_columns_match_spec(ds01):
-    assert ds01["poems_cols"] == [c for c, _ in spec_columns("poems.jsonl")]
+    spec = [c for c, _ in spec_columns("poems.jsonl")]
+    assert ds01["poems_cols"] == spec + ["phase1_use"]  # phase1_use: project flag, not in the spec
 
 
 @needs_ds01
@@ -114,3 +115,10 @@ def test_split_is_deterministic_and_valid():
 
 def test_all_sources_are_cleared():
     assert {c["permission"] for c in extract_poems.SOURCES.values()} == {"cleared"}
+
+
+@needs_ds01
+def test_original_text_is_kept_and_tatweel_only_stripped_in_normalised(ds01):
+    for h in ds01["hemistichs"]:
+        assert "\u0640" not in (h["normalised_text"] or "")
+        assert (h["normalised_text"] or "") == (h["original_text"] or "").replace("\u0640", "")
