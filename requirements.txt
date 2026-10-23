@@ -7,3 +7,4 @@ pillow
 
 # System dependencies (not pip-installable), macOS:
 #   brew install tesseract tesseract-lang poppler
+pytest
