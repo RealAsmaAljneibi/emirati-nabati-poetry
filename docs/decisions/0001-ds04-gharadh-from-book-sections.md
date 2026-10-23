@@ -3,6 +3,9 @@
 Date: 2026-09-29
 Status: Accepted (provisional — open TODO(expert) items below)
 
+**Status: parked until Dec 2026 (capstone).** DS04 is outside the Phase 1 (Nov 2026) scope approved by the
+professor. No further matching work until then; the open TODO(expert) items below stay open.
+
 ## Context
 DS04 (`docs/inputs/Emirati_Poetry_Datasets_Spec2.xlsx`, sheet "DS04 Poem labels") calls for
 gharadh (theme) labels per poem, sourced from "your expert." Independently,
