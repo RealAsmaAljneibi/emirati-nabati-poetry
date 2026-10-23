@@ -1,16 +1,17 @@
-.PHONY: extract gharad test check-counts
+PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+.PHONY: extract gharadh test check-counts
 
 extract:
-	python3 extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx
+	$(PY) extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx
 
-# DS04 gharad taxonomy + labels, built from the books' own sections. Requires `extract`
+# DS04 gharadh taxonomy + labels, built from the books' own sections. Requires `extract`
 # to have been run first (reads data/processed/DS01_poems.xlsx). See
-# docs/decisions/0001-ds04-gharad-from-book-sections.md.
-gharad:
-	python3 build_ds04_gharad.py
+# docs/decisions/0001-ds04-gharadh-from-book-sections.md.
+gharadh:
+	$(PY) build_ds04_gharadh.py
 
 test:
-	pytest tests/
+	$(PY) -m pytest tests/
 
 # TODO(Step 2): write a script that compares data/processed/DS01_poems.xlsx poem counts
 # per book against docs/knowledge/Poem_Counts_by_Book.xlsx and fails on mismatch.

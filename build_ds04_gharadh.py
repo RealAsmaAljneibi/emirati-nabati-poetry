@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-build_ds04_gharad.py — DS04 gharad taxonomy + labels, from the books' own sections
+build_ds04_gharadh.py — DS04 gharadh taxonomy + labels, from the books' own sections
 
-Does NOT invent a gharad taxonomy. It reads the "Section" columns already
+Does NOT invent a gharadh taxonomy. It reads the "Section" columns already
 hand-curated in docs/knowledge/Poem_Counts_by_Book.xlsx (one row per book, one
 sheet per source) — these are the books' own printed section headers — and
 joins them onto data/processed/DS01_poems.xlsx poem_ids by title.
 
 Two different axes show up in the source books; kept separate, not merged:
-  - "gharad"         : topical/thematic sections (e.g. الغزل, الوطنيات, الشكوى).
+  - "gharadh"         : topical/thematic sections (e.g. الغزل, الوطنيات, الشكوى).
                         Present in Tannaf (BK-006) and Bin Mitrif (BK-007).
   - "exchange_type"   : own poem vs. reply/response type (مشاكاة/مردة/مجاراة).
                         Present in Zayed vol.2 (BK-001), as its Heading-1 sections.
@@ -16,9 +16,9 @@ Two different axes show up in the source books; kept separate, not merged:
                         Present in Al-Majidi (BK-005). Included per request, but
                         flagged — see docs/decisions note in the README this writes.
 
-Al-Majidi (BK-005) has no topical gharad in the source material; its "sections"
+Al-Majidi (BK-005) has no topical gharadh in the source material; its "sections"
 describe manuscript comparison / completeness, so its poems get axis
-"textual_status" and gharad_taxonomy_id is left TODO(expert).
+"textual_status" and gharadh_taxonomy_id is left TODO(expert).
 
 Matching:
   - BK-001 (zayed):  exact, normalised-title match (matches 224/227; see review CSV)
@@ -31,9 +31,9 @@ Matching:
                        manual review, not guessed.
 
 Outputs (data/processed/, git-ignored — see RIGHTS.md):
-  DS04_gharad_taxonomy.csv : one row per raw section label found in the books
-  DS04_gharad_labels.csv   : one row per DS01 poem_id, with its matched section
-  DS04_gharad_unmatched.csv: Poem_Counts_by_Book rows that could not be matched
+  DS04_gharadh_taxonomy.csv : one row per raw section label found in the books
+  DS04_gharadh_labels.csv   : one row per DS01 poem_id, with its matched section
+  DS04_gharadh_unmatched.csv: Poem_Counts_by_Book rows that could not be matched
                              to a DS01 poem_id — needs manual review, not a bug
                              necessarily (could be a poem dropped/merged during
                              extraction; check against the `review` sheet too).
@@ -47,15 +47,15 @@ import openpyxl
 
 DS01_PATH = "data/processed/DS01_poems.xlsx"
 COUNTS_PATH = "docs/knowledge/Poem_Counts_by_Book.xlsx"
-OUT_TAXONOMY = "data/processed/DS04_gharad_taxonomy.csv"
-OUT_LABELS = "data/processed/DS04_gharad_labels.csv"
-OUT_UNMATCHED = "data/processed/DS04_gharad_unmatched.csv"
+OUT_TAXONOMY = "data/processed/DS04_gharadh_taxonomy.csv"
+OUT_LABELS = "data/processed/DS04_gharadh_labels.csv"
+OUT_UNMATCHED = "data/processed/DS04_gharadh_unmatched.csv"
 
 # sheet -> (prefix, ref, axis, title_col, match_mode)
 BOOKS = [
     ("Zayed vol2", "ZAY", "BK-001", "exchange_type", 2, "exact"),
-    ("Bin Mitrif", "MIT", "BK-007", "gharad", 3, "fuzzy"),
-    ("Tannaf", "TAN", "BK-006", "gharad", 3, "fuzzy"),
+    ("Bin Mitrif", "MIT", "BK-007", "gharadh", 3, "fuzzy"),
+    ("Tannaf", "TAN", "BK-006", "gharadh", 3, "fuzzy"),
     ("Al-Majidi (BK-005)", "MAJ", "BK-005", "textual_status", 2, "order"),
 ]
 
@@ -75,8 +75,8 @@ def main():
     ds01_rows = list(wb_ds01["poems"].iter_rows(values_only=True))[1:]
 
     taxonomy = {}  # raw_label -> dict(axis, ref, poem_count, taxonomy_id)
-    labels = []  # rows for DS04_gharad_labels.csv
-    unmatched = []  # rows for DS04_gharad_unmatched.csv
+    labels = []  # rows for DS04_gharadh_labels.csv
+    unmatched = []  # rows for DS04_gharadh_unmatched.csv
     tid_counter = 0
 
     for sheet, prefix, ref, axis, title_col, mode in BOOKS:
@@ -115,7 +115,7 @@ def main():
             if key not in taxonomy:
                 tid_counter += 1
                 taxonomy[key] = dict(
-                    taxonomy_id=f"GHARAD-{tid_counter:03d}",
+                    taxonomy_id=f"GHARADH-{tid_counter:03d}",
                     axis=axis,
                     ref=ref,
                     raw_label=raw_section,
@@ -143,13 +143,13 @@ def main():
                 ))
 
     with open(OUT_TAXONOMY, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["taxonomy_id", "axis", "source_ref", "raw_label", "poem_count", "gharad_label_en"])
+        w = csv.DictWriter(f, fieldnames=["taxonomy_id", "axis", "source_ref", "raw_label", "poem_count", "gharadh_label_en"])
         w.writeheader()
         for t in taxonomy.values():
             w.writerow(dict(
                 taxonomy_id=t["taxonomy_id"], axis=t["axis"], source_ref=t["ref"],
                 raw_label=t["raw_label"], poem_count=t["poem_count"],
-                gharad_label_en="TODO(expert)",
+                gharadh_label_en="TODO(expert)",
             ))
 
     with open(OUT_LABELS, "w", newline="", encoding="utf-8") as f:
