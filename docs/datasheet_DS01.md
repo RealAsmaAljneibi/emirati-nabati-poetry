@@ -7,7 +7,7 @@ Built by `extract_poems.py` from 4 of the 8 cleared books (see `RIGHTS.md`). Cou
 |---|---|---|---|
 | BK-001 Zayed vol. 2 | 227 | yes | clean docx text; 4 poems have no verse table (review sheet) |
 | BK-007 Bin Mitrif | 127 | yes | text layer; word gaps restored; 4-column rows (MIT-0063, MIT-0072) split at the left gap and flagged |
-| BK-005 Al-Majidi | 22 | no (retrieval index only) | OCR; 5.1% of hemistichs have joined words |
+| BK-005 Al-Majidi | 22 | no (retrieval index only) | OCR; 5.3% of hemistichs have joined words |
 | BK-006 Tannaf | 122 | no | OCR; see issues below |
 
 `original_text` is never altered. `normalised_text` only strips tatweel. Not yet extracted:
@@ -16,7 +16,7 @@ BK-001 vol. 1, BK-002 (proposed for v1.1), BK-003, BK-004, BK-008.
 ## Known issues
 1. **Tannaf (BK-006) OCR joined words:** 8.2% of hemistichs contain a token longer than 12 letters
    (words run together). No fix: OCR reads the image, there are no character positions to repair from.
-2. **Al-Majidi (BK-005) OCR joined words:** 5.1% of hemistichs, same cause. Poems with such tokens are
+2. **Al-Majidi (BK-005) OCR joined words:** 5.3% of hemistichs, same cause. Poems with such tokens are
    flagged "possible joined words" in the review sheet.
 3. **Tannaf column split:** about 30% of ajuz hemistichs are still empty (the two columns are not always
    separated). Footnote lines and the repeat printings were removed; the first printing is kept.
