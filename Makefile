@@ -13,7 +13,7 @@ gharadh:
 test:
 	$(PY) -m pytest tests/
 
-# TODO(Step 2): write a script that compares data/processed/DS01_poems.xlsx poem counts
-# per book against docs/knowledge/Poem_Counts_by_Book.xlsx and fails on mismatch.
+# DS01 poems per book vs docs/knowledge/Poem_Counts_by_Book.xlsx; accepted differences live in
+# docs/knowledge/count_exceptions.csv (each needs a reason).
 check-counts:
-	@echo "TODO(Step 2): counts check not implemented yet"
+	$(PY) check_counts.py
