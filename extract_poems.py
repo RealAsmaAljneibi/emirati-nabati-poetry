@@ -66,6 +66,9 @@ def norm_key(s):
     return re.sub(r"[^ء-ي ]", "", s)
 
 
+from measure_joined import long_tokens
+
+
 def normalise_hemistich(s):
     """normalised_text: ONLY strips tatweel (kashida, U+0640). original_text is never touched, because
     kasr spans index into it."""
@@ -167,7 +170,15 @@ def read_zayed(path, pages=None):
 # ------------------------------------------------------------------ MITRIF (text layer, reversed)
 def row_text(chars):
     cs = sorted(chars, key=lambda c: c["x0"], reverse=True)   # multi-letter glyphs (لج, لله) stay intact
-    return clean_line("".join(c["text"] for c in cs))
+    out = []
+    for i, c in enumerate(cs):
+        # some word gaps exist only as empty space between glyphs (no space character in the text
+        # layer): restore a space where the visual gap is wider than ~half the font size
+        if i and c["text"] != " " and cs[i - 1]["text"] != " " and \
+                cs[i - 1]["x0"] - c["x1"] > 0.5 * c["size"]:
+            out.append(" ")
+        out.append(c["text"])
+    return clean_line("".join(out))
 
 
 def _mitrif_raw(path, pages=None):
@@ -450,6 +461,9 @@ def main():
             if not p.title: issues.append("empty title")
             if len(p.bayts) < 2: issues.append("fewer than 2 abyat")
             if any(not j for _, j in p.bayts): issues.append("missing ajuz")
+            joined = [t for pair in p.bayts for h in pair for t in long_tokens(h)]
+            if joined:                       # cannot tell where the spaces go: do not guess, flag
+                issues.append(f"possible joined words ({len(joined)} tokens, e.g. {joined[0]})")
             if issues:
                 ws_r.append([pid, p.title, len(p.bayts), "; ".join(issues)])
         print(f"[{name}] {len(poems)} poems")

@@ -47,6 +47,7 @@ import openpyxl
 
 DS01_PATH = "data/processed/DS01_poems.xlsx"
 COUNTS_PATH = "docs/knowledge/Poem_Counts_by_Book.xlsx"
+SYNONYMS = "docs/knowledge/gharadh_synonyms.csv"   # raw heading -> canonical gharadh (TODO(expert))
 OUT_TAXONOMY = "data/processed/DS04_gharadh_taxonomy.csv"
 OUT_LABELS = "data/processed/DS04_gharadh_labels.csv"
 OUT_UNMATCHED = "data/processed/DS04_gharadh_unmatched.csv"
@@ -142,13 +143,17 @@ def main():
                     reason="no DS01 poem_id matched",
                 ))
 
+    with open(SYNONYMS, encoding="utf-8", newline="") as f:
+        synonyms = {(r["source_ref"], r["raw_heading"]): r["canonical_gharadh"] for r in csv.DictReader(f)}
+
     with open(OUT_TAXONOMY, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["taxonomy_id", "axis", "source_ref", "raw_label", "poem_count", "gharadh_label_en"])
+        w = csv.DictWriter(f, fieldnames=["taxonomy_id", "axis", "source_ref", "raw_label", "canonical_gharadh", "poem_count", "gharadh_label_en"])
         w.writeheader()
         for t in taxonomy.values():
             w.writerow(dict(
                 taxonomy_id=t["taxonomy_id"], axis=t["axis"], source_ref=t["ref"],
                 raw_label=t["raw_label"], poem_count=t["poem_count"],
+                canonical_gharadh=synonyms.get((t["ref"], t["raw_label"]), ""),
                 gharadh_label_en="TODO(expert)",
             ))
 

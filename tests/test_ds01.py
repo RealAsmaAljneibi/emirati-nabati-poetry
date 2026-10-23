@@ -122,3 +122,12 @@ def test_original_text_is_kept_and_tatweel_only_stripped_in_normalised(ds01):
     for h in ds01["hemistichs"]:
         assert "\u0640" not in (h["normalised_text"] or "")
         assert (h["normalised_text"] or "") == (h["original_text"] or "").replace("\u0640", "")
+
+
+@needs_ds01
+@pytest.mark.parametrize("prefix", ["ZAY", "MIT"])
+def test_joined_word_rate_is_low(prefix):
+    """Hemistichs with a token of more than 12 letters (tatweel excluded) = words run together."""
+    import measure_joined
+    n, bad, examples = measure_joined.measure(DS01)[prefix]
+    assert bad / n <= 0.01, f"{prefix}: {bad}/{n} hemistichs have joined words, e.g. {examples[:3]}"
