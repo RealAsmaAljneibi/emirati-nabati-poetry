@@ -59,9 +59,9 @@ missing. Full Tannaf OCR takes ~20–40 min; use `--pages` to test a range first
   prompts, docs, or UI strings. Refer to verses as `[بيت: corpus_id]`.
 - Never propose inter-annotator agreement, kappa, or a second annotator. QA comes from
   expert gold labels, provenance, adjudication logs, and automated checks.
-- Never invent meters, words, attributions, expert opinions, laws, or policies. Use
+- Never invent rhythm rules, words, attributions, expert opinions, laws, or policies. Use
   `TODO(expert)` or `TODO(verify)`.
-- Meter scansion is deterministic. The LLM never scans meter.
+- Within-poem rhythm (الإيقاع) and rhyme (القافية) checks are deterministic. The LLM never decides them.
 - All 8 books are cleared for retrieval, training and fine-tuning (non-commercial, confirmed Oct
   2026), no redistribution, with citation of book and page. Books and extracted text must never be committed, pushed, or shared — see
   `RIGHTS.md`.

@@ -10,11 +10,14 @@ shared outside this project.** `data/`, `docs/diwans/` (the book source files), 
 ## Status: all 8 books cleared (Oct 2026)
 All 8 books (BK-001 to BK-008) are **cleared** for retrieval, training and fine-tuning,
 non-commercial research/education. The holders confirmed this in Oct 2026; the project owner
-holds the emails (they are not in the repo). Cite book and page. Exact confirmation dates:
-**TODO(owner)** — the tracker currently says "Oct 2026".
+holds the emails (they are not in the repo). Cite book and page. Confirmation date for all books:
+Oct 2026.
 
 Still excluded, for every book: sale, redistribution, publication or any commercial use. The
 standing rule above (never commit or share books or extracted text) is unchanged.
+
+Hosted LLMs: book text may be sent to hosted LLMs only for evaluation baselines and user-facing
+explanations, on test samples, non-commercial. No bulk upload of books.
 
 The earlier Tier 1 / Tier 2 / Tier 3 split is retired. The old tier of each book is kept for
 history in the "Previous tier" column of the Rights Tracker.
