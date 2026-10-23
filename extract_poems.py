@@ -43,7 +43,8 @@ SOURCES = {
                    phase1_use=False),
     "majidi": dict(file="BK-005/BK005_poems-of-al-majidi.pdf", prefix="MAJ", poet="ابن ظاهر (الماجدي)",
                    region="", era="", ref="BK-005",
-                   permission="cleared"),
+                   permission="cleared",
+                   phase1_use=False),
 }
 DPI = 200
 TASHKEEL = re.compile(r"[ً-ٰٟـ]")
@@ -207,7 +208,11 @@ def _mitrif_raw(path, pages=None):
                         gaps = [(srt[i + 1]["x0"] - srt[i]["x1"], i) for i in range(len(srt) - 1)
                                 if 200 < srt[i]["x1"] < 320]
                         if gaps and max(gaps)[0] > 8:
-                            i = max(gaps)[1]
+                            mx = max(gaps)[0]
+                            ties = [g for g in gaps if mx - g[0] <= 1.5]
+                            i = min(ties, key=lambda g: g[1])[1]     # equal gaps (4-column rows): left one splits
+                            if len(ties) > 1:
+                                cur.flags.append(f"4-column layout, split at left gap p{pn+1}")
                             cur.bayts.append((row_text(srt[i + 1:]), row_text(srt[:i + 1])))
                         else:
                             cur.bayts.append((row_text(cs), ""))
@@ -359,6 +364,35 @@ def _is_majidi_poem(title):
     return k.startswith("القصيده") or k.startswith("قصيده بنت")
 
 
+_MAJ_PROSE = re.compile("|".join([
+    "قصيد", "ابياتها", "مخطو", "الخطوط", "وردت", "ديوان", "عدد", "البحر", "القارئ", "الاشباع", "تراثنا",
+    "نونيه", "لاميه", "ميميه", "هائيه", "بائيه", "داليه", "سينيه", "عينيه", "مقارن", "الهاشمي", "حافظ",
+    "بيتا", "فقط", "انتباه", "المزروعي", "بدون"]))
+_MAJ_MARKER = re.compile(r"(يقول|تقول)\s*(ال?فهيم|ال?ايدي|ال?اجدي|فتاه|ابن ظاهر|بن ظاهر)")
+
+
+def _majidi_strip_intro(p):
+    """Each poem opens with the editor's prose about manuscripts and verse counts. The verse begins at
+    the poet's own opening line («يقول الفهيم ...»); without such a line, only leading lines that use
+    editorial vocabulary are dropped. Anything not certain is flagged for the review sheet."""
+    h = p.hem
+    marker = next((i for i, t in enumerate(h[:14]) if _MAJ_MARKER.search(norm_key(t))), None)
+    if marker is not None and sum(1 for t in h[:marker] if not _MAJ_PROSE.search(norm_key(t))) > 2:
+        marker = None                      # too many non-editorial lines before it: it is not the opening
+    if marker is not None:
+        dropped = h[:marker]
+        if any(not _MAJ_PROSE.search(norm_key(t)) for t in dropped):
+            p.flags.append("editor's prose stripped up to the opening line; some dropped lines had no "
+                           "editorial wording - check")
+        return h[marker:]
+    n = 0
+    while n < min(len(h), 8) and _MAJ_PROSE.search(norm_key(h[n])):
+        n += 1
+    if n:
+        p.flags.append(f"editor's prose stripped by vocabulary only ({n} lines; no opening line found) - check")
+    return h[n:]
+
+
 def read_majidi(path, pages=None):
     poems, cur = [], None
     with pdfplumber.open(path) as pdf:
@@ -405,6 +439,7 @@ def read_majidi(path, pages=None):
         p.title = "القصيدة " + ORDINALS[n - 1]
         prev = n
     for p in poems:
+        p.hem = _majidi_strip_intro(p)
         h = p.hem
         if len(h) % 2:
             p.flags.append("odd number of hemistichs")
