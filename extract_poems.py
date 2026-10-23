@@ -33,16 +33,16 @@ from openpyxl import Workbook
 SOURCES = {
     "zayed":  dict(file="BK-001/BK001_dirasa-tahliliya-vol2.docx", prefix="ZAY", poet="زايد بن سلطان آل نهيان",
                    region="Abu Dhabi", era="modern", ref="BK-001 (vol. 2)",
-                   permission="Tier1-RAG-only"),
+                   permission="cleared"),
     "mitrif": dict(file="BK-007/BK007_bin-mitrif-poetry.pdf", prefix="MIT", poet="خليفة بن مترف",
                    region="Abu Dhabi", era="19th-20th c.", ref="BK-007",
-                   permission="Tier1-RAG-only"),
+                   permission="cleared"),
     "tannaf": dict(file="BK-006/BK006_bin-tannaf-poetry.pdf", prefix="TAN", poet="راشد بن طناف",
                    region="Ajman", era="19th-20th c.", ref="BK-006",
-                   permission="Tier1-RAG-only"),
+                   permission="cleared"),
     "majidi": dict(file="BK-005/BK005_poems-of-al-majidi.pdf", prefix="MAJ", poet="ابن ظاهر (الماجدي)",
                    region="", era="", ref="BK-005",
-                   permission="Tier1-RAG-only"),
+                   permission="cleared"),
 }
 DPI = 200
 TASHKEEL = re.compile(r"[ً-ٰٟـ]")

@@ -37,7 +37,7 @@ Full Tannaf OCR takes roughly 20–40 min (≈ 8 s per page). Run it once, then 
 | `review` | poems the script is unsure about (missing ajuz, odd line count, empty title) — check these by hand |
 
 * `source_ref` = book id + PDF page of the poem's start (cite book and page, per the permissions).
-* `permission` = `Tier1-RAG-only` (no redistribution, non-commercial) — change if the tracker changes.
+* `permission` = `cleared` (retrieval, training, fine-tuning; non-commercial; no redistribution) — see RIGHTS.md.
 * `group_id`: poems with identical text share one id, so duplicates never straddle train/test.
 * `split`: deterministic hash of group_id → ~10 % val, ~20 % test, rest train (re-running gives the same split).
 * Text is kept as extracted (tatweel/kashida included); clean it later in a separate column.

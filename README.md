@@ -62,6 +62,6 @@ missing. Full Tannaf OCR takes ~20–40 min; use `--pages` to test a range first
 - Never invent meters, words, attributions, expert opinions, laws, or policies. Use
   `TODO(expert)` or `TODO(verify)`.
 - Meter scansion is deterministic. The LLM never scans meter.
-- Book permissions are RAG-only, non-commercial, no redistribution, with citation of book
-  and page. Books and extracted text must never be committed, pushed, or shared — see
+- All 8 books are cleared for retrieval, training and fine-tuning (non-commercial, confirmed Oct
+  2026), no redistribution, with citation of book and page. Books and extracted text must never be committed, pushed, or shared — see
   `RIGHTS.md`.

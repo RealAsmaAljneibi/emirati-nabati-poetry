@@ -7,23 +7,31 @@ Tracker sheet) and the permission emails alongside it. This file states the stan
 shared outside this project.** `data/`, `docs/diwans/` (the book source files), and
 `docs/rights/photos/` are all git-ignored for that reason — see `.gitignore`.
 
-## Tier system
-- **Tier 1 (permitted):** signed consent on file. Permitted use, across all current Tier 1
-  books: digitize and use as RAG input for non-commercial research/education; excerpts only,
-  cited by book and page, in answer to specific queries. Excluded: sale, redistribution,
-  publication, full-text browsing, or any commercial use.
-- **Tier 2 (pending):** no signed permission yet. Not usable for data until a swap date and
-  fallback source are set in the tracker and permission is confirmed.
-- **Tier 3 (public domain):** none populated yet. Copyright term used for this check is
-  50 years after the author's death — **TODO(verify): confirm the current UAE term with
-  MBZUAI's legal office** before relying on any Tier 3 classification.
+## Status: all 8 books cleared (Oct 2026)
+All 8 books (BK-001 to BK-008) are **cleared** for retrieval, training and fine-tuning,
+non-commercial research/education. The holders confirmed this in Oct 2026; the project owner
+holds the emails (they are not in the repo). Cite book and page. Exact confirmation dates:
+**TODO(owner)** — the tracker currently says "Oct 2026".
 
-## Current Tier 1 sources
-BK-001, BK-002 (زايد بن سلطان آل نهيان collections, دار/مؤسسة نبطي للنشر), BK-005 (الماجدي
-ابن ظاهر, منشورات القاسمي), BK-006, BK-007 (دار التراث الشعبي diwans).
+Still excluded, for every book: sale, redistribution, publication or any commercial use. The
+standing rule above (never commit or share books or extracted text) is unchanged.
 
-## Current Tier 2 (pending) sources
-BK-003 (dictionary), BK-004 (ديوان أحمد بن علي الكندي), BK-008 (ديوان فتاة العرب).
+The earlier Tier 1 / Tier 2 / Tier 3 split is retired. The old tier of each book is kept for
+history in the "Previous tier" column of the Rights Tracker.
+
+| Source | Previous tier | Source files in `docs/diwans/` |
+|---|---|---|
+| BK-001 | 1 | vol. 1 and vol. 2 (docx) |
+| BK-002 | 1 | parts 1-3 (docx) |
+| BK-003 | 2 | not yet supplied (photos only so far) |
+| BK-004 | 2 | not yet supplied (photos only so far) |
+| BK-005 | 1 | PDF (OCR) |
+| BK-006 | 1 | PDF (OCR) |
+| BK-007 | 1 | PDF |
+| BK-008 | 2 | not yet supplied (photos only so far) |
+
+Public domain: none claimed. Copyright term used for any future check is 50 years after the
+author's death — **TODO(verify): confirm the current UAE term with MBZUAI's legal office**.
 
 ## Citation issue — fixed 2026-09-29
 `extract_poems.py`'s `zayed` source (`BK001_dirasa-tahliliya-vol2.docx`) previously labelled
