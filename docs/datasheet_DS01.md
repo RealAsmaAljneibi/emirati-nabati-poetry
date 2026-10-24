@@ -1,4 +1,4 @@
-# DS01 poem corpus — datasheet note (corpus-v1, 2026-10-23)
+# DS01 poem corpus — datasheet note (corpus-v1 + owner review, 2026-10-24)
 
 Built by `extract_poems.py` from 4 of the 8 cleared books (see `RIGHTS.md`). Counts are checked by
 `make check-counts` against `docs/knowledge/Poem_Counts_by_Book.xlsx`.
@@ -6,26 +6,40 @@ Built by `extract_poems.py` from 4 of the 8 cleared books (see `RIGHTS.md`). Cou
 | Book | Poems | Phase 1 rhythm gold (`phase1_use`) | Notes |
 |---|---|---|---|
 | BK-001 Zayed vol. 2 | 227 | yes | clean docx text; 4 poems have no verse table (review sheet) |
-| BK-007 Bin Mitrif | 127 | yes | text layer; word gaps restored; 4-column rows (MIT-0063, MIT-0072) split at the left gap and flagged |
-| BK-005 Al-Majidi | 22 | no (retrieval index only) | OCR; 5.3% of hemistichs have joined words |
-| BK-006 Tannaf | 122 | no | OCR; see issues below |
+| BK-007 Bin Mitrif | 127 | yes | text layer; word gaps restored; 11 poems replaced by the owner's transcription (split at the PDF's own columns); footnote markers moved to `footnote_refs` |
+| BK-005 Al-Majidi | 22 | no (retrieval index only) | OCR; 2.9% of hemistichs have joined words after repair |
+| BK-006 Tannaf | 112 | no | OCR; 22 poems replaced by the owner's transcription, 10 non-poem rows dropped; see issues below |
 
-`original_text` is never altered. `normalised_text` only strips tatweel. Not yet extracted:
+`normalised_text` only strips tatweel. `original_text` keeps the source text, except that footnote
+markers ((1), (((, ))) ) are removed and listed in sheet `footnote_refs` (hemistich_id, marker): they are
+the links for the future glossary. OCR symbol noise (© | # digits ...) is removed from Tannaf and
+Al-Majidi only. A word of 13+ letters is split only when every piece is a word seen in the clean books
+or in the owner's transcriptions (`fix_text.py`); otherwise it is left and flagged.
+
+## Owner review (2026-10-24)
+Aidha's review of the review sheet: 33 poems are now her own transcription (11 Mitrif, 22 Tannaf) and
+10 Tannaf rows are dropped (book cover, non-poems, titles printed under another poem). Her text wins
+over the extractor and survives every re-run (`manual_review.py`, files in `data/manual/`, git-ignored;
+a test checks the match). Poem ids are not renumbered. Her teaching: a poem can run over several pages,
+and the editor's context text sits before or around it and is not verse. Not yet extracted:
 BK-001 vol. 1, BK-002 (proposed for v1.1), BK-003, BK-004, BK-008.
 
 ## Known issues
-1. **Tannaf (BK-006) OCR joined words:** 8.2% of hemistichs contain a token longer than 12 letters
-   (words run together). No fix: OCR reads the image, there are no character positions to repair from.
-2. **Al-Majidi (BK-005) OCR joined words:** 5.3% of hemistichs, same cause. Poems with such tokens are
-   flagged "possible joined words" in the review sheet.
-3. **Tannaf column split:** about 30% of ajuz hemistichs are still empty (the two columns are not always
-   separated). Footnote lines and the repeat printings were removed; the first printing is kept.
-4. **Tannaf extra titles:** 122 poems against 110 expected. OCR still reads some large-type prose lines
-   as titles. Accepted in `docs/knowledge/count_exceptions.csv`.
+1. **Tannaf (BK-006) OCR:** 5.2% of hemistichs still contain a token longer than 12 letters, and many
+   letters are misread (the scan font defeats Tesseract at 200-400 dpi). The vocabulary repair cannot
+   split a word whose letters are wrong. Fix: the owner's transcription (`data/manual/to_transcribe.xlsx`
+   lists the remaining poems, worst first, with page images).
+2. **Al-Majidi (BK-005) OCR:** 2.9% joined-word hemistichs after repair, same cause.
+3. **Tannaf column split:** 343 of 1649 ajuz (21%) are still empty, mainly in poems not yet transcribed.
+4. **Tannaf extra titles:** 112 poems against 110 expected (was 122). Accepted in
+   `docs/knowledge/count_exceptions.csv`; the 2 extra rows are not yet located.
 5. **Al-Majidi count:** 22 against 20 expected; the 2 extra numbered poems (pdf pp. 351, 353) are not
    in the counts file (accepted exception). The editor's introductory prose before each poem is
-   stripped; poems where this was by vocabulary or uncertain are flagged in the review sheet and should
-   be checked. Titles damaged by OCR are repaired from position and flagged.
+   stripped; poems where this was by vocabulary or uncertain are flagged in the review sheet.
 6. **Al-Majidi verse counts** differ from the editor's stated counts in places (OCR line splitting).
-7. Tannaf and Al-Majidi are excluded from the Phase 1 rhythm gold set (`phase1_use=false`); the gold
+7. Owner poems written one bayt per line, where the extractor never saw the same bayt, are split at the
+   middle word and flagged "verify" (Mitrif: none left; Tannaf: a few).
+8. **Zayed** poems with a poet in a footnote (ZAY-0062 set to Mohammed bin Rashid by the owner; ZAY-0092
+   not by Shaikh Zayed) and ZAY-0194 (not found in the book) stay flagged.
+9. Tannaf and Al-Majidi are excluded from the Phase 1 rhythm gold set (`phase1_use=false`); the gold
    set is Zayed + Bin Mitrif only.

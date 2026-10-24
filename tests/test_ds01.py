@@ -131,3 +131,46 @@ def test_joined_word_rate_is_low(prefix):
     import measure_joined
     n, bad, examples = measure_joined.measure(DS01)[prefix]
     assert bad / n <= 0.01, f"{prefix}: {bad}/{n} hemistichs have joined words, e.g. {examples[:3]}"
+
+
+# ---------------------------------------------------------------- owner review + text repairs
+def test_footnote_markers_split_out():
+    import manual_review
+    assert manual_review.split_marks("وقفة شجاع ما يحاتي خطرها(1(") == ("وقفة شجاع ما يحاتي خطرها", ["1"])
+    assert manual_review.split_marks("النسم ريض((( ") == ("النسم ريض", ["?"])
+
+
+def test_manual_parse_formats():
+    import manual_review
+    pairs, _, _ = manual_review.parse("اول صدر ... اول عجز\nثاني صدر ... ثاني عجز")
+    assert pairs == [("اول صدر", "اول عجز"), ("ثاني صدر", "ثاني عجز")]
+    alt, _, _ = manual_review.parse("يا كاتبي هات السجلات\nدوك القلم واكتب زين\nاكتب وسجل لي ملفات\nو لبو حسن سلامين")
+    assert len(alt) == 2 and alt[0][1].startswith("دوك")
+
+
+def test_vocab_splits_only_known_words():
+    import fix_text
+    v = fix_text.Vocab()
+    v.add("قبل الفجر وانصى قبل الفجر")
+    assert v.segment("قبلالفجروانصى") == "قبل الفجر وانصى"
+    assert v.segment("قبلالفجروغيرمعروف") is None            # unknown piece: left alone, never guessed
+
+
+@needs_ds01
+def test_owner_transcriptions_survive_extraction():
+    """every poem the owner pasted is in DS01 word for word (modulo footnote markers and spacing)"""
+    import glob, manual_review
+    from openpyxl import load_workbook
+    owner = manual_review.load()
+    if not owner:
+        pytest.skip("no owner transcriptions in data/manual")
+    wb = load_workbook(DS01, read_only=True)
+    raw = {r[0]: r[9] or "" for r in wb["poems"].iter_rows(values_only=True)}
+    dropped = {r[0] for r in wb["manual_applied"].iter_rows(values_only=True) if r[1] == "dropped"}
+    for pid, m in owner.items():
+        if m["drop"]:
+            assert pid in dropped and pid not in raw
+        else:
+            want = " ".join(manual_review.split_marks(m["text"].replace("\n", " ").replace("...", " "))[0].split())
+            got = " ".join(raw[pid].replace("\n", " ").replace("...", " ").split())
+            assert got.replace(" ", "") == want.replace(" ", ""), pid

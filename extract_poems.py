@@ -22,7 +22,7 @@ Usage:
 Needs: pip install pdfplumber python-docx openpyxl pytesseract pillow
        brew install tesseract tesseract-lang poppler      (Mac)
 """
-import argparse, collections, difflib, hashlib, os, re, subprocess, tempfile, unicodedata
+import argparse, collections, difflib, hashlib, os, pickle, re, subprocess, tempfile, unicodedata
 
 import pdfplumber
 from docx import Document
@@ -68,6 +68,7 @@ def norm_key(s):
 
 
 from measure_joined import long_tokens
+import fix_text, manual_review
 
 
 def normalise_hemistich(s):
@@ -461,6 +462,8 @@ def main():
     ap.add_argument("--out", default="data/processed/DS01_poems.xlsx")
     ap.add_argument("--only", nargs="*", choices=list(SOURCES))
     ap.add_argument("--pages", nargs="*", default=[], help="e.g. tannaf=17-40")
+    ap.add_argument("--cache", action="store_true",
+                    help="reuse data/interim/raw_<book>.pkl (raw reader output) instead of re-reading/OCR-ing")
     a = ap.parse_args()
     pages = dict(x.split("=") for x in a.pages)
 
@@ -471,17 +474,76 @@ def main():
                  "permission", "raw_text", "n_abyat", "split", "phase1_use"])
     ws_h.append(["hemistich_id", "poem_id", "bayt_no", "position", "original_text", "normalised_text"])
     ws_r.append(["poem_id", "title", "n_abyat", "issue"])
+    ws_m = wb.create_sheet("manual_applied"); ws_m.append(["poem_id", "what", "note"])
+    ws_f = wb.create_sheet("footnote_refs"); ws_f.append(["hemistich_id", "marker"])
+    manual = manual_review.load()
+    vocab = fix_text.Vocab()
+    for m in manual.values():                      # the owner's own transcriptions are clean vocabulary
+        if m["text"]:
+            vocab.add(m["text"])
     seen = {}
     for name in (a.only or SOURCES):
         cfg = SOURCES[name]
         path = os.path.join(a.src, cfg["file"])
         if not os.path.exists(path):
             print(f"[skip] {path} not found"); continue
-        print(f"[{name}] reading ...", flush=True)
-        poems = READERS[name](path, pages.get(name))
+        cache = f"data/interim/raw_{name}.pkl"
+        if a.cache and os.path.exists(cache):
+            poems = pickle.load(open(cache, "rb")); print(f"[{name}] cached", flush=True)
+        else:
+            print(f"[{name}] reading ...", flush=True)
+            poems = READERS[name](path, pages.get(name))
+            os.makedirs("data/interim", exist_ok=True)
+            pickle.dump(poems, open(cache, "wb"))
+        ocr_book = name in ("tannaf", "majidi")
+        if ocr_book:        # words this OCR book prints 3+ times are real words, usable as segmentation pieces
+            own = collections.Counter(fix_text.base(t) for q in poems for s_, j_ in q.bayts
+                                      for h in (s_, j_) for t in fix_text.ocr_clean(h).split())
+            for w, n in own.items():
+                if n >= 3 and 1 < len(w) < fix_text.MIN_LONG:
+                    vocab.n[w] += n
+        kept = 0
         for i, p in enumerate(poems, 1):
-            pid = f"{cfg['prefix']}-{i:04d}"
+            pid = f"{cfg['prefix']}-{i:04d}"            # id = position in the automatic reading: stable
+            m = manual.get(pid)
+            if m and m["drop"]:
+                ws_m.append([pid, "dropped", "owner: not a poem / printed under another poem"]); continue
+            kept += 1
             p.bayts = [(s, j) for s, j in p.bayts if s or j]
+            extracted = list(p.bayts)
+            if name == "tannaf":                         # editor's context line printed in the title font
+                mt = re.search(r"\s(وهذه|هذه القصيدة|قالها|بمناسبة)\b", " " + p.title)
+                if mt and mt.start() > 0:
+                    p.flags.append("context line removed from title: " + p.title[max(mt.start() - 1, 0):][:80])
+                    p.title = p.title[:max(mt.start() - 1, 0)].strip()
+            if m:
+                p.bayts, fl, _ = manual_review.parse(m["text"], extracted)
+                p.flags = [f for f in p.flags if f.startswith("context line")] + fl
+                ws_m.append([pid, "owner transcription", f"{len(extracted)} -> {len(p.bayts)} abyat"])
+            elif ocr_book:
+                p.bayts = [(fix_text.ocr_clean(s), fix_text.ocr_clean(j)) for s, j in p.bayts]
+                fixed, nsplit = [], 0
+                for s, j in p.bayts:
+                    s2, _l1 = vocab.fix(s); j2, _l2 = vocab.fix(j)
+                    nsplit += (s2 != s) + (j2 != j)
+                    fixed.append((s2, j2))
+                p.bayts = fixed
+                if nsplit:
+                    p.flags.append(f"joined words split by vocabulary in {nsplit} hemistichs (verify)")
+            if pid in manual_review.POET_FIX:
+                p.poet = manual_review.POET_FIX[pid]
+            if pid in manual_review.EXTRA_FLAGS:
+                p.flags.append(manual_review.EXTRA_FLAGS[pid])
+            # footnote markers ((1), (((, ))) ) are not verse
+            clean_b, refs = [], []
+            for b, (s, j) in enumerate(p.bayts, 1):
+                s, ms = manual_review.split_marks(s); j, mj = manual_review.split_marks(j)
+                clean_b.append((s, j))
+                refs += [(f"{pid}_{b}_S", x) for x in ms] + [(f"{pid}_{b}_A", x) for x in mj]
+            p.bayts = clean_b
+            if name in ("zayed", "mitrif") or m:
+                for s, j in p.bayts:
+                    vocab.add(s); vocab.add(j)
             raw = "\n".join(f"{s}    {j}".rstrip() for s, j in p.bayts)
             key = norm_key(" ".join(s + j for s, j in p.bayts))[:120]
             gid = seen.setdefault(key, pid) if key else pid
@@ -492,6 +554,8 @@ def main():
             for b, (s, j) in enumerate(p.bayts, 1):
                 ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s, normalise_hemistich(s)])
                 ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])
+            for r in refs:
+                ws_f.append(list(r))
             issues = list(dict.fromkeys(p.flags))
             if not p.title: issues.append("empty title")
             if len(p.bayts) < 2: issues.append("fewer than 2 abyat")
@@ -501,8 +565,8 @@ def main():
                 issues.append(f"possible joined words ({len(joined)} tokens, e.g. {joined[0]})")
             if issues:
                 ws_r.append([pid, p.title, len(p.bayts), "; ".join(issues)])
-        print(f"[{name}] {len(poems)} poems")
-    for ws in (ws_p, ws_h, ws_r):
+        print(f"[{name}] {kept} poems kept of {len(poems)} read")
+    for ws in (ws_p, ws_h, ws_r, ws_m, ws_f):
         ws.sheet_view.rightToLeft = True
     wb.save(a.out)
     print("saved", a.out)
