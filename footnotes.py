@@ -45,6 +45,23 @@ def split_terms(text):
 
 
 def term_in(term, hemistichs):
-    """does the term occur in the bayt (letters only, diacritics ignored)?"""
-    t = fix_text.base(term)
-    return bool(t) and t in fix_text.base(" ".join(hemistichs).replace(" ", ""))
+    """does the term occur in the bayt as whole words? Diacritics are ignored and a bayt word may carry a
+    prefix/suffix (و ب ال ... ه ها), but a 1-2 letter term must match a whole word."""
+    tt = [fix_text.base(t) for t in term.split() if fix_text.base(t)]
+    if not tt:
+        return False
+    words = [fix_text.base(w) for h in hemistichs for w in h.split() if fix_text.base(w)]
+    for i in range(len(words) - len(tt) + 1):
+        if all((w == t) if len(t) <= 2 else (t in w and len(w) <= len(t) + 3)
+               for w, t in zip(words[i:i + len(tt)], tt)):
+            return True
+    return False
+
+
+def classify_majidi(text):
+    """Al-Majidi's notes are a critical apparatus: manuscripts / other collections and variant readings"""
+    if re.search(r"مخطوط|نقلا|نقلاً|ص\s*\d", text):
+        return "source"
+    if re.search(r"وردت|ورد|فقط|عند", text):
+        return "variant_or_source"
+    return "other"

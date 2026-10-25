@@ -192,8 +192,10 @@ def test_glossary_rows_are_clean():
     wb = openpyxl.load_workbook(DS01, read_only=True)
     gl = list(wb["glossary"].iter_rows(values_only=True))[1:]
     assert len(gl) > 100
-    assert all(r[1] and r[2] for r in gl), "term and meaning must both be filled"
-    assert not [r for r in gl if long_tokens(r[1]) or long_tokens(r[2])], "joined words in the glossary"
-    assert not [r for r in gl if "0991" in r[2]], "reversed digits (1990 read as 0991)"
+    assert all(r[1] for r in gl), "every glossary row has a term"
+    assert not [r for r in gl if not r[2] and "meaning missing" not in r[8]], "empty meaning must be flagged"
+    assert not [r for r in gl if (long_tokens(r[1] or "") or long_tokens(r[2] or "")) and "joined" not in r[8]], \
+        "OCR joined words in the glossary must be flagged, never silently kept"
+    assert not [r for r in gl if "0991" in (r[2] or "")], "reversed digits (1990 read as 0991)"
     fn = list(wb["footnotes"].iter_rows(values_only=True))[1:]
     assert sum(1 for r in fn if r[0].startswith("ZAY")) == 262

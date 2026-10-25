@@ -321,6 +321,13 @@ def ocr_page(pdf_path, pn, psm=6):
     return img, data
 
 
+def _line_size(pg, top_pt):
+    """font size (pt) the PDF itself reports for the line at this height: the OCR books have broken
+    glyph maps but their character boxes and sizes are fine"""
+    sz = [round(c["size"]) for c in pg.chars if abs(c["top"] - top_pt) < 4]
+    return collections.Counter(sz).most_common(1)[0][0] if sz else None
+
+
 def ocr_lines(data):
     """tesseract words -> visual lines [(top, [(left, width, top, text)] right-to-left)]"""
     L = collections.defaultdict(list)
@@ -340,8 +347,13 @@ def join(ws):
 
 
 # ------------------------------------------------------------------ TANNAF (OCR, 2 columns per line)
+FN_START = re.compile(r"^\s*\(?\s*(\d{1,2})\s*[).\]]\s*(.*)$")
+
+
 def read_tannaf(path, pages=None):
     poems, cur = [], None
+    fns, owner = {}, {}                                 # (pdf page, number) -> text / poem it belongs to
+    EXTRA["tannaf"] = {"fn": fns, "owner": owner}
     with pdfplumber.open(path) as pdf:
         for pn in page_range(pages, len(pdf.pages)):
             pg = pdf.pages[pn]
@@ -360,8 +372,20 @@ def read_tannaf(path, pages=None):
                 lines = [l for l in lines if l[0] > tb + 15]
             if cur is None:
                 continue
+            last_fn = None
             for top, ws in lines:
                 if sum(len(w[3]) for w in ws) < 6:
+                    continue
+                fs = _line_size(pg, top / sc)
+                if fs is not None and fs <= 14:                 # small print: footnote, or the editor's context line
+                    m = FN_START.match(join(ws))
+                    if m:
+                        last_fn = (pn, int(m.group(1)))
+                        fns[last_fn] = m.group(2).strip(); owner[last_fn] = cur
+                    elif last_fn:
+                        fns[last_fn] += " " + join(ws)
+                    else:
+                        cur.notes.append(join(ws))              # context line, not verse
                     continue
                 if re.match(r"^\(?\d+\)?\s", join(ws)) and ":" in join(ws):
                     continue                                    # numbered footnote glossing a word
@@ -371,6 +395,8 @@ def read_tannaf(path, pages=None):
                 else:
                     cur.bayts.append((join(ws), ""))
                     cur.flags.append(f"no column gap p{pn+1}")
+            while len(cur.bpg) < len(cur.bayts):
+                cur.bpg.append(pn)
     poems = [p for p in poems if not norm_key(p.title).startswith("فهرس")]     # the book's own index page
     return _tannaf_drop_repeats(poems)
 
@@ -466,6 +492,8 @@ def _majidi_strip_intro(p):
 
 def read_majidi(path, pages=None):
     poems, cur = [], None
+    fns, owner = {}, {}
+    EXTRA["majidi"] = {"fn": fns, "owner": owner}
     with pdfplumber.open(path) as pdf:
         for pn in page_range(pages, len(pdf.pages)):
             pg = pdf.pages[pn]
@@ -490,8 +518,17 @@ def read_majidi(path, pages=None):
                     cur = None
             if cur is None:
                 continue
+            last_fn = None
             for top, ws in lines:
                 txt = join(ws)
+                if _line_size(pg, top / sc) is not None and _line_size(pg, top / sc) <= 9 and len(txt) > 3:
+                    m = FN_START.match(txt)                     # small print: the book's notes, not verse
+                    if m:
+                        last_fn = (pn, int(m.group(1)))
+                        fns[last_fn] = m.group(2).strip(); owner[last_fn] = cur
+                    elif last_fn:
+                        fns[last_fn] += " " + txt
+                    continue
                 if len(txt) > 5 and not re.fullmatch(r"[\d\s]+", txt):
                     cur.hem.append(txt)
     # repair damaged titles from position: numbered poems run 1..n inside a section
@@ -552,6 +589,7 @@ def main():
     ws_g.append(["term_id", "term", "meaning", "poem_id", "bayt_no", "hemistich_id", "term_in_bayt",
                  "source_ref", "status"])
     zay_done = set()
+    final_bayts, ws_g_ids = {}, []
     mit_links = {}          # (pdf page, number) -> [(poem_id, bayt_no, position, hemistichs)]
     mit_poem_pages = {}
     manual = manual_review.load()
@@ -635,6 +673,7 @@ def main():
                                 break
             p.bayts = clean_b
             p.bayts_final = list(clean_b)
+            final_bayts[pid] = p.bayts_final
             for pg_ in set(p.bpg):
                 mit_poem_pages.setdefault(pg_, pid)
             if name in ("zayed", "mitrif") or m:
@@ -674,6 +713,34 @@ def main():
                 if fid not in zay_done:
                     ws_n.append([f"ZAY-fn-{fid}", None, None, None, footnotes.classify(txt), txt, cfg["ref"],
                                  "outside the poems (introduction / commentary)"])
+        if name in ("tannaf", "majidi"):
+            pid_of = {id(q): f"{cfg['prefix']}-{i:04d}" for i, q in enumerate(poems, 1)}
+            for (pn, num), txt in sorted(EXTRA[name]["fn"].items()):
+                pid_ = pid_of.get(id(EXTRA[name]["owner"].get((pn, num))))
+                bay = final_bayts.get(pid_)
+                if bay is None:
+                    continue                          # printed under a poem that was dropped or is a repeat
+                txt = " ".join(txt.split())
+                if name == "tannaf":                  # stray OCR marks (digits, #, |, ©) after the last word
+                    txt = re.sub(r"(\s+[\d#|©*]+)+\s*$", "", txt)
+                terms = footnotes.split_terms(txt) if name == "tannaf" else []
+                is_gl = bool(terms) and all(t for t, _ in terms)
+                ws_n.append([f"{cfg['prefix']}-p{pn + 1}-{num}", pid_, None, None,
+                             ("glossary" if is_gl else "note") if name == "tannaf" else footnotes.classify_majidi(txt),
+                             txt, f"{cfg['ref']}, pdf p.{pn + 1}", "OCR text: check against the page"])
+                if is_gl:
+                    for term, meaning in terms:
+                        nterm = len(ws_g_ids) + 1
+                        ws_g_ids.append(1)
+                        hit = next(((b, pos) for b, (s_, j_) in enumerate(bay, 1)
+                                    for pos, h in (("S", s_), ("A", j_)) if footnotes.term_in(term, [h])), None)
+                        joined_ = any(long_tokens(x) for x in (term, meaning))
+                        ws_g.append([f"{cfg['prefix']}-g-{nterm:04d}", term, meaning, pid_,
+                                     hit[0] if hit else None, f"{pid_}_{hit[0]}_{hit[1]}" if hit else None,
+                                     True if hit else None, f"{cfg['ref']}, pdf p.{pn + 1}",
+                                     "OCR, verify (TODO expert)" + ("" if hit else "; term not found in the poem")
+                                     + ("; possible joined words" if joined_ else "")
+                                     + ("" if meaning else "; meaning missing (OCR)")])
         if name == "mitrif":
             nterm = 0
             pid_of = {id(q): f"{cfg['prefix']}-{i:04d}" for i, q in enumerate(poems, 1)}

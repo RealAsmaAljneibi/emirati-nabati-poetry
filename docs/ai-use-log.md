@@ -22,3 +22,12 @@ purpose, what was accepted, how it was verified.
   when every piece is a known word (fix_text.py); poem ids stay stable.
 - Verified: pytest (owner text appears word for word in DS01; parser and splitter tests), make check-counts, joined-word
   rates re-measured. No verse was written by the model; book pages were not sent to any hosted service.
+
+## 2026-10-25 — Footnotes and glossary for all four extracted books
+- Tool/model: Claude Code (Sonnet 5.5).
+- Purpose: collect footnote terms/definitions (owner's request) and link them to poems and bayts.
+- Accepted: Zayed Word footnotes classified; Bin Mitrif page-foot notes split into term/meaning; Tannaf and
+  Al-Majidi notes found by the PDF's own font sizes; Al-Majidi footnote lines removed from the verse.
+- Verified: pytest (glossary rows clean, no silent joined words, no reversed digits), spot checks of linked
+  bayts, make check-counts. Term/meaning split is automatic and marked TODO(expert). No verse written by the
+  model; no book page sent to a hosted service.

@@ -7,7 +7,7 @@ Built by `extract_poems.py` from 4 of the 8 cleared books (see `RIGHTS.md`). Cou
 |---|---|---|---|
 | BK-001 Zayed vol. 2 | 227 | yes | clean docx text; 4 poems have no verse table (review sheet) |
 | BK-007 Bin Mitrif | 127 | yes | text layer; word gaps restored; 11 poems replaced by the owner's transcription (split at the PDF's own columns); footnote markers moved to `footnote_refs` |
-| BK-005 Al-Majidi | 22 | no (retrieval index only) | OCR; 2.9% of hemistichs have joined words after repair |
+| BK-005 Al-Majidi | 22 | no (retrieval index only) | OCR; 1.2% of hemistichs have joined words after repair; footnotes in `footnotes` |
 | BK-006 Tannaf | 112 | no | OCR; 22 poems replaced by the owner's transcription, 10 non-poem rows dropped; see issues below |
 
 `normalised_text` only strips tatweel. `original_text` keeps the source text, except that footnote
@@ -33,15 +33,24 @@ Sheets `footnotes` and `glossary` in DS01_poems.xlsx; code in `footnotes.py`. Te
   rows, 103 linked to a bayt. `term_in_bayt` says whether the term occurs in that bayt (false = the
   text layer spells it differently, or the marker covers several terms: check). Numbers in the reversed
   text layer are un-reversed (0991 -> 1990). The term/meaning split is automatic: TODO(expert).
-* Not done: Tannaf and Al-Majidi footnotes (OCR), poems transcribed by the owner (their markers carry no
-  number, so those glossary rows link to the poem only).
+* **Tannaf (OCR):** the notes are the small-print lines (14 pt per the PDF's own character sizes):
+  969 notes -> 1694 term/meaning rows (glossary), linked to the first bayt of the poem that contains the
+  term as a whole word (1213 linked; the rest say "term not found in the poem"). OCR text: 36 rows have
+  no meaning ("meaning missing (OCR)") and 1 is flagged "possible joined words".
+* **Al-Majidi (OCR):** the notes are a critical apparatus (manuscript sources and variant readings
+  between collections, not term definitions): 251 notes in `footnotes`, linked to the poem only, kinds
+  source / variant_or_source / other.
+* Poems transcribed by the owner: their footnote markers carry no number, so Bin Mitrif glossary rows for
+  them link to the poem only.
+* **Fix found on the way:** Al-Majidi poems had 150 bayts that were really footnote lines (small print
+  read as verse). They are removed; Al-Majidi joined-word rate is now 1.2% and Tannaf's 2.7%.
 
 ## Known issues
-1. **Tannaf (BK-006) OCR:** 5.2% of hemistichs still contain a token longer than 12 letters, and many
+1. **Tannaf (BK-006) OCR:** 2.7% of hemistichs still contain a token longer than 12 letters, and many
    letters are misread (the scan font defeats Tesseract at 200-400 dpi). The vocabulary repair cannot
    split a word whose letters are wrong. Fix: the owner's transcription (`data/manual/to_transcribe.xlsx`
    lists the remaining poems, worst first, with page images).
-2. **Al-Majidi (BK-005) OCR:** 2.9% joined-word hemistichs after repair, same cause.
+2. **Al-Majidi (BK-005) OCR:** 1.2% joined-word hemistichs after repair (footnote lines removed from the verse), same cause.
 3. **Tannaf column split:** 343 of 1649 ajuz (21%) are still empty, mainly in poems not yet transcribed.
 4. **Tannaf extra titles:** 112 poems against 110 expected (was 122). Accepted in
    `docs/knowledge/count_exceptions.csv`; the 2 extra rows are not yet located.
