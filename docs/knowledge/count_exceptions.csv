@@ -1,3 +1,3 @@
 prefix,ds01_count,expected,reason
 MAJ,22,20,numbered poem not in counts file (MAJ-0021 and MAJ-0022 = القصيدة الخامسة عشرة and السادسة عشرة at pdf pp. 351 and 353; owner checked the pages 2026-10-23)
-TAN,112,110,Tannaf OCR still adds non-poem titles; the owner reviewed and dropped 10 non-poem rows (cover and titles printed under another poem) on 2026-10-24; 2 extra rows are not yet located; Tannaf rows are phase1_use=false
+TAN,111,110,Tannaf OCR still adds non-poem titles; the owner reviewed and dropped 11 non-poem rows (cover and titles printed under another poem) on 2026-10-24/25; 1 extra row is not yet located; Tannaf rows are phase1_use=false

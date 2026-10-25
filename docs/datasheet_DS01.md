@@ -24,6 +24,18 @@ a test checks the match). Poem ids are not renumbered. Her teaching: a poem can 
 and the editor's context text sits before or around it and is not verse. Not yet extracted:
 BK-001 vol. 1, BK-002 (proposed for v1.1), BK-003, BK-004, BK-008.
 
+## Footnotes and glossary (2026-10-25)
+Sheets `footnotes` and `glossary` in DS01_poems.xlsx; code in `footnotes.py`. Text is copied from the books.
+* **Zayed (docx):** all 262 Word footnotes, each linked to its poem (261) and, when the marker sits in a
+  verse table, to its bayt and side (22). Kinds: citation, variant reading, related poem (مجاراة),
+  attribution, definition?, other. Almost none are term definitions.
+* **Bin Mitrif (PDF):** the notes at the foot of the page are the glossary: 107 notes -> 154 term/meaning
+  rows, 103 linked to a bayt. `term_in_bayt` says whether the term occurs in that bayt (false = the
+  text layer spells it differently, or the marker covers several terms: check). Numbers in the reversed
+  text layer are un-reversed (0991 -> 1990). The term/meaning split is automatic: TODO(expert).
+* Not done: Tannaf and Al-Majidi footnotes (OCR), poems transcribed by the owner (their markers carry no
+  number, so those glossary rows link to the poem only).
+
 ## Known issues
 1. **Tannaf (BK-006) OCR:** 5.2% of hemistichs still contain a token longer than 12 letters, and many
    letters are misread (the scan font defeats Tesseract at 200-400 dpi). The vocabulary repair cannot

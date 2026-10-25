@@ -174,3 +174,26 @@ def test_owner_transcriptions_survive_extraction():
             want = " ".join(manual_review.split_marks(m["text"].replace("\n", " ").replace("...", " "))[0].split())
             got = " ".join(raw[pid].replace("\n", " ").replace("...", " ").split())
             assert got.replace(" ", "") == want.replace(" ", ""), pid
+
+
+# ---------------------------------------------------------------- footnotes / glossary
+def test_footnote_classify_and_terms():
+    import footnotes
+    assert footnotes.classify('"عمرها" بدلا من "شجرها" في مصادر أخرى.') == "variant"
+    assert footnotes.classify("جريدة الاتحاد، عدد 95، 14 أغسطس 2002.") == "citation"
+    t = footnotes.split_terms("سلالة كحيلان: سلالة الخيل الأصيلة. -مّدأ الينوب: طويلة الظهر. مقبقب أثرها: يقصد بها صغير.")
+    assert [x[0] for x in t] == ["سلالة كحيلان", "مّدأ الينوب", "مقبقب أثرها"]
+    assert footnotes.split_terms("بلا نقطتين")[0][0] == ""
+
+
+@needs_ds01
+def test_glossary_rows_are_clean():
+    from measure_joined import long_tokens
+    wb = openpyxl.load_workbook(DS01, read_only=True)
+    gl = list(wb["glossary"].iter_rows(values_only=True))[1:]
+    assert len(gl) > 100
+    assert all(r[1] and r[2] for r in gl), "term and meaning must both be filled"
+    assert not [r for r in gl if long_tokens(r[1]) or long_tokens(r[2])], "joined words in the glossary"
+    assert not [r for r in gl if "0991" in r[2]], "reversed digits (1990 read as 0991)"
+    fn = list(wb["footnotes"].iter_rows(values_only=True))[1:]
+    assert sum(1 for r in fn if r[0].startswith("ZAY")) == 262

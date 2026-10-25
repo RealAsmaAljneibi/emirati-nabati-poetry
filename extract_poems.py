@@ -68,7 +68,7 @@ def norm_key(s):
 
 
 from measure_joined import long_tokens
-import fix_text, manual_review
+import fix_text, footnotes, manual_review
 
 
 def normalise_hemistich(s):
@@ -85,6 +85,8 @@ def page_range(spec, n):
 
 
 class Poem:
+    bpg = ()          # defaults so poems cached by an older run still load
+    fnrefs = ()
     def __init__(self, title, poet, source):
         self.title, self.poet, self.source = title, poet, source
         self.bayts = []
@@ -92,6 +94,11 @@ class Poem:
         self.flags = []
         self.loose = []
         self.pg = None
+        self.bpg = []        # pdf page (0-based) of each bayt (Bin Mitrif)
+        self.fnrefs = []     # (footnote id, bayt index or None, "title"|"verse"|"commentary") (Zayed)
+
+
+EXTRA = {}                   # per book: footnote texts the reader collected (cached together with the poems)
 
 
 # ------------------------------------------------------------------ ZAYED (docx)
@@ -126,6 +133,23 @@ def read_zayed(path, pages=None):
             return ls
         return None
 
+    def fn_ids(par):
+        return [int(i) for i in par._p.xpath(".//w:footnoteReference/@w:id")]
+
+    fn_text = {}
+    try:
+        fx = doc.part.part_related_by("http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes")
+        from lxml import etree
+        root = etree.fromstring(fx.blob)
+        ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+        for f in root.findall("w:footnote", ns):
+            i = int(f.get("{%s}id" % ns["w"]))
+            if i > 0:
+                fn_text[i] = " ".join("".join(t.text or "" for t in f.iter("{%s}t" % ns["w"])).split())
+    except KeyError:
+        pass
+    EXTRA["zayed"] = {"fn_text": fn_text, "unlinked": []}
+
     poems, cur = [], None
     for el in body:
         tag = el.tag.split("}")[1]
@@ -143,6 +167,11 @@ def read_zayed(path, pages=None):
                 cur = Poem(clean_line(parts[0]), clean_line(parts[1]) if len(parts) > 1 else "", "zayed")
                 cur.loose = []
                 poems.append(cur)
+                cur.fnrefs += [(i, None, "title") for i in fn_ids(p)]
+            elif cur is not None and fn_ids(p):
+                cur.fnrefs += [(i, None, "commentary") for i in fn_ids(p)]
+            if parts:
+                pass
             elif cur is not None and not cur.bayts and p.text.strip():
                 # some poems are plain paragraphs: "sadr \n      ajuz"
                 cur.loose += [clean_line(x) for x in p.text.split("\n") if len(clean_line(x)) > 8]
@@ -157,6 +186,15 @@ def read_zayed(path, pages=None):
                 aju = [clean_line(x) for x in cells[-1].text.split("\n") if x.strip()]
                 if len(sad) != len(aju):
                     cur.flags.append(f"sadr/ajuz mismatch {len(sad)}/{len(aju)}")
+                base = len(cur.bayts)
+                for cell, side in ((cells[0], "sadr"), (cells[-1], "ajuz")):
+                    k = 0
+                    for par in cell.paragraphs:
+                        n = len([x for x in par.text.split("\n") if x.strip()])
+                        if n:
+                            k += n
+                        for i in fn_ids(par):
+                            cur.fnrefs.append((i, base + max(k - 1, 0), side))
                 for i in range(max(len(sad), len(aju))):
                     cur.bayts.append((sad[i] if i < len(sad) else "", aju[i] if i < len(aju) else ""))
     for p in poems:
@@ -183,14 +221,24 @@ def row_text(chars):
     return clean_line("".join(out))
 
 
+def _digits_fix(t):
+    """the reversed text layer also reverses numbers: '0991' -> '1990', '21' -> '12'"""
+    return re.sub(r"\d{2,}", lambda m: m.group()[::-1], t)
+
+
 def _mitrif_raw(path, pages=None):
     poems, cur = [], None
+    last_fn = None
+    fns = {}                                       # (pdf page 0-based, number) -> footnote text
+    marks = []                                     # (pdf page, number, poem, bayt index) from marker-only rows
+    EXTRA["mitrif"] = {"fn": fns, "marks": marks}
     with pdfplumber.open(path) as pdf:
         for pn in page_range(pages, len(pdf.pages)):
             pg = pdf.pages[pn]
             rows = collections.defaultdict(list)
             for c in pg.chars:
                 rows[round(c["top"] / 4)].append(c)
+            page_marks, verse_rows = [], []
             for k in sorted(rows):
                 cs = rows[k]
                 size = collections.Counter(round(c["size"]) for c in cs).most_common(1)[0][0]
@@ -227,6 +275,28 @@ def _mitrif_raw(path, pages=None):
                         cur.flags.append(f"orphan ajuz p{pn+1}")
                 elif size == 15 and cur is not None and len(cs) > 8:
                     cur.notes.append(row_text(cs))               # occasion / intro prose
+                elif size <= 12 and min(c["top"] for c in cs) <= 450 and cur is not None:
+                    # marker-only row: the footnote number printed above its verse row
+                    for mm in re.finditer(r"\(\s*(\d{1,2})\s*[()]|\(\(\(", _digits_fix(row_text(cs))):
+                        page_marks.append((cs[0]["top"], int(mm.group(1)) if mm.group(1) else 0))
+                elif size <= 13 and min(c["top"] for c in cs) > 450 and len(cs) > 6:
+                    t = _digits_fix(row_text(cs))               # footnote block at the foot of the page
+                    m = re.match(r"^\(\s*(\d{1,2})\s*[()]\s*(.*)$", t) or re.match(r"^\(\(\(\s*(.*)$", t)
+                    if m:
+                        num = int(m.group(1)) if m.re.groups == 2 else 0     # '(((' = number lost in the PDF
+                        fns[(pn, num)] = (m.group(m.re.groups)).strip()
+                        last_fn = (pn, num)
+                    elif last_fn and last_fn[0] == pn and last_fn in fns:
+                        fns[last_fn] += " " + t                  # continuation line
+                if cur is not None:
+                    while len(cur.bpg) < len(cur.bayts):
+                        cur.bpg.append(pn)
+                    if 16 <= size <= 19 and len(cs) >= 6 and cur.bayts:
+                        verse_rows.append((sum(c["top"] for c in cs) / len(cs), cur, len(cur.bayts) - 1))
+            for top_, num_ in page_marks:                       # nearest verse row on the page
+                if verse_rows:
+                    _, poem_, bi_ = min(verse_rows, key=lambda v: abs(v[0] - top_))
+                    marks.append((pn, num_, poem_, bi_))
     return poems
 
 
@@ -476,6 +546,14 @@ def main():
     ws_r.append(["poem_id", "title", "n_abyat", "issue"])
     ws_m = wb.create_sheet("manual_applied"); ws_m.append(["poem_id", "what", "note"])
     ws_f = wb.create_sheet("footnote_refs"); ws_f.append(["hemistich_id", "marker"])
+    ws_n = wb.create_sheet("footnotes")
+    ws_n.append(["footnote_id", "poem_id", "bayt_no", "position", "kind", "text", "source_ref", "note"])
+    ws_g = wb.create_sheet("glossary")
+    ws_g.append(["term_id", "term", "meaning", "poem_id", "bayt_no", "hemistich_id", "term_in_bayt",
+                 "source_ref", "status"])
+    zay_done = set()
+    mit_links = {}          # (pdf page, number) -> [(poem_id, bayt_no, position, hemistichs)]
+    mit_poem_pages = {}
     manual = manual_review.load()
     vocab = fix_text.Vocab()
     for m in manual.values():                      # the owner's own transcriptions are clean vocabulary
@@ -489,12 +567,14 @@ def main():
             print(f"[skip] {path} not found"); continue
         cache = f"data/interim/raw_{name}.pkl"
         if a.cache and os.path.exists(cache):
-            poems = pickle.load(open(cache, "rb")); print(f"[{name}] cached", flush=True)
+            got = pickle.load(open(cache, "rb"))
+            poems, EXTRA[name] = got if isinstance(got, tuple) else (got, {})
+            print(f"[{name}] cached", flush=True)
         else:
             print(f"[{name}] reading ...", flush=True)
             poems = READERS[name](path, pages.get(name))
             os.makedirs("data/interim", exist_ok=True)
-            pickle.dump(poems, open(cache, "wb"))
+            pickle.dump((poems, EXTRA.get(name, {})), open(cache, "wb"))
         ocr_book = name in ("tannaf", "majidi")
         if ocr_book:        # words this OCR book prints 3+ times are real words, usable as segmentation pieces
             own = collections.Counter(fix_text.base(t) for q in poems for s_, j_ in q.bayts
@@ -509,8 +589,12 @@ def main():
             if m and m["drop"]:
                 ws_m.append([pid, "dropped", "owner: not a poem / printed under another poem"]); continue
             kept += 1
-            p.bayts = [(s, j) for s, j in p.bayts if s or j]
+            keep = [i for i, (s_, j_) in enumerate(p.bayts) if s_ or j_]
+            p.fn_map = {old: new + 1 for new, old in enumerate(keep)}          # raw bayt index -> bayt_no
+            p.bpg = [p.bpg[i] for i in keep] if len(p.bpg) == len(p.bayts) else []
+            p.bayts = [p.bayts[i] for i in keep]
             extracted = list(p.bayts)
+            pages_ext = sorted(set(p.bpg))
             if name == "tannaf":                         # editor's context line printed in the title font
                 mt = re.search(r"\s(وهذه|هذه القصيدة|قالها|بمناسبة)\b", " " + p.title)
                 if mt and mt.start() > 0:
@@ -540,7 +624,19 @@ def main():
                 s, ms = manual_review.split_marks(s); j, mj = manual_review.split_marks(j)
                 clean_b.append((s, j))
                 refs += [(f"{pid}_{b}_S", x) for x in ms] + [(f"{pid}_{b}_A", x) for x in mj]
+                if name == "mitrif":                      # remember which bayt carries which footnote marker
+                    auto_pg = None if m or len(p.bpg) != len(p.bayts) else p.bpg[b - 1]
+                    for pos, mk in [("S", x) for x in ms] + [("A", x) for x in mj]:
+                        mk = mk[::-1] if (mk != "?" and not m) else mk       # reversed 2-digit numbers
+                        for page in ([auto_pg] if auto_pg is not None else pages_ext):
+                            key = (page, 0 if mk == "?" else int(mk))
+                            if key in EXTRA.get("mitrif", {}).get("fn", {}):
+                                mit_links.setdefault(key, []).append((pid, b, pos, (s, j)))
+                                break
             p.bayts = clean_b
+            p.bayts_final = list(clean_b)
+            for pg_ in set(p.bpg):
+                mit_poem_pages.setdefault(pg_, pid)
             if name in ("zayed", "mitrif") or m:
                 for s, j in p.bayts:
                     vocab.add(s); vocab.add(j)
@@ -556,6 +652,14 @@ def main():
                 ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])
             for r in refs:
                 ws_f.append(list(r))
+            if name == "zayed":
+                for fid, idx, side in p.fnrefs:
+                    txt = EXTRA["zayed"]["fn_text"].get(fid, "")
+                    zay_done.add(fid)
+                    ws_n.append([f"ZAY-fn-{fid}", pid, p.fn_map.get(idx) if idx is not None else None,
+                                 side if idx is not None else None, footnotes.classify(txt), txt, cfg["ref"],
+                                 "" if idx is not None else ("on the poem title" if side == "title"
+                                                             else "in the commentary of the poem")])
             issues = list(dict.fromkeys(p.flags))
             if not p.title: issues.append("empty title")
             if len(p.bayts) < 2: issues.append("fewer than 2 abyat")
@@ -565,8 +669,36 @@ def main():
                 issues.append(f"possible joined words ({len(joined)} tokens, e.g. {joined[0]})")
             if issues:
                 ws_r.append([pid, p.title, len(p.bayts), "; ".join(issues)])
+        if name == "zayed":
+            for fid, txt in sorted(EXTRA["zayed"]["fn_text"].items()):
+                if fid not in zay_done:
+                    ws_n.append([f"ZAY-fn-{fid}", None, None, None, footnotes.classify(txt), txt, cfg["ref"],
+                                 "outside the poems (introduction / commentary)"])
+        if name == "mitrif":
+            nterm = 0
+            pid_of = {id(q): f"{cfg['prefix']}-{i:04d}" for i, q in enumerate(poems, 1)}
+            for pn_, num_, poem_, bi_ in EXTRA["mitrif"]["marks"]:     # markers printed on their own row
+                pid_ = pid_of[id(poem_)]
+                if pid_ not in manual and (pn_, num_) in EXTRA["mitrif"]["fn"] and bi_ in poem_.fn_map:
+                    b_ = poem_.fn_map[bi_]
+                    mit_links.setdefault((pn_, num_), []).append((pid_, b_, None, poem_.bayts_final[b_ - 1]))
+            for (pn, num), txt in sorted(EXTRA["mitrif"]["fn"].items()):
+                links = mit_links.get((pn, num), [])
+                terms = footnotes.split_terms(txt)
+                lid = f"MIT-p{pn + 1}-{num or 'x'}"
+                first = links[0] if links else (mit_poem_pages.get(pn), None, None, None)
+                ws_n.append([lid, first[0], first[1], {"S": "sadr", "A": "ajuz"}.get(first[2]),
+                             "glossary" if all(t for t, _ in terms) else "note", txt, f"BK-007, pdf p.{pn + 1}",
+                             "" if links else "no marker found in the verse"])
+                for term, meaning in terms:
+                    for pid_, b_, pos_, hem in (links or [(first[0], None, None, None)]):
+                        nterm += 1
+                        ws_g.append([f"MIT-g-{nterm:04d}", term, meaning, pid_, b_,
+                                     f"{pid_}_{b_}_{pos_}" if (b_ and pos_) else None,
+                                     footnotes.term_in(term, hem) if hem else None, f"BK-007, pdf p.{pn + 1}",
+                                     "auto, verify (TODO expert)" + ("" if links else "; no marker in verse")])
         print(f"[{name}] {kept} poems kept of {len(poems)} read")
-    for ws in (ws_p, ws_h, ws_r, ws_m, ws_f):
+    for ws in (ws_p, ws_h, ws_r, ws_m, ws_f, ws_n, ws_g):
         ws.sheet_view.rightToLeft = True
     wb.save(a.out)
     print("saved", a.out)
