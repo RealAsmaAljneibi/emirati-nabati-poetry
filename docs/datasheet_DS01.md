@@ -16,6 +16,21 @@ the links for the future glossary. OCR symbol noise (© | # digits ...) is remov
 Al-Majidi only. A word of 13+ letters is split only when every piece is a word seen in the clean books
 or in the owner's transcriptions (`fix_text.py`); otherwise it is left and flagged.
 
+## Emirati recited poems (KHA-, added 2026-10-27)
+- **What:** 23 Emirati poems from the owner's Nabat-AI recordings (PUB-001, public). They were read from the DL project's `master_dataset_full.xlsx` by `make extract`, using `--khaleeji`.
+- **Bayt grouping is automatic (`khaleeji.py`):**
+  - A bayt ends at a clip that ends on the poem's rhyme. Where the ṣadr and ʿajuz share the rhyme, clips are paired in order instead.
+  - 4 poems group regularly. 19 are "needs check", because of spoken narration before the poem or several bayts merged into one clip.
+- **Corrections:** the owner can paste a correct text in `data/manual/to_transcribe_khaleeji_uae.xlsx`. It is optional, and it overrides the grouping.
+- **Links to the book:** 5 recordings are poems also printed in BK-006, and they share its `group_id`:
+  - KHA-0034 → TAN-0063
+  - KHA-0042 → TAN-0058
+  - KHA-0060 → TAN-0030
+  - KHA-0083 → TAN-0094
+  - KHA-0099 → TAN-0068
+- **Not used for gold:** all 23 have `phase1_use=false`, so they are not part of the rhythm/rhyme gold set.
+- **Excluded from DS01:** audio and the DL labels.
+
 ## Owner review — complete (2026-10-27)
 The owner finished the whole review list and `to_transcribe.xlsx` (112 of 112 rows): 155 owner entries are applied
 (transcriptions and drops). The `review` sheet is gone. `extraction_log` keeps informational notes only:

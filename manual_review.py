@@ -65,8 +65,11 @@ def load(pattern=MANUAL_GLOB):
     return out
 
 
+REVIEW_DONE_FILES = {"DS01_review_annotated.xlsx"}   # the owner went through every row of these (27 Oct 2026)
+
+
 def reviewed(pattern=MANUAL_GLOB):
-    """every poem_id the owner looked at in a review sheet: full text, drop or a remark only"""
+    """poem_ids the owner looked at: a filled column E anywhere, or any row of a file she finished"""
     import glob
     out = set()
     for path in sorted(glob.glob(pattern)):
@@ -74,7 +77,9 @@ def reviewed(pattern=MANUAL_GLOB):
             continue
         wb = load_workbook(path, read_only=True)
         if "review" in wb.sheetnames:
-            out |= {r[0] for r in list(wb["review"].iter_rows(values_only=True))[1:] if r and r[0]}
+            done = os.path.basename(path) in REVIEW_DONE_FILES
+            out |= {r[0] for r in list(wb["review"].iter_rows(values_only=True))[1:]
+                    if r and r[0] and (done or (len(r) > 4 and r[4] and str(r[4]).strip()))}
     return out
 
 

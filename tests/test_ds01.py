@@ -64,14 +64,24 @@ def test_rights_lists_all_eight_books_as_cleared():
     assert cleared_sources() == {f"BK-00{i}" for i in range(1, 9)}
 
 
+def public_sources():
+    text = RIGHTS.read_text(encoding="utf-8")
+    section = text.split("## Public sources", 1)[1].split("\n## ", 1)[0]
+    return set(re.findall(r"^\| (PUB-\d{3}) \|", section, re.M))
+
+
 @needs_ds01
 def test_every_row_has_a_cleared_source_id(ds01):
-    cleared = cleared_sources()
+    cleared, public = cleared_sources(), public_sources()
     for row in ds01["poems"]:
-        m = re.match(r"(BK-\d{3})", row["source_ref"] or "")
+        m = re.match(r"(BK-\d{3}|PUB-\d{3})", row["source_ref"] or "")
         assert m, f"{row['poem_id']}: no source id in source_ref {row['source_ref']!r}"
-        assert m.group(1) in cleared, f"{row['poem_id']}: {m.group(1)} not cleared in RIGHTS.md"
-        assert row["permission"] == "cleared"
+        if m.group(1).startswith("BK-"):
+            assert m.group(1) in cleared, f"{row['poem_id']}: {m.group(1)} not cleared in RIGHTS.md"
+            assert row["permission"] == "cleared"
+        else:
+            assert m.group(1) in public, f"{row['poem_id']}: {m.group(1)} not listed as public in RIGHTS.md"
+            assert row["permission"] == "public"
 
 
 @needs_ds01
@@ -210,18 +220,26 @@ def test_glossary_rows_are_clean():
     assert sum(1 for r in fn if r[0].startswith("ZAY")) == 262
 
 
-DSK = ROOT / "data/processed/DSK_khaleeji_poems.xlsx"
+KDB = ROOT / "data/processed/Khaleeji_originality_db.xlsx"
 
 
-@pytest.mark.skipif(not DSK.exists(), reason="run `make khaleeji` first")
-def test_khaleeji_shape_and_text_untouched():
-    wb = openpyxl.load_workbook(DSK, read_only=True)
+@needs_ds01
+def test_emirati_recitations_in_ds01(ds01):
+    kha = [p for p in ds01["poems"] if p["poem_id"].startswith("KHA-")]
+    if not kha:
+        pytest.skip("extract was run without --khaleeji")
+    assert len(kha) == 23 and all(p["region"] == "UAE" and p["phase1_use"] is False for p in kha)
+    gid = {p["poem_id"]: p["group_id"] for p in kha}
+    assert gid["KHA-0034"] == "TAN-0063"                 # recording of a Tannaf book poem: same group, same split
+
+
+@pytest.mark.skipif(not KDB.exists(), reason="run `make khaleeji` first")
+def test_originality_db_same_structure_as_ds01(ds01):
+    wb = openpyxl.load_workbook(KDB, read_only=True)
+    pcols = list(next(wb["poems"].values))
+    assert pcols[:len(ds01["poems_cols"])] == ds01["poems_cols"]
+    assert list(next(wb["hemistichs"].values)) == ds01["hemistichs_cols"]
     poems = list(wb["poems"].values)[1:]
-    lines = list(wb["lines"].values)
-    assert lines[0][:4] == ("line_id", "poem_id", "line_no", "original_text")
-    assert "hemistichs" not in wb.sheetnames            # clips are not sadr/ajuz: never labelled as such
-    assert len(poems) == 106 and len(lines) - 1 == 3340
-    assert all(p[0].startswith("KHA-") and p[12] is False for p in poems)   # not in the rhythm gold set
-    assert sum(p[10] for p in poems) == len(lines) - 1
-    m = list(wb["dl_vs_ds01"].values)[1:]
-    assert any(r[3].startswith("TAN-0063") for r in m)  # Tannaf recording found in the Tannaf book
+    assert len(poems) == 83 and not any(p[5] == "UAE" for p in poems)
+    ds01_ids = {p["poem_id"] for p in ds01["poems"]}
+    assert not ds01_ids & {p[0] for p in poems}          # no poem in both

@@ -41,3 +41,12 @@ purpose, what was accepted, how it was verified.
   cross-source candidate pairs by char-trigram overlap; plan in docs/plans/2026-10-27_phase1_plan.md.
 - Verified: pytest (23 passed), make check-counts, DSK counts against the DL stats file (106 poems, 36 poets,
   3,340 clips), the 5 Tannaf recordings found in BK-006. No verse written by the model; nothing sent to a hosted service.
+
+## 2026-10-27 (b) — Emirati recitations into DS01; Khaleeji originality database
+- Tool/model: Claude Code (Opus 5.5).
+- Purpose: owner's request: Emirati recited poems join DS01; the other Gulf poems form an originality database
+  in the same structure (public recordings, PUB-001); file for Bu Nasser with the 4 one-column Zayed poems.
+- Accepted: automatic clip→bayt grouping by rhyme ending (khaleeji.py), flagged per poem; recordings of book poems share
+  the book poem's group_id; RIGHTS.md public-source section; DSK workbook replaced.
+- Verified: pytest, make check-counts, the 5 Tannaf recordings linked to their book poems. No verse written by the
+  model; nothing sent to a hosted service.

@@ -1,12 +1,12 @@
+KHALEEJI_SRC ?= $(HOME)/Documents/00 Master of Applied AI (MAAI)/raw/03_Deep Learning/00_course_project/poetry/data/processed
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 .PHONY: extract gharadh test check-counts
 
 extract:
 	@mkdir -p data/manual/backup && for f in data/manual/*.xlsx; do [ -e "$$f" ] && cp -p "$$f" "data/manual/backup/$$(basename "$$f" .xlsx)_$$(date +%Y%m%d).xlsx"; done; true
-	$(PY) extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx
+	$(PY) extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx --khaleeji "$(KHALEEJI_SRC)"
 
-# DSK: the owner's Khaleeji recited poems (Nabat-AI DL project) in DS01 shape. Needs `extract` first.
-KHALEEJI_SRC ?= $(HOME)/Documents/00 Master of Applied AI (MAAI)/raw/03_Deep Learning/00_course_project/poetry/data/processed
+# Originality database: the owner's Gulf recited poems outside the UAE (PUB-001), DS01 structure. Needs `extract` first.
 khaleeji:
 	$(PY) build_khaleeji.py --src "$(KHALEEJI_SRC)"
 

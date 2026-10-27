@@ -68,7 +68,7 @@ def norm_key(s):
 
 
 from measure_joined import long_tokens
-import fix_text, footnotes, manual_review
+import fix_text, footnotes, khaleeji, manual_review
 
 
 def normalise_hemistich(s):
@@ -578,6 +578,8 @@ def main():
     ap.add_argument("--out", default="data/processed/DS01_poems.xlsx")
     ap.add_argument("--only", nargs="*", choices=list(SOURCES))
     ap.add_argument("--pages", nargs="*", default=[], help="e.g. tannaf=17-40")
+    ap.add_argument("--khaleeji", default=None,
+                    help="the DL project's data/processed folder: its UAE recited poems join DS01 (KHA-xxxx)")
     ap.add_argument("--cache", action="store_true",
                     help="reuse data/interim/raw_<book>.pkl (raw reader output) instead of re-reading/OCR-ing")
     a = ap.parse_args()
@@ -777,6 +779,40 @@ def main():
                                      footnotes.term_in(term, hem) if hem else None, f"BK-007, pdf p.{pn + 1}",
                                      "auto, verify (TODO expert)" + ("" if links else "; no marker in verse")])
         print(f"[{name}] {kept} poems kept of {len(poems)} read")
+    if a.khaleeji and os.path.isdir(a.khaleeji):
+        # Emirati recited poems (public recordings, PUB-001). The other Khaleeji poems are NOT DS01: they go to
+        # the originality database (build_khaleeji.py).
+        book = khaleeji.BookIndex(final_bayts)
+        kept = 0
+        for q in khaleeji.load(a.khaleeji):
+            if q["country"] != "UAE":
+                continue
+            pid, m = q["pid"], manual.get(q["pid"])
+            if m and m["drop"]:
+                ws_m.append([pid, "dropped", "owner: not a poem"]); continue
+            kept += 1
+            bayts, issues = q["bayts"], list(q["notes"])
+            if m:
+                bayts, fl, _ = manual_review.parse(m["text"], q["bayts"])
+                issues = fl
+                ws_m.append([pid, "owner transcription", f"{len(q['bayts'])} -> {len(bayts)} abyat"])
+            same = book.same_poem(q["clips"])            # a recording of a poem printed in a book
+            if same:
+                issues.append(f"recording of {same} (same verse in the book)")
+            raw = "\n".join(f"{s}    {j}".rstrip() for s, j in bayts)
+            key = norm_key(" ".join(s + j for s, j in bayts))[:120]
+            gid = same or (seen.setdefault(key, pid) if key else pid)
+            ws_p.append([pid, gid, q["title"], q["poet"], "modern", "UAE", "recording",
+                         f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", "public", raw,
+                         len(bayts), assign_split(gid), False])
+            for b, (s, j) in enumerate(bayts, 1):
+                ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s, normalise_hemistich(s)])
+                ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])
+            if any(not j for _, j in bayts):
+                issues.append("missing ajuz")
+            st = "owner reviewed" if m else f"automatic ({q['status']})"
+            ws_r.append([pid, q["title"], len(bayts), "; ".join(issues), st])
+        print(f"[khaleeji] {kept} Emirati recited poems added")
     for ws in (ws_p, ws_h, ws_r, ws_m, ws_f, ws_n, ws_g):
         ws.sheet_view.rightToLeft = True
     wb.save(a.out)

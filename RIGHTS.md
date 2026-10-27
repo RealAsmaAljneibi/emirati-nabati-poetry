@@ -33,6 +33,13 @@ history in the "Previous tier" column of the Rights Tracker.
 | BK-007 | 1 | PDF |
 | BK-008 | 2 | not yet supplied (photos only so far) |
 
+## Public sources
+| Source | What | Status |
+|---|---|---|
+| PUB-001 | Khaleeji recited poems: 106 poems by 36 Gulf poets, transcribed from publicly available recordings for the owner's Nabat-AI project (Mar 2026). Emirati poems are in DS01; the rest form the originality database. | public: no permission needed (owner, 27 Oct 2026). Audio files are not used. |
+
+The never-commit rule above applies to this text too: it stays in `data/`.
+
 Public domain: none claimed. Copyright term used for any future check is 50 years after the
 author's death — **TODO(verify): confirm the current UAE term with MBZUAI's legal office**.
 
