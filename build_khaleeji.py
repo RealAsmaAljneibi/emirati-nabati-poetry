@@ -8,7 +8,7 @@ The Emirati recited poems are NOT here: they are in DS01 (extract_poems.py --kha
 Audio and the DL labels are not used. SADA files (conversational speech) are not read.
 
 Output (git-ignored): data/processed/Khaleeji_originality_db.xlsx
-  poems          : DS01 poem columns + country, poem_date
+  poems          : DS01 poem columns + country, poem_date; raw_text = all clips of the source_poem joined in order
   hemistichs     : DS01 hemistich columns (abyat grouped automatically from recitation clips, see khaleeji.py)
   extraction_log : grouping notes and status per poem (informational)
   matches_ds01   : abyat that closely match a DS01 hemistich or bayt (same verse in two sources)
@@ -57,7 +57,7 @@ def main():
             continue                                     # Emirati poems live in DS01
         n += 1
         pid, bayts = q["pid"], q["bayts"]
-        raw = "\n".join(f"{s}    {j}".rstrip() for s, j in bayts)
+        raw = q["full_text"]          # every clip of this source_poem, in order, exactly as transcribed
         key = norm_key(" ".join(s + j for s, j in bayts))[:120]
         gid = seen.setdefault(key, pid) if key else pid
         ws_p.append([pid, gid, q["title"], q["poet"], "modern", q["country"] or "unknown (Gulf)", "recording",

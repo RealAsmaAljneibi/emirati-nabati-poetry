@@ -799,7 +799,8 @@ def main():
             same = book.same_poem(q["clips"])            # a recording of a poem printed in a book
             if same:
                 issues.append(f"recording of {same} (same verse in the book)")
-            raw = "\n".join(f"{s}    {j}".rstrip() for s, j in bayts)
+            # raw_text = the whole recitation: every clip of this source_poem, in order, exactly as transcribed
+            raw = q["full_text"] if not m else "\n".join(f"{s}    {j}".rstrip() for s, j in bayts)
             key = norm_key(" ".join(s + j for s, j in bayts))[:120]
             gid = same or (seen.setdefault(key, pid) if key else pid)
             ws_p.append([pid, gid, q["title"], q["poet"], "modern", "UAE", "recording",

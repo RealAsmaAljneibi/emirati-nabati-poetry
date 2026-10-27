@@ -13,6 +13,12 @@
 | IDs | KHA-xxxx, numbered over all 106 recordings. IDs never collide with the 23 Emirati KHA poems in DS01. |
 | phase1_use | false |
 
+## Text
+`raw_text` is the whole poem as recited: every `text_corrected` clip with the same `source_poem`, joined in order, one clip per line, unchanged.
+The bayts in `hemistichs` are grouped automatically from those clips.
+Across the 106 recordings, 44 poems repeat a hemistich or bayt as reciters do. These repeats are kept and noted in `extraction_log`.
+About 996 of the 3,340 clips have `text_corrected` identical to the Whisper output, so they may never have been hand-corrected.
+
 ## Limits
 - **The bayt grouping is automatic, from recitation clips** (see `khaleeji.py`).
   - 32 poems are "regular" and 51 "needs check": narration before the poem, or bayts merged into one clip.

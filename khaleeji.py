@@ -89,10 +89,18 @@ def load(src):
         cs.sort(key=lambda c: (c["audio_filename"] or "", int(c["start"] or 0)))
         clips = [" ".join(str(c["text_corrected"] or "").split()) for c in cs]
         bayts, notes, status = segment(clips)
+        seen, rep = set(), 0                       # reciters often repeat a hemistich or a bayt
+        for c in clips:
+            ck = norm_key(c).replace(" ", "")
+            rep += ck in seen and len(ck) > 8
+            seen.add(ck)
+        if rep:
+            notes.append(f"{rep} clips repeat an earlier clip (recited twice); kept as recited")
         c0 = cs[0]
         out.append(dict(pid=f"KHA-{k:04d}", source_poem=src_poem, title=(c0["poem_title"] or "").strip(),
                         poet=(c0["poet_ar"] or "").strip(), country=COUNTRY.get(src_poem.rsplit("_", 1)[-1], ""),
-                        date=c0["poem_date"] or "unknown", clips=clips, bayts=bayts, notes=notes, status=status))
+                        date=c0["poem_date"] or "unknown", clips=clips,
+                        full_text="\n".join(clips), bayts=bayts, notes=notes, status=status))
     return out
 
 
