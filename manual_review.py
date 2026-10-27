@@ -65,6 +65,19 @@ def load(pattern=MANUAL_GLOB):
     return out
 
 
+def reviewed(pattern=MANUAL_GLOB):
+    """every poem_id the owner looked at in a review sheet: full text, drop or a remark only"""
+    import glob
+    out = set()
+    for path in sorted(glob.glob(pattern)):
+        if os.path.basename(path).startswith("~$"):
+            continue
+        wb = load_workbook(path, read_only=True)
+        if "review" in wb.sheetnames:
+            out |= {r[0] for r in list(wb["review"].iter_rows(values_only=True))[1:] if r and r[0]}
+    return out
+
+
 def _words(s):
     return [w for w in s.split() if _ARABIC.search(w)]
 

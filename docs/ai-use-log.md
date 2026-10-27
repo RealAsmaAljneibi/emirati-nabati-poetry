@@ -31,3 +31,13 @@ purpose, what was accepted, how it was verified.
 - Verified: pytest (glossary rows clean, no silent joined words, no reversed digits), spot checks of linked
   bayts, make check-counts. Term/meaning split is automatic and marked TODO(expert). No verse written by the
   model; no book page sent to a hosted service.
+
+## 2026-10-27 — Owner review closed; Khaleeji recited poems compiled; Phase 1 plan
+- Tool/model: Claude Code (Opus 5.5).
+- Purpose: apply the owner's completed transcription file; close the review list; compile the owner's Nabat-AI
+  Khaleeji poems in DS01 shape for the "published before?" check; write the Phase 1 plan.
+- Accepted: review sheet replaced by an informational extraction_log; owner files backed up on every extract;
+  4 one-column Zayed poems read line by line (no pairing guessed); DSK workbook (lines, not hemistichs);
+  cross-source candidate pairs by char-trigram overlap; plan in docs/plans/2026-10-27_phase1_plan.md.
+- Verified: pytest (23 passed), make check-counts, DSK counts against the DL stats file (106 poems, 36 poets,
+  3,340 clips), the 5 Tannaf recordings found in BK-006. No verse written by the model; nothing sent to a hosted service.

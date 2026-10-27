@@ -23,7 +23,7 @@ needs_ds01 = pytest.mark.skipif(not DS01.exists(), reason="run `make extract` fi
 def ds01():
     wb = openpyxl.load_workbook(DS01, read_only=True)
     out = {}
-    for name in ("poems", "hemistichs", "review"):
+    for name in ("poems", "hemistichs", "extraction_log"):
         rows = list(wb[name].values)
         out[name] = [dict(zip(rows[0], r)) for r in rows[1:]]
         out[name + "_cols"] = list(rows[0])
@@ -76,10 +76,19 @@ def test_every_row_has_a_cleared_source_id(ds01):
 
 @needs_ds01
 def test_no_empty_hemistichs_in_complete_poems(ds01):
-    flagged = {r["poem_id"] for r in ds01["review"]}
+    flagged = {r["poem_id"] for r in ds01["extraction_log"]}
     bad = [h["hemistich_id"] for h in ds01["hemistichs"]
            if h["poem_id"] not in flagged and not (h["original_text"] or "").strip()]
-    assert not bad, f"empty hemistichs in poems not flagged for review: {bad[:10]}"
+    assert not bad, f"empty hemistichs in poems with no note in extraction_log: {bad[:10]}"
+
+
+@needs_ds01
+def test_no_review_sheet_and_zayed_one_column(ds01):
+    wb = openpyxl.load_workbook(DS01, read_only=True)
+    assert "review" not in wb.sheetnames                     # owner finished it: nothing is left pending
+    n = {p["poem_id"]: p["n_abyat"] for p in ds01["poems"]}
+    for pid, want in (("ZAY-0062", 7), ("ZAY-0063", 13), ("ZAY-0091", 3), ("ZAY-0092", 3)):
+        assert n[pid] == want
 
 
 @needs_ds01
@@ -199,3 +208,20 @@ def test_glossary_rows_are_clean():
     assert not [r for r in gl if "0991" in (r[2] or "")], "reversed digits (1990 read as 0991)"
     fn = list(wb["footnotes"].iter_rows(values_only=True))[1:]
     assert sum(1 for r in fn if r[0].startswith("ZAY")) == 262
+
+
+DSK = ROOT / "data/processed/DSK_khaleeji_poems.xlsx"
+
+
+@pytest.mark.skipif(not DSK.exists(), reason="run `make khaleeji` first")
+def test_khaleeji_shape_and_text_untouched():
+    wb = openpyxl.load_workbook(DSK, read_only=True)
+    poems = list(wb["poems"].values)[1:]
+    lines = list(wb["lines"].values)
+    assert lines[0][:4] == ("line_id", "poem_id", "line_no", "original_text")
+    assert "hemistichs" not in wb.sheetnames            # clips are not sadr/ajuz: never labelled as such
+    assert len(poems) == 106 and len(lines) - 1 == 3340
+    assert all(p[0].startswith("KHA-") and p[12] is False for p in poems)   # not in the rhythm gold set
+    assert sum(p[10] for p in poems) == len(lines) - 1
+    m = list(wb["dl_vs_ds01"].values)[1:]
+    assert any(r[3].startswith("TAN-0063") for r in m)  # Tannaf recording found in the Tannaf book

@@ -6,6 +6,7 @@ back into column E.
 
 Writes (all under data/, git-ignored; book pages are never committed):
   data/manual/to_transcribe.xlsx      sheet "review": poem_id, title, n_abyat, issue, [empty: full poem]
+                                      (if it exists it is never touched: the new queue is to_transcribe_2.xlsx ...)
   data/manual/pages/<poem_id>_p<N>.png
 
 The owner's paste is picked up by `make extract` (manual_review.load reads data/manual/*.xlsx).
@@ -34,7 +35,7 @@ def main():
         if r[0] == "hemistich_id":
             continue
         hs.setdefault(r[1], []).append(r)
-    review = {r[0]: r[3] for r in wb["review"].iter_rows(values_only=True) if r[0] != "poem_id"}
+    review = {r[0]: r[3] for r in wb["extraction_log"].iter_rows(values_only=True) if r[0] != "poem_id"}
     rows = []
     for k, r in enumerate(poems):
         pid = r[0]
@@ -51,11 +52,10 @@ def main():
     rows.sort(key=lambda x: (-x[0], x[1]))
     out = Workbook(); ws = out.active; ws.title = "review"
     ws.append(["poem_id", "title", "n_abyat", "issue", "full poem, if available", "pdf pages", "priority"])
-    keep = "data/manual/to_transcribe.xlsx"             # never lose what the owner already pasted
-    if os.path.exists(keep):
-        for r in list(load_workbook(keep, read_only=True)["review"].iter_rows(values_only=True))[1:]:
-            if r[0] and r[4] and str(r[4]).strip():
-                ws.append(list(r))
+    # The owner's filled files are NEVER opened for writing: a new queue always goes to a new file name.
+    dest_xlsx, n = "data/manual/to_transcribe.xlsx", 2
+    while os.path.exists(dest_xlsx):
+        dest_xlsx, n = f"data/manual/to_transcribe_{n}.xlsx", n + 1
     os.makedirs("data/manual/pages", exist_ok=True)
     for pr, pid, title, n, issue, pg, last in rows:
         ws.append([pid, title, n, issue, None, f"{pg}-{last}" if last > pg else str(pg), pr])
@@ -65,8 +65,10 @@ def main():
                 subprocess.run(["pdftoppm", "-r", str(a.dpi), "-f", str(p), "-l", str(p), "-png", "-singlefile",
                                 BOOKS[pid[:3]], dest], check=True)
     ws.sheet_view.rightToLeft = True
-    out.save("data/manual/to_transcribe.xlsx")
-    print(f"{len(rows)} poems to transcribe -> data/manual/to_transcribe.xlsx")
+    if not rows:
+        print("nothing left to transcribe: no file written"); return
+    out.save(dest_xlsx)
+    print(f"{len(rows)} poems to transcribe -> {dest_xlsx}")
 
 
 if __name__ == "__main__":

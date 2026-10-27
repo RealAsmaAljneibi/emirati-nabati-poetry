@@ -6,7 +6,7 @@ Reads the permitted books and writes ONE Excel workbook with the DS01 columns:
   sheet "poems"     : poem_id, group_id, title, poet, era, region, source_type,
                       source_ref, permission, raw_text, n_abyat, split
   sheet "hemistichs": hemistich_id, poem_id, bayt_no, position(sadr|ajuz), original_text
-  sheet "review"    : poems that need a human look (odd line count, empty title...)
+  sheet "extraction_log": informational notes per poem; status = owner reviewed / TODO expert / automatic note
 
 Sources (one folder per book ID under --src, default ./docs/diwans):
   zayed   -> BK-001/BK001_dirasa-tahliliya-vol2.docx (Zayed vol.2 - real 3-cell tables, exact)   [no OCR]
@@ -87,6 +87,7 @@ def page_range(spec, n):
 class Poem:
     bpg = ()          # defaults so poems cached by an older run still load
     fnrefs = ()
+    one_column = False
     def __init__(self, title, poet, source):
         self.title, self.poet, self.source = title, poet, source
         self.bayts = []
@@ -180,6 +181,14 @@ def read_zayed(path, pages=None):
             for row in t.rows:
                 cells = row.cells
                 if len(cells) < 2:
+                    # one-column piece (4 short replies in vol. 2): every line ends in the same rhyme and
+                    # the count is odd, so the book gives no sadr/ajuz split. Each line is kept as one line
+                    # (sadr), nothing is paired or guessed.
+                    lines = [clean_line(x) for x in cells[0].text.split("\n") if x.strip()]
+                    cur.bayts += [(x, "") for x in lines]
+                    cur.flags.append("one-column layout: each line kept whole, sadr/ajuz split not in "
+                                     "the book (TODO expert: Bu Nasser)")
+                    cur.one_column = True
                     continue
                 # 3-cell tables: [sadr | gap | ajuz]; 2-cell tables: [sadr | ajuz]
                 sad = [clean_line(x) for x in cells[0].text.split("\n") if x.strip()]
@@ -576,11 +585,11 @@ def main():
 
     wb = Workbook()
     ws_p = wb.active; ws_p.title = "poems"
-    ws_h = wb.create_sheet("hemistichs"); ws_r = wb.create_sheet("review")
+    ws_h = wb.create_sheet("hemistichs"); ws_r = wb.create_sheet("extraction_log")
     ws_p.append(["poem_id", "group_id", "title", "poet", "era", "region", "source_type", "source_ref",
                  "permission", "raw_text", "n_abyat", "split", "phase1_use"])
     ws_h.append(["hemistich_id", "poem_id", "bayt_no", "position", "original_text", "normalised_text"])
-    ws_r.append(["poem_id", "title", "n_abyat", "issue"])
+    ws_r.append(["poem_id", "title", "n_abyat", "note", "status"])   # informational, not a to-do list
     ws_m = wb.create_sheet("manual_applied"); ws_m.append(["poem_id", "what", "note"])
     ws_f = wb.create_sheet("footnote_refs"); ws_f.append(["hemistich_id", "marker"])
     ws_n = wb.create_sheet("footnotes")
@@ -593,6 +602,7 @@ def main():
     mit_links = {}          # (pdf page, number) -> [(poem_id, bayt_no, position, hemistichs)]
     mit_poem_pages = {}
     manual = manual_review.load()
+    reviewed = manual_review.reviewed()            # every poem the owner looked at (text or remark)
     vocab = fix_text.Vocab()
     for m in manual.values():                      # the owner's own transcriptions are clean vocabulary
         if m["text"]:
@@ -685,7 +695,7 @@ def main():
             sref = cfg["ref"] + (f", pdf p.{p.pg + 1}" if p.pg is not None else "")
             ws_p.append([pid, gid, p.title, p.poet or cfg["poet"], cfg["era"], cfg["region"], "book",
                          sref, cfg["permission"], raw, len(p.bayts), assign_split(gid),
-                         cfg.get("phase1_use", True)])
+                         cfg.get("phase1_use", True) and not p.one_column])
             for b, (s, j) in enumerate(p.bayts, 1):
                 ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s, normalise_hemistich(s)])
                 ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])
@@ -707,7 +717,9 @@ def main():
             if joined:                       # cannot tell where the spaces go: do not guess, flag
                 issues.append(f"possible joined words ({len(joined)} tokens, e.g. {joined[0]})")
             if issues:
-                ws_r.append([pid, p.title, len(p.bayts), "; ".join(issues)])
+                status = ("TODO expert" if any("TODO expert" in x for x in issues)
+                          else "owner reviewed" if pid in reviewed else "automatic note")
+                ws_r.append([pid, p.title, len(p.bayts), "; ".join(issues), status])
         if name == "zayed":
             for fid, txt in sorted(EXTRA["zayed"]["fn_text"].items()):
                 if fid not in zay_done:

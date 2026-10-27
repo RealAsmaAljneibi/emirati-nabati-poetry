@@ -5,7 +5,7 @@ Built by `extract_poems.py` from 4 of the 8 cleared books (see `RIGHTS.md`). Cou
 
 | Book | Poems | Phase 1 rhythm gold (`phase1_use`) | Notes |
 |---|---|---|---|
-| BK-001 Zayed vol. 2 | 227 | yes | clean docx text; 4 poems have no verse table (review sheet) |
+| BK-001 Zayed vol. 2 | 227 | yes | clean docx text; 4 short one-column poems (ZAY-0062/0063/0091/0092) kept line by line, sadr/ajuz split TODO(expert) |
 | BK-007 Bin Mitrif | 127 | yes | text layer; word gaps restored; 11 poems replaced by the owner's transcription (split at the PDF's own columns); footnote markers moved to `footnote_refs` |
 | BK-005 Al-Majidi | 22 | no (retrieval index only) | OCR; 1.2% of hemistichs have joined words after repair; footnotes in `footnotes` |
 | BK-006 Tannaf | 112 | no | OCR; 22 poems replaced by the owner's transcription, 10 non-poem rows dropped; see issues below |
@@ -15,6 +15,12 @@ markers ((1), (((, ))) ) are removed and listed in sheet `footnote_refs` (hemist
 the links for the future glossary. OCR symbol noise (© | # digits ...) is removed from Tannaf and
 Al-Majidi only. A word of 13+ letters is split only when every piece is a word seen in the clean books
 or in the owner's transcriptions (`fix_text.py`); otherwise it is left and flagged.
+
+## Owner review — complete (2026-10-27)
+The owner finished the whole review list and `to_transcribe.xlsx` (112 of 112 rows): 155 owner entries are applied
+(transcriptions and drops). The `review` sheet is gone. `extraction_log` keeps informational notes only:
+44 "owner reviewed", 4 "TODO expert" (the one-column Zayed poems). `make extract` now copies every file in
+`data/manual/` to `data/manual/backup/` before it runs, and `build_transcription_queue.py` never overwrites a filled file.
 
 ## Owner review (2026-10-24)
 Aidha's review of the review sheet: 33 poems are now her own transcription (11 Mitrif, 22 Tannaf) and
@@ -56,7 +62,7 @@ Sheets `footnotes` and `glossary` in DS01_poems.xlsx; code in `footnotes.py`. Te
    `docs/knowledge/count_exceptions.csv`; the 2 extra rows are not yet located.
 5. **Al-Majidi count:** 22 against 20 expected; the 2 extra numbered poems (pdf pp. 351, 353) are not
    in the counts file (accepted exception). The editor's introductory prose before each poem is
-   stripped; poems where this was by vocabulary or uncertain are flagged in the review sheet.
+   stripped; poems where this was by vocabulary or uncertain are noted in the extraction_log sheet.
 6. **Al-Majidi verse counts** differ from the editor's stated counts in places (OCR line splitting).
 7. Owner poems written one bayt per line, where the extractor never saw the same bayt, are split at the
    middle word and flagged "verify" (Mitrif: none left; Tannaf: a few).
