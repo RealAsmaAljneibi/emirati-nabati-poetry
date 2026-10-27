@@ -99,6 +99,33 @@ class Poem:
         self.fnrefs = []     # (footnote id, bayt index or None, "title"|"verse"|"commentary") (Zayed)
 
 
+COMMENTARY_DOCX = [          # volumes with no poems extracted: only their footnotes are collected
+    ("BK-001 (vol. 1)", "BK-001/BK001_dirasa-tahliliya-vol1.docx", "ZV1"),
+    ("BK-002 (part 1)", "BK-002/BK002_zayed-trilogy-part1.docx", "TR1"),
+    ("BK-002 (part 2)", "BK-002/BK002_zayed-trilogy-part2.docx", "TR2"),
+    ("BK-002 (part 3)", "BK-002/BK002_zayed-trilogy-part3.docx", "TR3"),
+]
+
+
+def docx_footnotes(path):
+    """{footnote id: text} from a .docx (word/footnotes.xml)"""
+    from lxml import etree
+    w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    try:
+        blob = Document(path).part.part_related_by(
+            "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes").blob
+    except KeyError:
+        return {}
+    out = {}
+    for f in etree.fromstring(blob).findall(w + "footnote"):
+        i = int(f.get(w + "id"))
+        if i > 0:
+            t = " ".join("".join(x.text or "" for x in f.iter(w + "t")).split())
+            if t:
+                out[i] = t
+    return out
+
+
 EXTRA = {}                   # per book: footnote texts the reader collected (cached together with the poems)
 
 
@@ -718,6 +745,14 @@ def main():
                                  side if idx is not None else None, footnotes.classify(txt), txt, cfg["ref"],
                                  "" if idx is not None else ("on the poem title" if side == "title"
                                                              else "in the commentary of the poem")])
+                    b_ = p.fn_map.get(idx) if idx is not None else None
+                    for term, meaning in footnotes.ay_terms(txt):
+                        ws_g_ids.append(1)
+                        hem = p.bayts_final[b_ - 1] if b_ else [h for pair in p.bayts_final for h in pair]
+                        hit = footnotes.term_in(term, hem)
+                        ws_g.append([f"ZAY-g-{len(ws_g_ids):04d}", term, meaning, pid, b_,
+                                     f"{pid}_{b_}_{'S' if side == 'sadr' else 'A'}" if b_ else None, hit,
+                                     cfg["ref"], "auto, verify (TODO expert)" + ("" if hit else "; term not found in the poem")])
             issues = list(dict.fromkeys(p.flags))
             if not p.title: issues.append("empty title")
             if len(p.bayts) < 2: issues.append("fewer than 2 abyat")
@@ -786,6 +821,21 @@ def main():
                                      footnotes.term_in(term, hem) if hem else None, f"BK-007, pdf p.{pn + 1}",
                                      "auto, verify (TODO expert)" + ("" if links else "; no marker in verse")])
         print(f"[{name}] {kept} poems kept of {len(poems)} read")
+    # Every footnote in the books, also in the volumes that hold no extracted poems (study / commentary).
+    for ref, rel, pfx in COMMENTARY_DOCX:
+        path = os.path.join(a.src, rel)
+        if not os.path.exists(path):
+            continue
+        n_ = 0
+        for fid, txt in docx_footnotes(path).items():
+            n_ += 1
+            ws_n.append([f"{pfx}-fn-{fid}", None, None, None, footnotes.classify(txt), txt, ref,
+                         "commentary volume: no poems are extracted from it"])
+            for term, meaning in (footnotes.ay_terms(txt) if ref.startswith("BK-001") else []):   # dialect
+                ws_g_ids.append(1)                                    # glosses; BK-002 notes are encyclopaedic
+                ws_g.append([f"{pfx}-g-{len(ws_g_ids):04d}", term, meaning, None, None, None, None, ref,
+                             "auto, verify (TODO expert); from a commentary footnote, not linked to a poem"])
+        print(f"[{pfx}] {n_} footnotes from {ref}")
     if a.khaleeji and os.path.isdir(a.khaleeji):
         # Emirati recited poems (public recordings, PUB-001). The other Khaleeji poems are NOT DS01: they go to
         # the originality database (build_khaleeji.py).

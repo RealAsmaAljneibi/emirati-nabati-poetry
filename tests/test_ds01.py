@@ -250,3 +250,31 @@ def test_originality_db_same_structure_as_ds01(ds01):
     assert len(poems) == 83 and not any(p[5] == "UAE" for p in poems)
     ds01_ids = {p["poem_id"] for p in ds01["poems"]}
     assert not ds01_ids & {p[0] for p in poems}          # no poem in both
+
+
+def test_ay_terms_only_glosses():
+    import footnotes
+    assert footnotes.ay_terms("الثبر أي الجزر عكس المد بلهجة سكان الإمارات.") == [("الثبر", "الجزر عكس المد بلهجة سكان الإمارات")]
+    assert footnotes.ay_terms("ولم ترد في أي مصدر آخر") == []
+    assert footnotes.ay_terms("وعلى أي حال فهي") == []
+    assert footnotes.ay_terms("عبدالله البردوني: فنون الأدب الشعبي في اليمن، ص436.") == []
+
+
+@needs_ds01
+def test_every_book_footnote_collected():
+    wb = openpyxl.load_workbook(DS01, read_only=True)
+    ids = [r[0] for r in list(wb["footnotes"].values)[1:]]
+    for pfx, path in (("ZAY", "BK-001/BK001_dirasa-tahliliya-vol2.docx"),) + tuple(
+            (p, r) for _, r, p in extract_poems.COMMENTARY_DOCX):
+        full = ROOT / "docs/diwans" / path
+        if full.exists():
+            assert sum(i.startswith(pfx + "-fn-") for i in ids) == len(extract_poems.docx_footnotes(full)), pfx
+
+
+def test_feature_registry_covers_segments_and_phase1():
+    import json
+    reg = json.loads((ROOT / "docs/interface/feature_registry.json").read_text(encoding="utf-8"))
+    assert [s["id"] for s in reg["segments"]] == [0, 1, 2, 3, 4, 5, 6]
+    phase1 = {f["row"] for s in reg["segments"] for f in s["features"] if f["status"] == "phase1"}
+    assert phase1 == {6, 7, 8, 12, 16, 59, 60, 61, 71, 72, 74, 85, 86}
+    assert all(f["title_ar"] and f["title_en"] for s in reg["segments"] for f in s["features"])

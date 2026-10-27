@@ -65,3 +65,19 @@ def classify_majidi(text):
     if re.search(r"وردت|ورد|فقط|عند", text):
         return "variant_or_source"
     return "other"
+
+
+_AY = re.compile(r"(?:^|\s)((?:ال)?[\u0621-\u064A\u064B-\u0652]{2,})\s+(?:أي|يعني|بمعنى)\s+([^.،؛]+)")
+
+
+def ay_terms(text):
+    """'... الغطو أي اللغز الذي ...' -> [('الغطو', 'اللغز الذي ...')]: a dialect word glossed in a commentary
+    footnote (Zayed volumes). Citations are skipped."""
+    if classify(text) == "citation":
+        return []
+    return [(t, " ".join(m.split())) for t, m in _AY.findall(text) if t not in _NOT_TERMS]
+
+
+# function words before أي ('في أي مصدر', 'على أي حال', 'لم يكن أي'): أي means 'any' there, not 'that is'
+_NOT_TERMS = {"هو", "هي", "وهو", "وهي", "في", "على", "من", "إلى", "الى", "عن", "يكن", "تكن", "لم", "أو", "او",
+              "لا", "ما", "بلا", "دون", "بدون", "ولا", "وفي", "وعلى", "ومن", "كان", "كانت", "هناك", "لديه"}

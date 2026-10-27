@@ -60,3 +60,13 @@ purpose, what was accepted, how it was verified.
   owner's line breaks are irregular, flagged.
 - Verified: pytest (24), make check-counts (a drop-detection regression was caught by check-counts and fixed), every
   owner text equals raw_text. No verse written by the model.
+
+## 2026-10-28 (b) — All footnotes; feature registry for the interface; plan update
+- Tool/model: Claude Code (Opus 5.5).
+- Purpose: collect every footnote in every supplied book (incl. Zayed vol. 1 and BK-002, footnotes only); dialect
+  glosses ('X أي Y') into the glossary; build the interface's segment/feature registry from Nabati_All_Needs2.
+- Accepted: 2,425 footnotes; 2 new glossary terms (function-word false positives filtered, BK-002 excluded from the
+  glossary as encyclopaedic); needs file copied into docs/inputs with gharad -> gharadh (6 cells); row 61 marked Phase 1
+  as the professor's item 3.
+- Verified: pytest (27): footnote counts equal the docx footnote counts; registry covers 7 segments and the 13 Phase 1
+  rows; check-counts. No verse written by the model.

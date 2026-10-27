@@ -1,0 +1,864 @@
+{
+ "source": "docs/inputs/Nabati_All_Needs.xlsx",
+ "segments": [
+  {
+   "id": 0,
+   "name_en": "Platform (all segments)",
+   "name_ar": "المنصة (لكل الشرائح)",
+   "features": [
+    {
+     "row": 86,
+     "title_en": "Simple interface",
+     "title_ar": "واجهة بسيطة",
+     "need_en": "I need one simple screen where I paste a poem and see its abyat, pronunciation, rhythm and rhyme flags, and similar verses.",
+     "need_ar": "أحتاج إلى شاشة بسيطة ألصق فيها القصيدة فأرى أبياتها ونطقها وتنبيهات الإيقاع والقافية والأبيات المشابهة.",
+     "component": "UI (A, B, D, E, L, M)",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "phase1"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "name_en": "The Poet",
+   "name_ar": "Practitioner / الشاعر والممارس",
+   "features": [
+    {
+     "row": 6,
+     "title_en": "Within-poem rhythm consistency",
+     "title_ar": "اتساق الإيقاع داخل القصيدة",
+     "need_en": "I need to locate possible inconsistencies in the spoken pattern of my sadr and ajuz against approved references from my poem.",
+     "need_ar": "أحتاج إلى تحديد الاختلاف المحتمل في نسق نطق الصدور والأعجاز بمقارنتها بمراجع معتمدة من قصيدتي.",
+     "component": "A",
+     "phase": "Nov 2026 (NLP course) — rules; neural tagger in May 2027",
+     "status": "phase1"
+    },
+    {
+     "row": 7,
+     "title_en": "One-pattern or two-pattern identification",
+     "title_ar": "تمييز النسق الواحد والنسقين",
+     "need_en": "I need to establish whether my poem follows one recurring pattern for all hemistichs or separate recurring patterns for sadr and ajuz, with expert confirmation.",
+     "need_ar": "أحتاج إلى تبيّن أتعتمد قصيدتي نسقاً واحداً للأشطر كلها أم نسقاً للصدور وآخر للأعجاز، مع تأكيد الخبير.",
+     "component": "A",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "phase1"
+    },
+    {
+     "row": 8,
+     "title_en": "Qāfiya Consistency Checker",
+     "title_ar": "مدقّق اتساق القافية",
+     "need_en": "I need qāfiya consistency checking across every ʿajuz (and every ṣadr in double-rhymed poems) that flags any breach of the rawī letter.",
+     "need_ar": "أحتاج إلى تدقيق اتساق القافية في جميع الأعجاز (والصدور في القصائد ثنائية القافية) مع التنبيه على أي خروج عن حرف الروي.",
+     "component": "B",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "phase1"
+    },
+    {
+     "row": 9,
+     "title_en": "Dialect Dictionary Search",
+     "title_ar": "البحث في المعجم اللهجي",
+     "need_en": "I need a searchable Emirati dialect dictionary to confirm a word's meaning and accepted spelling before I use it.",
+     "need_ar": "أحتاج إلى معجم لهجي إماراتي قابل للبحث أتحقّق فيه من معنى المفردة وإملائها المعتمد قبل استخدامها.",
+     "component": null,
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 10,
+     "title_en": "Lexical Grounding",
+     "title_ar": "التأصيل المعجمي",
+     "need_en": "I need Lexical Grounding: when I highlight a word, I see authentic Emirati alternatives that keep the same moving/sakin sequence and rhyme, each with an attested source.",
+     "need_ar": "أحتاج إلى «التأصيل المعجمي»: حين أظلّل كلمة تظهر لي بدائل إماراتية أصيلة تحافظ على تعاقب المتحرك والساكن والقافية نفسيهما، مع شاهد موثّق لكل منها.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 11,
+     "title_en": "Critique Explainer Panel",
+     "title_ar": "لوحة الشرح النقدي",
+     "need_en": "I need a critique panel that explains why a line is weak (ḥashw, forced rhyme, non-Emirati usage) in the language of the majlis — without rewriting it for me.",
+     "need_ar": "أحتاج إلى لوحة نقد تشرح سبب ضعف البيت (حشو، قافية متكلّفة، مفردة دخيلة على اللهجة) بلغة المجلس، دون أن تعيد كتابته عنّي.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 12,
+     "title_en": "Echo / Similarity Check",
+     "title_ar": "فحص التشابه قبل النشر",
+     "need_en": "I need a pre-publication check that warns me if my new poem unintentionally echoes a known poem too closely.",
+     "need_ar": "أحتاج إلى فحص قبل النشر ينبّهني إن كانت قصيدتي الجديدة تشابه قصيدة معروفة تشابهاً غير مقصود.",
+     "component": "E",
+     "phase": "Nov 2026 (NLP course) — frozen pretrained embeddings; fine-tuning + reranking in May 2027",
+     "status": "phase1"
+    },
+    {
+     "row": 13,
+     "title_en": "Mujārāh Sparring Partner",
+     "title_ar": "شريك المجاراة",
+     "need_en": "I need a Mujārāh sparring partner: I choose an attributed canonical poem, and the system challenges me to match its rhythm pattern and rhyme, questions my choices, scores each bayt I write, and surfaces the original poet's techniques — while every word stays mine.",
+     "need_ar": "أحتاج إلى شريك «مجاراة»: أختار قصيدة مرجعية معلومة النسبة فيتحدّاني النظام أن أجاريها إيقاعاً وقافية، ويناقش اختياراتي، ويقيّم كل بيت أكتبه، ويكشف لي أساليب الشاعر الأصلي، وتبقى كل كلمة من صنعي.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 14,
+     "title_en": "Authorship Registry",
+     "title_ar": "سجلّ إثبات النسبة",
+     "need_en": "I need to register my poems in an authenticated digital registry with a timestamped proof of authorship.",
+     "need_ar": "أحتاج إلى تسجيل قصائدي في سجلّ رقمي موثّق يثبت نسبتها إليّ بختم زمني.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 15,
+     "title_en": "Personal Style Profile",
+     "title_ar": "الملف الأسلوبي الشخصي",
+     "need_en": "I need a stylistic profile of my own dīwān showing how my vocabulary, rhythm patterns and imagery evolve over the years.",
+     "need_ar": "أحتاج إلى ملف أسلوبي لديواني يبيّن تطوّر مفرداتي وأنساق إيقاعيةي وصوري الشعرية عبر السنين.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 16,
+     "title_en": "Pronunciation correction",
+     "title_ar": "تصحيح النطق",
+     "need_en": "• I need to correct the pronunciation assumed by the rhythm checker.",
+     "need_ar": "• أحتاج إلى تصحيح النطق الذي اعتمده فاحص الإيقاع.",
+     "component": "A",
+     "phase": "Nov 2026 (NLP course) — correction UI + logging; active learning in May 2027",
+     "status": "phase1"
+    },
+    {
+     "row": 17,
+     "title_en": "Integrated editorial review",
+     "title_ar": "مراجعة تحريرية متكاملة",
+     "need_en": "• I need to review rhythm pattern, rhyme and lexical evidence together before revising my draft.",
+     "need_ar": "• أحتاج إلى مراجعة الإيقاع والقافية والشواهد المعجمية معاً قبل تنقيح مسودتي.",
+     "component": "A+B+C (integration)",
+     "phase": "Deprioritised",
+     "status": "deprioritised"
+    },
+    {
+     "row": 18,
+     "title_en": "Revision comparison",
+     "title_ar": "مقارنة التنقيحات",
+     "need_en": "• I need to compare my own revisions and understand which changes affected the rhythm.",
+     "need_ar": "• أحتاج إلى مقارنة تنقيحاتي ومعرفة ما غيّر الإيقاع منها.",
+     "component": "A (alignment)",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name_en": "General Audience & Composers",
+   "name_ar": "المتلقي والملحن",
+   "features": [
+    {
+     "row": 19,
+     "title_en": "Rare Word Glossing",
+     "title_ar": "شرح المفردات النادرة",
+     "need_en": "I need to paste a verse and see every archaic or rare word explained in plain Arabic.",
+     "need_ar": "أحتاج إلى أن ألصق بيتاً فأرى شرح كل مفردة قديمة أو نادرة فيه بلغة عربية بسيطة.",
+     "component": "C",
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 20,
+     "title_en": "Half-Line Search",
+     "title_ar": "البحث بشطر ناقص",
+     "need_en": "I need a fast search that finds a poem from a half-remembered line, even if I spell it differently.",
+     "need_ar": "أحتاج إلى بحث سريع يجد القصيدة من شطر أتذكّر بعضه، حتى لو كتبته بإملاء مختلف.",
+     "component": "D",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "placeholder"
+    },
+    {
+     "row": 21,
+     "title_en": "Poem and shilla performance comparison",
+     "title_ar": "مقارنة أداء القصيدة والشلة",
+     "need_en": "I need to compare the phrasing of my poem with an actual shilla performance or a melody I upload, without altering its words, and review the fit with a knowledgeable performer.",
+     "need_ar": "أحتاج إلى مقارنة أداء قصيدتي بأداء شلة فعلية أو بلحن أرفعه، دون تبديل كلماتها، ومراجعة الملاءمة مع مؤدٍّ متمكن.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 22,
+     "title_en": "Poem Metadata Card",
+     "title_ar": "بطاقة بيانات القصيدة",
+     "need_en": "I need each poem shown with its poet, era, region and source so I know what I am listening to.",
+     "need_ar": "أحتاج إلى عرض كل قصيدة مع شاعرها وحقبتها ومنطقتها ومصدرها لأعرف ما أستمع إليه.",
+     "component": "D (alignment) + database",
+     "phase": "Deprioritised ⚑ was Nov 2026 — your call",
+     "status": "deprioritised"
+    },
+    {
+     "row": 23,
+     "title_en": "Spoken rhythm grid",
+     "title_ar": "شبكة إيقاع النطق",
+     "need_en": "I need to see the recurring spoken units and pauses of a verse using reviewed pronunciation and, where timing matters, a checked recording.",
+     "need_ar": "أحتاج إلى رؤية وحدات النطق المتكررة ومواضع الوقف في البيت بنطق مراجع، وبتسجيل محقق حين يلزم التوقيت.",
+     "component": null,
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 24,
+     "title_en": "Thematic Search",
+     "title_ar": "البحث حسب الغرض",
+     "need_en": "I need to search poems by theme or feeling (separation, the sea, the desert) rather than exact words.",
+     "need_ar": "أحتاج إلى البحث في القصائد حسب الغرض أو الشعور (الفراق، النسق الإيقاعي، البرّ) لا بالكلمات الحرفية.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 25,
+     "title_en": "Cultural Reference Explainer",
+     "title_ar": "شرح الإحالات الثقافية",
+     "need_en": "I need explanations of imagery and cultural references (falconry, pearl diving, desert life) with cited sources.",
+     "need_ar": "أحتاج إلى شرح الصور الشعرية والإحالات الثقافية (القنص، الغوص، حياة البر) مع ذكر المصادر.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 26,
+     "title_en": "Native Pronunciation Clips",
+     "title_ar": "النطق بأصوات أصلية",
+     "need_en": "I need to hear difficult words pronounced by native Emirati speakers.",
+     "need_ar": "أحتاج إلى سماع نطق المفردات الصعبة بأصوات متحدثين إماراتيين أصليين.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 27,
+     "title_en": "Appreciation Journeys",
+     "title_ar": "مسارات التذوّق",
+     "need_en": "I need personalised appreciation journeys that recommend poems based on what I have enjoyed.",
+     "need_ar": "أحتاج إلى مسارات تذوّق مخصّصة تقترح عليّ قصائد بحسب ما استمتعت به.",
+     "component": "F",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 28,
+     "title_en": "Recitation text alignment",
+     "title_ar": "محاذاة الإلقاء بالنص",
+     "need_en": "• I need to follow a verified recitation alongside its words.",
+     "need_ar": "• أحتاج إلى متابعة إلقاء موثّق مع كلماته.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 29,
+     "title_en": "Performance tradition comparison",
+     "title_ar": "مقارنة طرائق الأداء",
+     "need_en": "• I need to compare several performance traditions without treating one rendering as the only correct one.",
+     "need_ar": "• أحتاج إلى مقارنة طرائق أداء متعددة دون عدّ إحداها الوجه الصحيح الوحيد.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name_en": "Educators & Schools",
+   "name_ar": "المعلمون والتربويون",
+   "features": [
+    {
+     "row": 30,
+     "title_en": "Visual reading with step-by-step lighting",
+     "title_ar": "قراءة بصرية بإضاءة تدريجية",
+     "need_en": "I need to show children the sadr, ajuz, words and reviewed moving/sakin letters lighting up step by step, so they can follow the verse while reading.",
+     "need_ar": "أحتاج إلى عرض الصدر والعجز والكلمات والحروف المتحركة والساكنة المراجَعة وهي تُضاء خطوة خطوة، ليتابع الأطفال البيت أثناء القراءة.",
+     "component": "A (display)",
+     "phase": "Deprioritised ⚑ was Nov 2026 — your call",
+     "status": "deprioritised"
+    },
+    {
+     "row": 31,
+     "title_en": "Age-appropriate poetry reading bank",
+     "title_ar": "مجموعة قراءة شعرية تلائم السن",
+     "need_en": "I need to choose attributed poems suited to children’s reading level and explain unfamiliar Emirati words.",
+     "need_ar": "أحتاج إلى اختيار قصائد منسوبة تلائم مستوى قراءة الأطفال وشرح ألفاظها الإماراتية غير المألوفة.",
+     "component": "C + readability",
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 32,
+     "title_en": "Reading and comprehension worksheets",
+     "title_ar": "أوراق قراءة وفهم",
+     "need_en": "I need to prepare checked activities for reading words, separating hemistichs and understanding the poem’s meaning.",
+     "need_ar": "أحتاج إلى إعداد أنشطة مراجعة لقراءة الكلمات وتمييز الشطرين وفهم معنى القصيدة.",
+     "component": "C (content)",
+     "phase": "Deprioritised ⚑ was Nov 2026 — your call",
+     "status": "deprioritised"
+    },
+    {
+     "row": 33,
+     "title_en": "Recitation progress dashboard",
+     "title_ar": "لوحة تقدم الإلقاء",
+     "need_en": "I need to track teacher-verified progress in pronunciation, pauses and expressive recitation without automatic literary grades.",
+     "need_ar": "أحتاج إلى متابعة تقدم يثبته المعلم في النطق والوقف والإلقاء المعبر دون درجات أدبية آلية.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 34,
+     "title_en": "Feedback on children’s own drafts",
+     "title_ar": "ملاحظات على مسودات الأطفال",
+     "need_en": "I need to explain a specific issue in a child’s own wording or rhythmic consistency without writing the correction for the child.",
+     "need_ar": "أحتاج إلى شرح موضع محدد في عبارة الطفل أو اتساق إيقاعها دون كتابة التصحيح عنه.",
+     "component": "A+B+C (draft diagnostics)",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 35,
+     "title_en": "Curriculum mapping for the three skills",
+     "title_ar": "ربط مهارات القراءة والإلقاء والكتابة بالمنهج",
+     "need_en": "I need to map reading, recitation and writing activities to the actual learning outcomes supplied by my school.",
+     "need_ar": "أحتاج إلى ربط أنشطة القراءة والإلقاء والكتابة بنواتج التعلم التي تقدمها مدرستي.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 36,
+     "title_en": "Class mujarat writing practice",
+     "title_ar": "تدريب صفي على كتابة المجاراة",
+     "need_en": "I need to set a human-authored mujarat exercise in which children write their own responses and compare their recurring rhythm and rhyme.",
+     "need_ar": "أحتاج إلى وضع تدريب مجاراة يكتب فيه الأطفال أجوبتهم بأنفسهم ويقارنون انتظام الإيقاع والقافية.",
+     "component": "A+B (cross-poem mode)",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 37,
+     "title_en": "Shared three-skill teaching framework",
+     "title_ar": "إطار مشترك لتعليم المهارات الثلاث",
+     "need_en": "I need to build a reviewed progression from reading poems to reciting them and writing original human-authored drafts.",
+     "need_ar": "أحتاج إلى بناء تدرج مراجع من قراءة الشعر إلى إلقائه وكتابة مسودات يؤلفها الأطفال بأنفسهم.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 38,
+     "title_en": "Adaptive recitation practice",
+     "title_ar": "تدريب إلقاء بحسب التعثر",
+     "need_en": "I need to assign pronunciation and pause exercises according to difficulties I have observed and confirmed in each child’s recitation.",
+     "need_ar": "أحتاج إلى اختيار تمارين نطق ووقف بحسب تعثرات لاحظتها وتحققت منها في إلقاء كل طفل.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 39,
+     "title_en": "Repository of reading, recitation and writing lessons",
+     "title_ar": "مستودع دروس القراءة والإلقاء والكتابة",
+     "need_en": "I need to share reviewed lesson plans that state which of the three skills they teach and how I should assess it.",
+     "need_ar": "أحتاج إلى تبادل خطط دروس مراجعة تبين المهارة التي تعلّمها وطريقة تقويمها.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 40,
+     "title_en": "Recitation-synced word lighting",
+     "title_ar": "إضاءة الكلمات بالتزامن مع الإلقاء",
+     "need_en": "I need each word to light up in time with a permitted reference recitation, with teacher-approved pauses shown, so children can follow the verse while listening.",
+     "need_ar": "أحتاج إلى أن تُضاء كل كلمة بالتزامن مع إلقاء مرجعي مأذون به، مع إظهار مواضع الوقف التي يقرّها المعلم، ليتابع الأطفال البيت أثناء الاستماع.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 41,
+     "title_en": "Teacher corrections across the three skills",
+     "title_ar": "تصويبات المعلم في المهارات الثلاث",
+     "need_en": "I need to submit evidence-based corrections to reading aids, recitation annotations and writing hints for expert review.",
+     "need_ar": "أحتاج إلى تقديم تصويبات مسندة لأدوات القراءة ووسوم الإلقاء وتلميحات الكتابة ليراجعها المختص.",
+     "component": null,
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 42,
+     "title_en": "Class difficulties by skill",
+     "title_ar": "تعثرات الصف بحسب المهارة",
+     "need_en": "I need to separate my class’s difficulties in reading, recitation and writing so I can plan the next lesson.",
+     "need_ar": "أحتاج إلى تمييز تعثرات صفي في القراءة والإلقاء والكتابة حتى أعد الدرس التالي.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 43,
+     "title_en": "Separate human rubrics for the three skills",
+     "title_ar": "معايير بشرية منفصلة للمهارات الثلاث",
+     "need_en": "I need to assess reading accuracy, recitation and human-authored writing with separate criteria and inspectable evidence.",
+     "need_ar": "أحتاج إلى تقويم صحة القراءة والإلقاء والكتابة البشرية بمعايير منفصلة وشواهد أستطيع فحصها.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 44,
+     "title_en": "Learning and cultural understanding study",
+     "title_ar": "دراسة التعلم وفهم التراث",
+     "need_en": "I need to study children’s progress in reading, recitation and writing alongside their understanding of cultural context without assuming an identity effect.",
+     "need_ar": "أحتاج إلى دراسة تقدم الأطفال في القراءة والإلقاء والكتابة وفهم السياق الثقافي دون افتراض أثر في الهوية.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name_en": "Youth & Students",
+   "name_ar": "الناشئة والطلاب",
+   "features": [
+    {
+     "row": 45,
+     "title_en": "Tap-Along Rhythm Game",
+     "title_ar": "لعبة النقر الإيقاعي",
+     "need_en": "I need a tap-along rhythm game: I hear a bayt, tap along with its moving and sakin letters as an expert has marked them, and get a score.",
+     "need_ar": "أحتاج إلى لعبة إيقاع أسمع فيها البيت وأنقر مع تعاقب حروفه المتحركة والساكنة كما حدّدها الخبير، ثم أحصل على نتيجتي.",
+     "component": null,
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 46,
+     "title_en": "Dialect Word Cards",
+     "title_ar": "بطاقات المفردات اللهجية",
+     "need_en": "I need dialect word cards (word, meaning, example verse) to build my vocabulary.",
+     "need_ar": "أحتاج إلى بطاقات مفردات لهجية (الكلمة، معناها، بيت شاهد) لأبني حصيلتي اللغوية.",
+     "component": "C (display)",
+     "phase": "Deprioritised ⚑ was Nov 2026 — your call",
+     "status": "deprioritised"
+    },
+    {
+     "row": 47,
+     "title_en": "Private rhythm-consistency check",
+     "title_ar": "الفحص الخاص لاتساق الإيقاع",
+     "need_en": "I need a private check that marks each letter as moving or sakin and shows in green or red where my hemistich departs from my poem's own reference pattern, without anyone grading me publicly.",
+     "need_ar": "أحتاج إلى فحص خاص يبيّن الحرف المتحرك والساكن، ويُظهر بالأخضر والأحمر موضع خروج شطري عن النسق المرجعي لقصيدتي، دون أن يقيّمني أحد علناً.",
+     "component": null,
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 48,
+     "title_en": "Guided writing in my own words",
+     "title_ar": "كتابة موجّهة بكلماتي",
+     "need_en": "I need to write every word of my poem myself and receive bounded feedback on meaning, rhyme and consistency with my poem’s internal rhythm.",
+     "need_ar": "أحتاج إلى كتابة كل كلمة في قصيدتي بنفسي وتلقي ملاحظات محدودة على المعنى والقافية واتساق إيقاعها الداخلي.",
+     "component": "A+B+C (draft diagnostics)",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 49,
+     "title_en": "Rhyme-Word Suggester",
+     "title_ar": "مقترح كلمات القافية",
+     "need_en": "I need rhyme-word suggestions (single words with meanings, never full lines) drawn only from the verified lexicon.",
+     "need_ar": "أحتاج إلى اقتراحات كلمات قافية (مفردات مع معانيها، لا أبيات كاملة) من المعجم الموثّق فقط.",
+     "component": "C + A (phonetics)",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 50,
+     "title_en": "Youth Safety Guardrails",
+     "title_ar": "ضوابط المحتوى للناشئة",
+     "need_en": "I need guardrails that keep my drafts and any suggested words age-appropriate and respectful of our values.",
+     "need_ar": "أحتاج إلى ضوابط تُبقي مسوداتي والكلمات المقترحة لي مناسبة لعمري ومحترمة لقيمنا.",
+     "component": "H",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 51,
+     "title_en": "Badges for demonstrated reading, recitation and writing",
+     "title_ar": "أوسمة لإتقان القراءة والإلقاء والكتابة",
+     "need_en": "I need badges that recognize skills I have demonstrated, such as reading a verse accurately, reciting with appropriate pauses, or revising my own draft.",
+     "need_ar": "أحتاج إلى أوسمة تعترف بمهارات أظهرتها، كقراءة بيت قراءة صحيحة وإلقائه بوقف مناسب وتنقيح مسودتي بنفسي.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 52,
+     "title_en": "Moderated Peer Mujārāh",
+     "title_ar": "مجاراة الأقران الموجَّهة",
+     "need_en": "I need moderated Mujārāh challenges with peers, overseen by poet mentors.",
+     "need_ar": "أحتاج إلى تحديات مجاراة مع أقراني يشرف عليها شعراء موجّهون.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 53,
+     "title_en": "Poem Portfolio",
+     "title_ar": "ملف الإنجاز",
+     "need_en": "I need a private portfolio of my drafts and poems that shows my progress, where I choose what to share with my teacher, school or a competition.",
+     "need_ar": "أحتاج إلى ملف إنجاز خاص لمسوداتي وقصائدي يُظهر تقدّمي، وأختار ما أشاركه منه مع معلمي أو مدرستي أو مسابقة.",
+     "component": "—",
+     "phase": "Deprioritised",
+     "status": "deprioritised"
+    },
+    {
+     "row": 54,
+     "title_en": "Adaptive Tutor",
+     "title_ar": "المعلم التكيفي",
+     "need_en": "I need an adaptive tutor that notices my recurring mistakes and adjusts drill difficulty to the skills I have demonstrated.",
+     "need_ar": "أحتاج إلى معلم تكيفي يلاحظ أخطائي المتكررة ويضبط صعوبة التمارين بحسب ما أثبت إتقانه.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 55,
+     "title_en": "Hemistich identification practice",
+     "title_ar": "تدريب تمييز الشطرين",
+     "need_en": "• I need to identify the sadr and ajuz in a small set of practice verses.",
+     "need_ar": "• أحتاج إلى تمييز الصدر والعجز في مجموعة صغيرة من أبيات التدريب.",
+     "component": null,
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "not_planned"
+    },
+    {
+     "row": 56,
+     "title_en": "Context and values reflection",
+     "title_ar": "التأمل في السياق والقيم",
+     "need_en": "• I need to understand the context and values of a verse through guided questions.",
+     "need_ar": "• أحتاج إلى فهم سياق البيت وقيمه بأسئلة ترشدني إلى التأمل.",
+     "component": "G",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 57,
+     "title_en": "Portable verified learning record",
+     "title_ar": "سجل تعلم موثق قابل للنقل",
+     "need_en": "• I need to carry a teacher-verified record of my learning between approved programmes.",
+     "need_ar": "• أحتاج إلى نقل سجل تعلم يصدّقه المعلم بين البرامج المعتمدة.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name_en": "Heritage Documenters",
+   "name_ar": "موثقو التراث والمساهمون",
+   "features": [
+    {
+     "row": 58,
+     "title_en": "Structured Intake Form",
+     "title_ar": "نموذج الإدخال المنظّم",
+     "need_en": "I need a structured intake form for each poem: text, poet, narrator (al-rāwī), region, date, source type and my confidence in the attribution.",
+     "need_ar": "أحتاج إلى نموذج إدخال منظّم لكل قصيدة: النص، الشاعر، الراوي، المنطقة، التاريخ، نوع المصدر، ودرجة ثقتي في النسبة.",
+     "component": "L (spin-off)",
+     "phase": "Deprioritised (form); segmentation → row 85 ⚑ was Nov 2026 — your call",
+     "status": "deprioritised"
+    },
+    {
+     "row": 59,
+     "title_en": "Ingest Prosody Validation",
+     "title_ar": "التحقق الإيقاعي عند الإدخال",
+     "need_en": "I need automatic prosodic validation on submission so transcription errors that break the rhythm pattern are flagged immediately.",
+     "need_ar": "أحتاج إلى تحقق إيقاعي آلي عند الإدخال لينبّهني فوراً إلى أخطاء التفريغ التي تكسر الإيقاع.",
+     "component": "A",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "phase1"
+    },
+    {
+     "row": 60,
+     "title_en": "Duplicate & Variant Detection",
+     "title_ar": "كشف التكرار والروايات",
+     "need_en": "I need duplicate and variant detection that shows existing versions of the same poem as I submit.",
+     "need_ar": "أحتاج إلى كشف التكرار والروايات المختلفة يعرض لي النسخ الموجودة من القصيدة نفسها أثناء الإدخال.",
+     "component": "D",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "phase1"
+    },
+    {
+     "row": 61,
+     "title_en": "Orthography Normaliser",
+     "title_ar": "المُوحِّد الإملائي",
+     "need_en": "I need a standard orthography guide and an automatic normaliser for dialect spelling.",
+     "need_ar": "أحتاج إلى دليل إملائي موحّد ومُوحِّد آلي لإملاء المفردات اللهجية.",
+     "component": "M",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "phase1"
+    },
+    {
+     "row": 62,
+     "title_en": "Oral Recording Transcription",
+     "title_ar": "تفريغ التسجيلات الشفهية",
+     "need_en": "I need ingestion assistance for oral recordings: a draft transcription segmented into abyāt that I correct rather than type from scratch.",
+     "need_ar": "أحتاج إلى مساعدة في إدخال التسجيلات الشفهية: تفريغ مبدئي مقسّم إلى أبيات أصحّحه بدلاً من كتابته من الصفر.",
+     "component": "K",
+     "phase": "May 2027 (capstone) — optional, existing speech model (professor)",
+     "status": "placeholder"
+    },
+    {
+     "row": 63,
+     "title_en": "Attribution Workspace",
+     "title_ar": "مساحة تحقيق الأسناد",
+     "need_en": "I need an attribution workspace (تحقيق الأسناد) that places variants side by side, highlights differences and logs the evidence behind each attribution claim.",
+     "need_ar": "أحتاج إلى مساحة عمل لتحقيق الأسناد تعرض الروايات جنباً إلى جنب، وتبرز الفروق، وتوثّق الأدلة وراء كل نسبة.",
+     "component": null,
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 64,
+     "title_en": "Expert Review Workflow",
+     "title_ar": "مسار المراجعة الخبيرة",
+     "need_en": "I need a peer-review workflow where an expert reviewer approves, rejects or returns an entry before it enters the ground-truth corpus.",
+     "need_ar": "أحتاج إلى مسار مراجعة يعتمد فيه خبير المدخل أو يرفضه أو يعيده قبل أن يدخل المدوّنة المرجعية.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 65,
+     "title_en": "National Digital Registry",
+     "title_ar": "السجلّ الرقمي الوطني",
+     "need_en": "I need an authenticated national digital registry with a persistent identifier for every poem and variant and full version history.",
+     "need_ar": "أحتاج إلى سجلّ رقمي وطني موثّق يمنح كل قصيدة وكل رواية معرّفاً دائماً مع سجلّ كامل لإصداراتها.",
+     "component": "—",
+     "phase": "Deprioritised",
+     "status": "deprioritised"
+    },
+    {
+     "row": 66,
+     "title_en": "Heritage Knowledge Graph",
+     "title_ar": "الشبكة المعرفية التراثية",
+     "need_en": "I need a knowledge graph linking poets, narrators, places, events and vocabulary.",
+     "need_ar": "أحتاج إلى شبكة معرفية تربط الشعراء والرواة والأماكن والأحداث والمفردات.",
+     "component": "I",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 67,
+     "title_en": "Consented Voice Archive",
+     "title_ar": "الأرشيف الصوتي الموثّق",
+     "need_en": "I need a voice archive of narrators with recorded consent and controlled access.",
+     "need_ar": "أحتاج إلى أرشيف صوتي للرواة يوثّق موافقتهم ويضبط صلاحيات الوصول.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 68,
+     "title_en": "Image-linked manuscript transcription",
+     "title_ar": "تفريغ مخطوط مرتبط بالصورة",
+     "need_en": "• I need to review a manuscript transcription against the exact image region.",
+     "need_ar": "• أحتاج إلى مراجعة تفريغ المخطوط بجوار موضعه من الصورة.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 69,
+     "title_en": "Glossary evidence lineage",
+     "title_ar": "تتبع شواهد المعجم",
+     "need_en": "• I need to trace each approved glossary meaning to its verse, source and reviewer.",
+     "need_ar": "• أحتاج إلى تتبع كل معنى معجمي معتمد إلى بيته ومصدره ومراجعه.",
+     "component": "C",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 70,
+     "title_en": "Versioned corpus release",
+     "title_ar": "إصدار مدونة موثقة",
+     "need_en": "• I need to release a reviewed corpus version with stable identifiers and documented exclusions.",
+     "need_ar": "• أحتاج إلى إصدار نسخة مراجعة من المدونة بمعرفات ثابتة واستبعادات معللة.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 85,
+     "title_en": "Verse segmentation",
+     "title_ar": "تقسيم النص إلى أبيات وأشطر",
+     "need_en": "I need pasted or transcribed poems split automatically into abyat and sadr/ajuz so every downstream check receives clean hemistichs.",
+     "need_ar": "أحتاج إلى تقسيم القصائد الملصقة أو المفرّغة تلقائياً إلى أبيات وصدور وأعجاز لتصل الأشطر سليمة إلى بقية الفحوص.",
+     "component": "L",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "phase1"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name_en": "Evaluation & Judging Committees",
+   "name_ar": "لجان التحكيم والمسابقات",
+   "features": [
+    {
+     "row": 71,
+     "title_en": "Batch within-poem rhythm review",
+     "title_ar": "مراجعة إيقاع القصائد جماعياً",
+     "need_en": "I need a report comparing each entry’s hemistichs with that poem’s approved internal references, including unresolved pronunciation and possible differences.",
+     "need_ar": "أحتاج إلى تقرير يقارن أشطر كل مشاركة بمراجعها الداخلية المعتمدة ويبيّن النطق غير المحسوم والاختلاف المحتمل.",
+     "component": "A",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "phase1"
+    },
+    {
+     "row": 72,
+     "title_en": "Exact-Match Search",
+     "title_ar": "المطابقة الحرفية",
+     "need_en": "I need exact and near-exact matching of entries against the documented corpus, with each matching span shown beside its date, source and attribution status.",
+     "need_ar": "أحتاج إلى مطابقة حرفية وشبه حرفية للمشاركات مع المدوّنة الموثّقة، مع عرض كل موضع تطابق بجانب تاريخه ومصدره وحالة نسبته.",
+     "component": "D",
+     "phase": "Nov 2026 (NLP course)",
+     "status": "phase1"
+    },
+    {
+     "row": 73,
+     "title_en": "Structured Scoring Sheet",
+     "title_ar": "استمارة التحكيم",
+     "need_en": "I need a structured scoring sheet (rhythm pattern, rhyme, imagery, originality) with space for my notes.",
+     "need_ar": "أحتاج إلى استمارة تحكيم منظّمة (الإيقاع، القافية، الصورة، الأصالة) مع مساحة لملاحظاتي.",
+     "component": null,
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 74,
+     "title_en": "Semantic Plagiarism Engine",
+     "title_ar": "محرّك السرقة الدلالية",
+     "need_en": "I need a semantic plagiarism engine that detects paraphrased borrowing (same imagery, different words) and shows matched source lines side by side.",
+     "need_ar": "أحتاج إلى محرك كشف سرقة دلالية يرصد الأخذ المعاد صياغته (الصورة نفسها بألفاظ أخرى) ويعرض الأبيات المصدر جنباً إلى جنب.",
+     "component": "E",
+     "phase": "Nov 2026 (NLP course) — same engine as row 12; side-by-side view + fine-tuning in May 2027",
+     "status": "phase1"
+    },
+    {
+     "row": 75,
+     "title_en": "Stylistic Consistency Check",
+     "title_ar": "فحص الاتساق الأسلوبي",
+     "need_en": "I need a stylistic consistency check comparing an entry with the contestant's earlier documented work.",
+     "need_ar": "أحتاج إلى فحص اتساق أسلوبي يقارن المشاركة بأعمال المتسابق السابقة الموثّقة.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 76,
+     "title_en": "Anonymised Judging Mode",
+     "title_ar": "وضع التحكيم المُجهَّل",
+     "need_en": "I need an anonymised judging mode that removes identifying details from entries.",
+     "need_ar": "أحتاج إلى وضع تحكيم مُجهَّل يحذف البيانات الدالّة على هوية المتسابق.",
+     "component": "I",
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "placeholder"
+    },
+    {
+     "row": 77,
+     "title_en": "Evidence Report Export",
+     "title_ar": "تقرير الأدلة",
+     "need_en": "I need one exportable evidence dossier that compiles the rhythm, similarity and authenticity results for committee deliberation.",
+     "need_ar": "أحتاج إلى ملف أدلة واحد قابل للتصدير يجمع نتائج الإيقاع والتشابه والأصالة لمداولات اللجنة.",
+     "component": "All (integration)",
+     "phase": "Deprioritised",
+     "status": "deprioritised"
+    },
+    {
+     "row": 78,
+     "title_en": "AI-Authenticity Classifier",
+     "title_ar": "مصنّف الأصالة",
+     "need_en": "I need an authenticity classifier that estimates how likely a text is AI-generated, with calibrated confidence and the features behind it — never as the sole basis for a decision.",
+     "need_ar": "أحتاج إلى مصنّف أصالة يقدّر احتمال أن يكون النص مولّداً آلياً، مع درجة ثقة معايرة والسمات التي استند إليها، دون أن يكون أساساً وحيداً للقرار.",
+     "component": "J",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 79,
+     "title_en": "Cross-Competition Registry",
+     "title_ar": "السجلّ المشترك بين المسابقات",
+     "need_en": "I need a cross-competition registry that detects the same poem entered in several competitions or seasons.",
+     "need_ar": "أحتاج إلى سجلّ مشترك بين المسابقات يكشف القصيدة نفسها إذا شاركت في أكثر من مسابقة أو موسم.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 80,
+     "title_en": "Human interpretation of overlap",
+     "title_ar": "تفسير بشري للتشابه",
+     "need_en": "• I need to separate an overlap alert from a human decision about quotation or mujarat.",
+     "need_ar": "• أحتاج إلى الفصل بين تنبيه التشابه وحكم الإنسان على الاقتباس أو المجاراة.",
+     "component": null,
+     "phase": "May 2027 (capstone) ⚑ was Nov 2026 — your call",
+     "status": "not_planned"
+    },
+    {
+     "row": 81,
+     "title_en": "Similarity decision log",
+     "title_ar": "سجل قرار التشابه",
+     "need_en": "• I need to record why I accepted or rejected a similarity alert.",
+     "need_ar": "• أحتاج إلى تسجيل سبب قبولي تنبيه التشابه أو ردّه.",
+     "component": "E (label source)",
+     "phase": "Deprioritised ⚑ was Nov 2026 — your call",
+     "status": "deprioritised"
+    },
+    {
+     "row": 82,
+     "title_en": "Traditional phrase distinction",
+     "title_ar": "تمييز العبارة التراثية المشتركة",
+     "need_en": "• I need to distinguish shared traditional expressions from unusually specific overlaps.",
+     "need_ar": "• أحتاج إلى تمييز العبارة التراثية المشتركة من تشابه تفصيلي غير مألوف.",
+     "component": "E + phrase statistics",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 83,
+     "title_en": "Similarity error and bias review",
+     "title_ar": "مراجعة أخطاء التشابه وانحيازه",
+     "need_en": "• I need to check whether the similarity system misses cases or unfairly flags particular styles.",
+     "need_ar": "• أحتاج إلى معرفة ما يفوته نظام التشابه وما يشتبه فيه خطأً باختلاف الأساليب.",
+     "component": "E (evaluation)",
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    },
+    {
+     "row": 84,
+     "title_en": "Human authenticity appeal",
+     "title_ar": "اعتراض بشري في منازعات الأصالة",
+     "need_en": "• I need to resolve authenticity disputes through a documented human appeal process.",
+     "need_ar": "• أحتاج إلى حسم منازعات الأصالة بمراجعة بشرية موثّقة تتيح الاعتراض.",
+     "component": null,
+     "phase": "May 2027 (capstone)",
+     "status": "placeholder"
+    }
+   ]
+  }
+ ]
+}
