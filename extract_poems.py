@@ -817,14 +817,15 @@ def main():
                     bayts, issues = q["bayts"], list(q["notes"])
                     raw = q["full_text"]                      # every clip of this source_poem, in order
                 if label == "radd":
-                    issues.append(f"reply (الرد) to {pid}; poet of the reply: TODO(owner)")
+                    issues.append(f"reply (الرد) to {pid}; its poet is not known: kept as the recording's poet "
+                                  f"(owner, 28 Oct 2026)")
                 elif label:
                     issues.append(f"opening poem (البدع); its reply is {pid}-R")
                 if same:
                     issues.append(f"recording of {same} (same verse in the book)")
                 key = norm_key(" ".join(s + j for s, j in bayts))[:120]
                 gid = same or (pid if label else (seen.setdefault(key, pid) if key else pid))
-                poet = "TODO(owner): poet of the reply" if label == "radd" else q["poet"]
+                poet = q["poet"]
                 title = q["title"] if label != "radd" else (bayts[0][0] if bayts else "")
                 ws_p.append([pid_, gid, title, poet, "modern", "UAE", "recording",
                              f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", "public", raw,
