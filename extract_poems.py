@@ -650,7 +650,14 @@ def main():
                 if mt and mt.start() > 0:
                     p.flags.append("context line removed from title: " + p.title[max(mt.start() - 1, 0):][:80])
                     p.title = p.title[:max(mt.start() - 1, 0)].strip()
-            if m:
+            if m and m.get("ruling") and p.one_column and "hemistich" in m["ruling"].lower():
+                # owner's ruling (27 Oct 2026): each line of a one-column piece is a hemistich -> pair in order
+                lines = [x for x, _ in p.bayts]
+                p.bayts = [(lines[i], lines[i + 1] if i + 1 < len(lines) else "") for i in range(0, len(lines), 2)]
+                p.flags = ["one-column layout paired line by line (owner ruling: each line is a hemistich)"] + \
+                    (["odd number of lines: the last hemistich has no partner in the book"] if len(lines) % 2 else [])
+                ws_m.append([pid, "owner ruling", m["ruling"]])
+            elif m and m.get("text"):
                 p.bayts, fl, _ = manual_review.parse(m["text"], extracted)
                 p.flags = [f for f in p.flags if f.startswith("context line")] + fl
                 ws_m.append([pid, "owner transcription", f"{len(extracted)} -> {len(p.bayts)} abyat"])
@@ -788,31 +795,47 @@ def main():
             if q["country"] != "UAE":
                 continue
             pid, m = q["pid"], manual.get(q["pid"])
+            same = book.same_poem(q["clips"])            # a recording of a poem printed in a book
+            if m and m.get("dup"):
+                ws_m.append([pid, "dropped", f"owner: same poem as {same or '?'} (already transcribed from the "
+                                              f"book); recording kept as a cross-source example only"]); continue
             if m and m["drop"]:
                 ws_m.append([pid, "dropped", "owner: not a poem"]); continue
-            kept += 1
-            bayts, issues = q["bayts"], list(q["notes"])
-            if m:
-                bayts, fl, _ = manual_review.parse(m["text"], q["bayts"])
-                issues = fl
-                ws_m.append([pid, "owner transcription", f"{len(q['bayts'])} -> {len(bayts)} abyat"])
-            same = book.same_poem(q["clips"])            # a recording of a poem printed in a book
-            if same:
-                issues.append(f"recording of {same} (same verse in the book)")
-            # raw_text = the whole recitation: every clip of this source_poem, in order, exactly as transcribed
-            raw = q["full_text"] if not m else "\n".join(f"{s}    {j}".rstrip() for s, j in bayts)
-            key = norm_key(" ".join(s + j for s, j in bayts))[:120]
-            gid = same or (seen.setdefault(key, pid) if key else pid)
-            ws_p.append([pid, gid, q["title"], q["poet"], "modern", "UAE", "recording",
-                         f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", "public", raw,
-                         len(bayts), assign_split(gid), False])
-            for b, (s, j) in enumerate(bayts, 1):
-                ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s, normalise_hemistich(s)])
-                ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])
-            if any(not j for _, j in bayts):
-                issues.append("missing ajuz")
-            st = "owner reviewed" if m else f"automatic ({q['status']})"
-            ws_r.append([pid, q["title"], len(bayts), "; ".join(issues), st])
+            if m and m.get("text"):
+                parts = manual_review.split_exchange(m["text"])   # an opening poem and its reply -> 2 poems
+            else:
+                parts = [("", None)]
+            for k_, (label, text) in enumerate(parts):
+                pid_ = pid if k_ == 0 else f"{pid}-R"
+                kept += 1
+                if text is not None:
+                    bayts, issues, _ = manual_review.parse_recited(text, q["bayts"])
+                    raw = text                                # the owner's text exactly as typed
+                    ws_m.append([pid_, "owner transcription" + (f" ({label})" if label else ""),
+                                 f"{len(q['bayts'])} -> {len(bayts)} abyat"])
+                else:
+                    bayts, issues = q["bayts"], list(q["notes"])
+                    raw = q["full_text"]                      # every clip of this source_poem, in order
+                if label == "radd":
+                    issues.append(f"reply (الرد) to {pid}; poet of the reply: TODO(owner)")
+                elif label:
+                    issues.append(f"opening poem (البدع); its reply is {pid}-R")
+                if same:
+                    issues.append(f"recording of {same} (same verse in the book)")
+                key = norm_key(" ".join(s + j for s, j in bayts))[:120]
+                gid = same or (pid if label else (seen.setdefault(key, pid) if key else pid))
+                poet = "TODO(owner): poet of the reply" if label == "radd" else q["poet"]
+                title = q["title"] if label != "radd" else (bayts[0][0] if bayts else "")
+                ws_p.append([pid_, gid, title, poet, "modern", "UAE", "recording",
+                             f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", "public", raw,
+                             len(bayts), assign_split(gid), False])
+                for b, (s, j) in enumerate(bayts, 1):
+                    ws_h.append([f"{pid_}_{b}_S", pid_, b, "sadr", s, normalise_hemistich(s)])
+                    ws_h.append([f"{pid_}_{b}_A", pid_, b, "ajuz", j, normalise_hemistich(j)])
+                if any(not j for _, j in bayts):
+                    issues.append("missing ajuz")
+                st = "owner reviewed" if text is not None else f"automatic ({q['status']})"
+                ws_r.append([pid_, title, len(bayts), "; ".join(issues), st])
         print(f"[khaleeji] {kept} Emirati recited poems added")
     for ws in (ws_p, ws_h, ws_r, ws_m, ws_f, ws_n, ws_g):
         ws.sheet_view.rightToLeft = True

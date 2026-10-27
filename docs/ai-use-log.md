@@ -50,3 +50,13 @@ purpose, what was accepted, how it was verified.
   the book poem's group_id; RIGHTS.md public-source section; DSK workbook replaced.
 - Verified: pytest, make check-counts, the 5 Tannaf recordings linked to their book poems. No verse written by the
   model; nothing sent to a hosted service.
+
+## 2026-10-28 — Owner's Zayed ruling and Khaleeji transcriptions applied
+- Tool/model: Claude Code (Opus 5.5).
+- Purpose: apply the owner's answers: the one-column Zayed ruling; 19 recited poems she transcribed; 4 recordings she
+  marked as already in DS01 (Tannaf book).
+- Accepted: rulings in words are read as rulings, not verse; "موجودة في الداتاست" = duplicate of a book poem (dropped,
+  linked); ".." = sadr/ajuz separator; البدع/الرد split into two poems in one group; rhyme-based re-cut only when the
+  owner's line breaks are irregular, flagged.
+- Verified: pytest (24), make check-counts (a drop-detection regression was caught by check-counts and fixed), every
+  owner text equals raw_text. No verse written by the model.

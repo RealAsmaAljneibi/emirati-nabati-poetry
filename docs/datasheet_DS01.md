@@ -16,6 +16,17 @@ the links for the future glossary. OCR symbol noise (© | # digits ...) is remov
 Al-Majidi only. A word of 13+ letters is split only when every piece is a word seen in the clean books
 or in the owner's transcriptions (`fix_text.py`); otherwise it is left and flagged.
 
+## Owner review of the recitations and the one-column Zayed poems (2026-10-28)
+- **ZAY-0062/0063/0091/0092:** owner ruling: each printed line is a hemistich, so the lines are paired in order. 0062, 0063, 0091 and 0092 have 7, 13, 3 and 3 lines, so each has a last hemistich with no partner.
+- **Recordings:** the owner transcribed 19 recordings herself.
+  - KHA-0034, 0060, 0083 and 0099 are the same poems as TAN-0063, 0030, 0094 and 0068, already transcribed from the book. They are dropped from DS01.
+  - KHA-0076 is an exchange of an opening poem (البدع) and a reply (الرد). It is now KHA-0076 and KHA-0076-R, sharing one `group_id`. The poet of the reply is TODO(owner).
+  - KHA-0050 stays automatic.
+  - For recordings, `raw_text` is the owner's text exactly as typed. Her ".." between halves is read as the ṣadr/ʿajuz split.
+  - Where her line breaks were irregular (KHA-0006, 0039, 0046, 0095), the text is cut at its own two rhymes and flagged "verify".
+  - KHA-0096 is irregular (rhyme words ـقى / ـقاء and broken lines) and is flagged for the owner.
+- **Result:** 20 Emirati recited poems in DS01.
+
 ## Emirati recited poems (KHA-, added 2026-10-27)
 - **What:** 23 Emirati poems from the owner's Nabat-AI recordings (PUB-001, public). They were read from the DL project's `master_dataset_full.xlsx` by `make extract`, using `--khaleeji`.
 - **Bayt grouping is automatic (`khaleeji.py`):**

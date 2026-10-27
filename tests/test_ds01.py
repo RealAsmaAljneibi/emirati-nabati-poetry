@@ -97,7 +97,8 @@ def test_no_review_sheet_and_zayed_one_column(ds01):
     wb = openpyxl.load_workbook(DS01, read_only=True)
     assert "review" not in wb.sheetnames                     # owner finished it: nothing is left pending
     n = {p["poem_id"]: p["n_abyat"] for p in ds01["poems"]}
-    for pid, want in (("ZAY-0062", 7), ("ZAY-0063", 13), ("ZAY-0091", 3), ("ZAY-0092", 3)):
+    # owner ruling: each printed line is a hemistich -> lines paired (7, 13, 3, 3 lines)
+    for pid, want in (("ZAY-0062", 4), ("ZAY-0063", 7), ("ZAY-0091", 2), ("ZAY-0092", 2)):
         assert n[pid] == want
 
 
@@ -189,10 +190,14 @@ def test_owner_transcriptions_survive_extraction():
     for pid, m in owner.items():
         if m["drop"]:
             assert pid in dropped and pid not in raw
+        elif m.get("ruling"):                                # an answer in words: no text to compare
+            assert any(r[0] == pid and r[1] == "owner ruling" for r in wb["manual_applied"].iter_rows(values_only=True))
+        elif pid.startswith("KHA-"):                         # recitations: raw_text is the owner's text as typed
+            parts = manual_review.split_exchange(m["text"])
+            assert raw[pid] == parts[0][1] and (len(parts) == 1 or raw[f"{pid}-R"] == parts[1][1]), pid
         else:
-            want = " ".join(manual_review.split_marks(m["text"].replace("\n", " ").replace("...", " "))[0].split())
-            got = " ".join(raw[pid].replace("\n", " ").replace("...", " ").split())
-            assert got.replace(" ", "") == want.replace(" ", ""), pid
+            flat = lambda x: re.sub(r"[\s.]", "", x)
+            assert flat(raw[pid]) == flat(manual_review.split_marks(m["text"].replace("\n", " "))[0]), pid
 
 
 # ---------------------------------------------------------------- footnotes / glossary
@@ -228,9 +233,11 @@ def test_emirati_recitations_in_ds01(ds01):
     kha = [p for p in ds01["poems"] if p["poem_id"].startswith("KHA-")]
     if not kha:
         pytest.skip("extract was run without --khaleeji")
-    assert len(kha) == 23 and all(p["region"] == "UAE" and p["phase1_use"] is False for p in kha)
+    # 23 Emirati recordings - 4 the owner marked as already in DS01 (Tannaf book) + 1 reply (الرد) of KHA-0076
+    assert len(kha) == 20 and all(p["region"] == "UAE" and p["phase1_use"] is False for p in kha)
     gid = {p["poem_id"]: p["group_id"] for p in kha}
-    assert gid["KHA-0034"] == "TAN-0063"                 # recording of a Tannaf book poem: same group, same split
+    assert "KHA-0034" not in gid and gid["KHA-0042"] == "TAN-0058"   # recording of a book poem: same group
+    assert gid["KHA-0076-R"] == gid["KHA-0076"] == "KHA-0076"         # opening poem and its reply: one group
 
 
 @pytest.mark.skipif(not KDB.exists(), reason="run `make khaleeji` first")

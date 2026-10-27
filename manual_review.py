@@ -31,6 +31,8 @@ EXTRA_FLAGS = {
 }
 
 _DROP = re.compile(r"not a poem|it is written above", re.I)
+# "already in the dataset I transcribed from the book" (owner's note on a recording of a book poem)
+_DUP = re.compile(r"موجود[ةه]?\s+في\s+(ال)?داتا|already in the dataset", re.I)
 _MARK = re.compile(r"\s*\(\s*(\d{1,2})\s*[()]|\s*\(\(\(+|\s*\)\)\)+|\s*\(\s*\(\s*\(")
 _ARABIC = re.compile(r"[\u0621-\u063F\u0641-\u064A]")
 
@@ -60,7 +62,13 @@ def load(pattern=MANUAL_GLOB):
             if not pid or not txt or not str(txt).strip():
                 continue
             txt = str(txt).strip()
+            if _DUP.search(txt) and len(txt) < 120:
+                out[pid] = {"drop": True, "text": None, "dup": True, "note": txt}
+                continue
             drop = bool(_DROP.search(txt)) and len(txt) < 60
+            if not drop and not _ARABIC.search(txt):     # an answer in words, not verse: a ruling
+                out[pid] = {"drop": False, "text": None, "ruling": txt}
+                continue
             out[pid] = {"drop": drop, "text": None if drop else txt}
     return out
 
@@ -126,6 +134,46 @@ def _last_letter(line):
     return {"ى": "ي", "ة": "ه", "أ": "ا", "إ": "ا", "آ": "ا"}.get(t[-1:], t[-1:])
 
 
+def _ends(w, n=2):
+    t = re.sub(r"[^\u0621-\u063F\u0641-\u064A]", "", w)
+    t = "".join({"ى": "ي", "ة": "ه", "أ": "ا", "إ": "ا", "آ": "ا"}.get(c, c) for c in t).rstrip("ء")
+    return t[-n:]
+
+
+def rhyme_split(text, lo=3, hi=10):
+    """a poem typed without its line breaks: cut it alternately at the sadr rhyme and the ajuz rhyme.
+    The ajuz rhyme = the ending of the poem's last word; the sadr rhyme = the ending that gives the most
+    regular abyat (lo..hi words per half). -> (bayts, n_regular) or (None, 0)"""
+    words = [w for w in text.split() if _ARABIC.search(w)]
+    if len(words) < 2 * lo:
+        return None, 0
+    best, score = None, 0
+    for n in (2, 3):              # 3 letters when the two rhymes share their last two (ـونك / ـانك)
+        A = _ends(words[-1], n)
+        cands = collections.Counter(_ends(w, n) for w in words[lo - 1:-1]).most_common(8)
+        for S, _ in cands:
+            if S == A:
+                continue
+            bayts, reg = _cut(words, S, A, n, lo, hi)
+            if reg > score:
+                best, score = bayts, reg
+    return best, score
+
+
+def _cut(words, S, A, n, lo, hi):
+    """cut at the next word ending in S (sadr), then A (ajuz), alternately; >= lo words per half"""
+    out, cur, want = [], [], S
+    for w in words:
+        cur.append(w)
+        if len(cur) >= lo and _ends(w, n) == want:
+            out.append(" ".join(cur)); cur = []
+            want = A if want == S else S
+    if cur:
+        out.append(" ".join(cur))
+    bayts = [(out[i], out[i + 1] if i + 1 < len(out) else "") for i in range(0, len(out), 2)]
+    return bayts, sum(1 for s_, j_ in bayts if lo <= len(s_.split()) <= hi and lo <= len(j_.split()) <= hi)
+
+
 def _whole_bayt_lines(lines, avg_words):
     """True when each line holds a full bayt (sadr + ajuz), False when lines alternate sadr / ajuz.
     Alternating lines end in two different letters (sadr one, ajuz another); a bayt per line ends every
@@ -158,9 +206,9 @@ def parse(text, extracted=()):
     lines = [l for l in text.split("\n") if l.strip()]
     if not lines:
         return [], ["owner text empty"], marks
-    if sum(" ... " in l or "..." in l for l in lines) >= len(lines) * 0.8:
+    if sum(".." in l for l in lines) >= len(lines) * 0.8:              # 'sadr ... ajuz' or 'sadr .. ajuz'
         for l in lines:
-            a = re.split(r"\s*\.\.\.+\s*", l, maxsplit=1)
+            a = re.split(r"\s*\.\.+\s*", l, maxsplit=1)
             bayts.append((a[0].strip(), a[1].strip() if len(a) > 1 else ""))
         return bayts, flags, marks
     avg = sum(len(l.split()) for l in lines) / len(lines)
@@ -185,3 +233,34 @@ def parse(text, extracted=()):
     if len(lines) % 2:
         flags.append("owner text has an odd number of lines: last line has no ajuz (context line?)")
     return bayts, flags, marks
+
+
+def _regular(bayts, lo=2, hi=10):
+    return sum(1 for s, j in bayts if lo <= len(s.split()) <= hi and lo <= len(j.split()) <= hi)
+
+
+def parse_recited(text, extracted=()):
+    """owner text for a recited poem: the usual formats, but lines are often broken where the clip broke.
+    If the usual reading gives irregular abyat, the text is re-cut by its two rhymes (rhyme_split)."""
+    bayts, flags, marks = parse(text, extracted)
+    longest = max((len(h.split()) for b in bayts for h in b), default=0)
+    middle = any("middle word" in f or "odd number" in f for f in flags)
+    if bayts and _regular(bayts) >= 0.8 * len(bayts) and longest <= 14 and not middle:
+        return bayts, flags, marks
+    flat = " ".join(split_marks(l)[0] for l in text.split("\n"))
+    rb, reg = rhyme_split(flat)
+    if rb and reg >= 0.8 * len(rb) and (reg > _regular(bayts) or longest > 14 or
+                                        (middle and reg >= _regular(bayts) and len(rb) == len(bayts))):
+        return rb, ["owner text re-cut by its sadr/ajuz rhymes (line breaks were irregular): verify"], marks
+    return bayts, flags + [f"owner text: only {_regular(bayts)} of {len(bayts)} abyat look regular (verify)"], marks
+
+
+def split_exchange(text):
+    """'البدع:' ... 'الرد:' ... -> [("badʿ", text), ("radd", text)]; a single poem -> [("", text)]"""
+    parts = re.split(r"^\s*(البدع|الرد)\s*:?\s*$", text, flags=re.M)
+    if len(parts) < 4:
+        return [("", text)]
+    out = []
+    for i in range(1, len(parts) - 1, 2):
+        out.append(("badʿ" if parts[i] == "البدع" else "radd", parts[i + 1].strip()))
+    return out
