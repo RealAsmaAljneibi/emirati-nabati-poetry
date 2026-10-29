@@ -20,7 +20,21 @@ from openpyxl import load_workbook
 MANUAL_GLOB = "data/manual/*.xlsx"      # every workbook here with a "review" sheet; column E = the owner's poem
 
 # poet / title facts the owner gave in the remarks column (D), applied as metadata only
-POET_FIX = {}     # ZAY-0062 is Sheikh Zayed's poem (owner, 29 Oct 2026): it opens a mushakah and ZAY-0063 answers it
+# poems whose context line (printed before the poem) names another poet as the author, 29 Oct 2026
+_ZH = "محمد بن سالم الظاهري"; _TJ = "سعيد بن عبيد بن خميس الطنيجي"; _KO = "محمد بن علي الكوس"
+POET_FIX = {**{k: _ZH for k in ("MIT-0098", "MIT-0104", "MIT-0105")},
+            **{k: _TJ for k in ("MIT-0113", "MIT-0115", "MIT-0117", "MIT-0119", "MIT-0122", "MIT-0123", "MIT-0125")},
+            "MIT-0120": "مصبح بن جاسم الطنيجي",
+            **{k: _KO for k in ("TAN-0085", "TAN-0088", "TAN-0090", "TAN-0092", "TAN-0102", "TAN-0103", "TAN-0104",
+                                "TAN-0105", "TAN-0107", "TAN-0108", "TAN-0109", "TAN-0110", "TAN-0111", "TAN-0117")},
+            "TAN-0113": "سعود الدوسري",
+            "MIT-0111": "بومحمد"}   # a nickname; the owner does not know who this is, so it stays a person of its own
+# Poems the context line says the diwan poet "يسندها على" (directs to) another poet: they open a mushakah and
+# the addressee's answer is expected (same meter and rhyme). Poet X = the diwan poet, addressee = Y.
+ADDRESSEE = {"MIT-0050": "الجمري", "TAN-0033": _KO, "TAN-0035": _KO, "TAN-0036": _KO, "TAN-0074": _KO,
+             "TAN-0095": _KO, "TAN-0100": _KO, "TAN-0042": "سعيد بن جمعة الصواية",
+             "TAN-0048": "حمد بن خليفة بوشهاب", "TAN-0094": "سالم بن محمد الجمري"}
+# ZAY-0062 is Sheikh Zayed's poem (owner, 29 Oct 2026): it opens a mushakah and ZAY-0063 answers it
 # One poet printed under several spellings: every variant becomes the longer spelling (owner, 29 Oct 2026).
 # The stray "/" after معالي and the dedication ل in لعبدالله are not part of the name.
 POET_SAME = {

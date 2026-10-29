@@ -285,6 +285,15 @@ DIALOGUE = ROOT / "data/processed/DS01_dialogue_links.csv"
 
 
 @pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
+def test_addressed_poems_open_a_mushakah_and_expect_an_answer():
+    import csv
+    rows = {r["poem_id"]: r for r in csv.DictReader(open(DIALOGUE, encoding="utf-8"))}
+    for pid in ("MIT-0050", "TAN-0033", "TAN-0094", "TAN-0100"):
+        r = rows[pid]
+        assert r["relationship"] == "initiates_dialogue" and r["addressee"] and r["expected_echo"] == "True"
+        assert r["reply_to_poem_id"] == "" and r["addressee"] != r["poet"]
+
+
 def test_dialogue_links_are_consistent():
     import csv
     rows = list(csv.DictReader(open(DIALOGUE, encoding="utf-8")))
@@ -319,3 +328,27 @@ def test_dialogue_directions_and_one_answer_each():
         else:                                              # maraddah: the other poet sends, Zayed answers
             assert zayed(r) and not zayed(opener)
     assert zayed(by_id["ZAY-0062"]) and by_id["ZAY-0063"]["reply_to_poem_id"] == "ZAY-0062"
+
+
+@pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
+def test_mujarah_links_are_homage_not_reply():
+    import csv
+    rows = list(csv.DictReader(open(DIALOGUE, encoding="utf-8")))
+    by_id = {r["poem_id"]: r for r in rows}
+    muj = [r for r in rows if r["relationship"] == "is_mujarah_of"]
+    assert muj
+    for r in muj:
+        original = by_id[r["emulates_poem_id"]]
+        assert original["relationship"] == "has_mujarah" and original["section"] == r["section"]
+        assert r["reply_to_poem_id"] == ""                 # an emulation is not a conversational reply
+        assert r["expected_echo"] == "True" and original["expected_echo"] == "True"   # whitelisted: never plagiarism
+        assert r["rhyme_check"] == "same_ending" and r["thread_id"] == original["poem_id"]
+
+
+@needs_ds01
+def test_zayed_pages_only_where_the_owner_checked_them(ds01):
+    import csv
+    anchors = {r["poem_id"]: int(r["printed_page"])
+               for r in csv.DictReader(open(ROOT / "docs/knowledge/zayed_page_anchors.csv", encoding="utf-8"))}
+    got = {p["poem_id"]: p["page_start"] for p in ds01["poems"] if p["poem_id"].startswith("ZAY") and p["page_start"]}
+    assert got == anchors

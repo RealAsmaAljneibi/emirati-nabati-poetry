@@ -668,10 +668,12 @@ def main():
             poems = READERS[name](path, pages.get(name))
             os.makedirs("data/interim", exist_ok=True)
             pickle.dump((poems, EXTRA.get(name, {})), open(cache, "wb"))
-        if name == "zayed":                  # printed page from the book's contents list (pg is 0-based)
-            for q, pr in zip(poems, zayed_pages.poem_pages(path, [q.title for q in poems])):
-                if pr:
-                    q.pg, q.pe = pr[0] - 1, pr[1] - 1
+        if name == "zayed":                  # printed page only where the owner has checked it (pg is 0-based)
+            known = zayed_pages.anchors()
+            for i_, q in enumerate(poems, 1):
+                first, last = known.get(f"{cfg['prefix']}-{i_:04d}", (None, None))
+                if first:
+                    q.pg, q.pe = first - 1, (last - 1 if last else None)
         ocr_book = name in ("tannaf", "majidi")
         if ocr_book:        # words this OCR book prints 3+ times are real words, usable as segmentation pieces
             own = collections.Counter(fix_text.base(t) for q in poems for s_, j_ in q.bayts
@@ -692,7 +694,7 @@ def main():
             p.bayts = [p.bayts[i] for i in keep]
             extracted = list(p.bayts)
             pages_ext = sorted(set(p.bpg))
-            pg_last = max(pages_ext + [p.pg or 0, p.pe or 0]) if p.pg is not None else None   # pdf pages, 0-based
+            pg_last = (max(pages_ext + [p.pg or 0, p.pe or 0]) if name != "zayed" else p.pe) if p.pg is not None else None   # 0-based
             if name == "tannaf":                         # editor's context line printed in the title font
                 mt = re.search(r"\s(وهذه|هذه القصيدة|قالها|بمناسبة)\b", " " + p.title)
                 if mt and mt.start() > 0:

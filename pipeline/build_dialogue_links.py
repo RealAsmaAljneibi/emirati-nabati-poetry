@@ -11,14 +11,19 @@ Writes data/processed/DS01_dialogue_links.csv  one row per Zayed poem
                       The sender's poem = initiates_dialogue; Zayed's poem = is_reply_to the sender's poem.
 Every opening poem has one answer, printed right after it (owner, 29 Oct 2026).
 
+  المجاراة (mujarah): a homage or emulation, not a conversation. A poem keeps the meter and rhyme of an earlier poem,
+                      often its words too. Poems of this section that end on the same rhyme form a family; the one
+                      printed first is the original (`has_mujarah`) and each later one `is_mujarah_of` it
+                      (`emulates_poem_id`). It is not a reply, so `reply_to_poem_id` stays empty.
+
 The book prints the poems of an exchange one after the other, so a poem answers the poem printed just
 before it, when the two are by different poets and end on the same rhyme. The links are read from that
 order, and `rhyme_check` shows whether the endings agree. Nothing is invented: a poem with no partner stays
 unlinked. Rows with `needs_review` are for the expert.
 
-A reply keeps the meter and rhyme of the poem it answers, so the pair shares words and rhyme words by rule.
-`expected_echo` is True for every poem in a link: the search and echo checks must never report such a pair as
-copying.
+A reply or a mujarah keeps the meter and rhyme of the poem it answers or emulates, so the pair shares words and
+rhyme words by rule. `expected_echo` is True for every poem in a link: the search and echo checks must never report
+such a pair as copying or as a stolen duplicate (committee view, UC6).
 """
 import argparse
 import collections
@@ -27,10 +32,13 @@ import re
 
 from openpyxl import load_workbook
 
-SECTIONS = {"ثانياً: المشاكاة": "mushakah", "ثالثاً: المردّة": "maraddah"}
+import manual_review
+
+SECTIONS = {"ثانياً: المشاكاة": "mushakah", "ثالثاً: المردّة": "maraddah", "رابعاً: المجاراة": "mujarah"}
 HONORIFICS = re.compile(r"^(?:ل|لـ)?(?:\s*(?:الشيخ|شيخ|الدكتور|دكتور|د\.|معالي|سعادة|الشاعر|الأستاذ|/|:))+\s*")
 LINK_COLS = ["poem_id", "title", "poet", "poet_key", "section", "exchange_type", "relationship",
-             "reply_to_poem_id", "thread_id", "expected_echo", "rhyme_check", "needs_review"]
+             "reply_to_poem_id", "emulates_poem_id", "thread_id", "expected_echo", "rhyme_check", "needs_review",
+             "page_start", "addressee"]
 
 
 def tashkeel_free(s):
@@ -81,7 +89,8 @@ def main():
     reply_to, note, rc = {}, collections.defaultdict(list), {}
     for prev, cur in zip(zay, zay[1:]):
         sec = section.get(cur["poem_id"])
-        if sec not in SECTIONS or section.get(prev["poem_id"]) != sec or is_zayed(prev) == is_zayed(cur):
+        if sec not in SECTIONS or SECTIONS[sec] == "mujarah" or section.get(prev["poem_id"]) != sec \
+                or is_zayed(prev) == is_zayed(cur):
             continue
         chk = rhyme_check(end[prev["poem_id"]], end[cur["poem_id"]])
         # mushakah: Zayed opens, the other poet answers. maraddah is the opposite: the other poet sends, Zayed answers.
@@ -99,6 +108,23 @@ def main():
             note[cur["poem_id"]].append("the rhyme endings differ: check that this poem answers the one before it")
     answered = set(reply_to.values())
 
+    # mujarah: poems of the section that end on the same rhyme form a family; the first printed is the original
+    emulates, family_note = {}, collections.defaultdict(list)
+    group = []
+    mujarah = [p for p in zay if SECTIONS.get(section.get(p["poem_id"])) == "mujarah"]
+    for p in mujarah + [None]:
+        if p is not None and group and rhyme_check(end[group[0]["poem_id"]], end[p["poem_id"]]) == "same_ending":
+            group.append(p); continue
+        for q in group[1:]:
+            emulates[q["poem_id"]] = group[0]["poem_id"]
+            rc[q["poem_id"]] = "same_ending"
+            if poet_key(q["poet"]) == poet_key(group[0]["poet"]):
+                family_note[q["poem_id"]].append("same poet as the original: check whether it emulates it")
+        if len(group) > 2:
+            family_note[group[0]["poem_id"]].append(f"{len(group) - 1} poems emulate it: check that it is the original")
+        group = [p] if p is not None else []
+    emulated = set(emulates.values())
+
     def root(pid):
         while pid in reply_to:
             pid = reply_to[pid]
@@ -108,26 +134,42 @@ def main():
     for p in zay:
         pid, sec = p["poem_id"], section.get(p["poem_id"], "")
         kind = SECTIONS.get(sec, "none")
-        if pid in reply_to:
+        if pid in emulates:
+            rel = "is_mujarah_of"
+        elif pid in emulated:
+            rel = "has_mujarah"
+        elif pid in reply_to:
             rel = "is_reply_to"
         elif pid in answered or (kind == "mushakah" and is_zayed(p)):
             rel = "initiates_dialogue"
         else:
             rel = "none"
-        n = list(note[pid])
+        n = list(note[pid]) + family_note[pid]
         if kind != "none" and rel == "none":
             n.append("no partner poem found next to it in the book")
         if kind == "mushakah" and rel == "initiates_dialogue" and pid not in answered:
             n.append("Zayed's poem has no answer printed after it")
         if kind == "maraddah" and is_zayed(p) and rel == "none":
             n.append("Zayed's poem answers no poem printed before it")
-        linked = pid in reply_to or pid in answered
+        linked = pid in reply_to or pid in answered or pid in emulates or pid in emulated
         out.append(dict(poem_id=pid, title=p["title"], poet=p["poet"], poet_key=poet_key(p["poet"]), section=sec,
                         exchange_type=kind, relationship=rel, reply_to_poem_id=reply_to.get(pid, ""),
-                        thread_id=root(pid) if linked else "", expected_echo=linked,
-                        rhyme_check=rc.get(pid, ""), needs_review="; ".join(dict.fromkeys(n))))
+                        emulates_poem_id=emulates.get(pid, ""),
+                        thread_id=(emulates.get(pid) or root(pid)) if linked else "", expected_echo=linked,
+                        rhyme_check=rc.get(pid, ""), needs_review="; ".join(dict.fromkeys(n)),
+                        page_start=p.get("page_start") or "", addressee=""))
+    # Bin Mitrif / Tannaf poems the context line directs "يسندها على" another poet: an opening mushakah whose
+    # answer (same meter and rhyme) is expected from the addressee; the answer is not in DS01 unless linked by hand
+    by_id = {p["poem_id"]: p for p in poems}
+    for pid, who in manual_review.ADDRESSEE.items():
+        p = by_id[pid]
+        out.append(dict(poem_id=pid, title=p["title"], poet=p["poet"], poet_key=poet_key(p["poet"]), section="",
+                        exchange_type="mushakah", relationship="initiates_dialogue", reply_to_poem_id="",
+                        emulates_poem_id="", thread_id=pid, expected_echo=True, rhyme_check="",
+                        needs_review="answer by the addressee expected; not linked (find it among the book's replies)",
+                        page_start=p.get("page_start") or "", addressee=who))
     with open(a.out, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=LINK_COLS); w.writeheader(); w.writerows(out)
+        w = csv.DictWriter(f, fieldnames=LINK_COLS, restval=""); w.writeheader(); w.writerows(out)
 
     # poets of the whole dataset
     spell = collections.defaultdict(collections.Counter)
@@ -145,17 +187,33 @@ def main():
     with open(a.poets, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["poet_key", "n_poems", "spellings_in_book", "sections_or_books", "initiates_dialogue",
-                    "is_reply_to", "note"])
+                    "is_reply_to", "has_mujarah", "is_mujarah_of", "note"])
         for k, c in sorted(spell.items(), key=lambda kv: -sum(kv[1].values())):
             sp = " | ".join(s for s, _ in c.most_common())
             like = [o for o in spell if o != k and o.split()[0] == k.split()[0] and o.split()[-1] == k.split()[-1]]
             w.writerow([k, sum(c.values()), sp, " | ".join(f"{s} ({n})" for s, n in secs[k].most_common()),
-                        roles[k]["initiates_dialogue"], roles[k]["is_reply_to"],
+                        roles[k]["initiates_dialogue"], roles[k]["is_reply_to"], roles[k]["has_mujarah"],
+                        roles[k]["is_mujarah_of"],
                         "; ".join(x for x in ["TODO(expert): several spellings, confirm they are one poet" if len(c) > 1 else "",
                                               f"TODO(expert): same poet as {' / '.join(like)}?" if like else ""] if x)])
-    n_link = sum(1 for r in out if r["relationship"] == "is_reply_to")
-    print(f"{len(out)} Zayed poems, {n_link} replies linked, {len({r['thread_id'] for r in out if r['thread_id']})} "
-          f"exchanges, {sum(1 for r in out if r['needs_review'])} for review; {len(spell)} poets -> {a.out}, {a.poets}")
+    # the same two tables in one workbook for reading and review
+    from openpyxl import Workbook
+    wbo = Workbook(); ws = wbo.active; ws.title = "links"
+    ws.append(LINK_COLS)
+    for r in out:
+        ws.append([r[c] for c in LINK_COLS])
+    wp = wbo.create_sheet("poets")
+    for r in csv.reader(open(a.poets, encoding="utf-8")):
+        wp.append(r)
+    for sh in (ws, wp):
+        sh.sheet_view.rightToLeft = True
+        sh.freeze_panes = "B2"
+    wbo.save(a.out.replace(".csv", ".xlsx"))
+    n_reply = sum(1 for r in out if r["relationship"] == "is_reply_to")
+    n_muj = sum(1 for r in out if r["relationship"] == "is_mujarah_of")
+    print(f"{len(zay)} Zayed poems + {len(manual_review.ADDRESSEE)} addressed poems: {n_reply} replies and {n_muj} mujarah links in "
+          f"{len({r['thread_id'] for r in out if r['thread_id']})} families, {sum(1 for r in out if r['needs_review'])} "
+          f"for review; {len(spell)} poets -> {a.out}, {a.poets}, {a.out.replace('.csv', '.xlsx')}")
 
 
 if __name__ == "__main__":
