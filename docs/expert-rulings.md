@@ -40,3 +40,6 @@ Changed: `docs/knowledge/zayed_page_anchors.csv`, `pipeline/zayed_pages.py`, `pi
 - ZAY-0227 (p.451) is a follow-up of ZAY-0226 (p.450, Zayed's mujarah of the 448 poem), not a mujarah of the original.
 - TAN-0087 (p.141) is الكوس's answer to TAN-0086 (p.139); TAN-0096 (p.164) is الكوس's poem that Tannaf answers in TAN-0097 (the poem that left Tannaf out of the poets named). Both poets changed.
 - No comment on the ten "يسندها على" poems: they stay expected-answer rows.
+
+## 2026-10-29 — "يسندها على" poems confirmed
+The owner checked the ten poems the diwan poet directs to another poet (MIT-0050, TAN-0033, 0035, 0036, 0042, 0048, 0074, 0094, 0095, 0100) and confirmed the addressee names. The answers cannot be identified in the book, so they stay as opening mushakah rows with an expected, unlinked answer (still whitelisted for the echo check).

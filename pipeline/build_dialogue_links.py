@@ -226,12 +226,7 @@ def main():
     for pid, who in manual_review.ADDRESSEE.items():
         r = row(pid, exchange_type="mushakah", relationship="initiates_dialogue", thread_id=pid, expected_echo=True,
                 addressee=who)
-        # same-ending poems by the addressee elsewhere in the book: candidates for the answer, never linked automatically
-        cand = [q for q in order if q[:3] == pid[:3] and q != pid and poet_key(by_id[q]["poet"]) == poet_key(who)
-                and end.get(q) and end[q] == end[pid]]
-        r["needs_review"] = "; ".join(x for x in [
-            "answer by the addressee expected, not found next to it",
-            ("same-ending poems by the addressee: " + ", ".join(cand)) if cand else ""] if x)
+        r["needs_review"] = ""            # owner confirmed the addressee; the answer is not identifiable in the book
     out.extend(extra.values())
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=LINK_COLS, restval=""); w.writeheader(); w.writerows(out)
