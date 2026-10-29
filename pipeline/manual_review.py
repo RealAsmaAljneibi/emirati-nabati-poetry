@@ -56,6 +56,15 @@ EXCHANGE_PAIRS = [
     ("TAN-0092", "TAN-0093", "reply", ""),
     ("TAN-0096", "TAN-0097", "reply", "TODO(expert): the first poem's poet is not named; the context of the second says Tannaf answers with rebuke"),
 ]
+# Owner's comments on the flagged Zayed rows (29 Oct 2026), applied by build_dialogue_links.py
+ZAY_ADDRESSEE = {"ZAY-0078": "الشيخ عبدالرحمن بن علي المبارك"}          # Zayed's poem to him; no answer printed
+# a second poem by the sender after Zayed's answer: (follow-up poem, the answer it follows)
+ZAY_FOLLOW_UPS = {"ZAY-0105": "ZAY-0104", "ZAY-0114": "ZAY-0113"}
+# inside the maraddah section Zayed opens and the other poet answers on the next page: (opener, answer)
+ZAY_OPENS_IN_MARADDAH = [("ZAY-0192", "ZAY-0193")]
+# flags the owner cleared: the answer printed right after the poem is the linked one (ZAY-0108 -> 0109 on p.289,
+# ZAY-0156 -> 0157 on the next page)
+ZAY_FLAG_CLEARED = {"ZAY-0108", "ZAY-0156"}
 # ZAY-0062 is Sheikh Zayed's poem (owner, 29 Oct 2026): it opens a mushakah and ZAY-0063 answers it
 # One poet printed under several spellings: every variant becomes the longer spelling (owner, 29 Oct 2026).
 # The stray "/" after معالي and the dedication ل in لعبدالله are not part of the name.

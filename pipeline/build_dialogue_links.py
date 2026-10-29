@@ -38,7 +38,7 @@ SECTIONS = {"ثانياً: المشاكاة": "mushakah", "ثالثاً: الم�
 HONORIFICS = re.compile(r"^(?:ل|لـ)?(?:\s*(?:الشيخ|شيخ|الدكتور|دكتور|د\.|معالي|سعادة|الشاعر|الأستاذ|/|:))+\s*")
 LINK_COLS = ["poem_id", "title", "poet", "poet_key", "section", "exchange_type", "relationship",
              "reply_to_poem_id", "emulates_poem_id", "thread_id", "expected_echo", "rhyme_check", "needs_review",
-             "page_start", "addressee"]
+             "page_start", "addressee", "follow_up_of_poem_id"]
 
 
 def tashkeel_free(s):
@@ -158,6 +158,27 @@ def main():
                         thread_id=(emulates.get(pid) or root(pid)) if linked else "", expected_echo=linked,
                         rhyme_check=rc.get(pid, ""), needs_review="; ".join(dict.fromkeys(n)),
                         page_start=p.get("page_start") or "", addressee=""))
+    # the owner's comments on the flagged Zayed rows
+    for r in out:
+        r.setdefault("follow_up_of_poem_id", "")
+    zr = {r["poem_id"]: r for r in out}
+    for pid, who in manual_review.ZAY_ADDRESSEE.items():
+        zr[pid].update(addressee=who, needs_review="")
+    for opener, answer in manual_review.ZAY_OPENS_IN_MARADDAH:
+        zr[opener].update(exchange_type="mushakah", relationship="initiates_dialogue", thread_id=opener,
+                          expected_echo=True, needs_review="")
+        zr[answer].update(exchange_type="mushakah", relationship="is_reply_to", reply_to_poem_id=opener, thread_id=opener,
+                          expected_echo=True, rhyme_check=rhyme_check(end[opener], end[answer]), needs_review="")
+    for later, earlier in manual_review.ZAY_FOLLOW_UPS.items():
+        zr[later].update(follow_up_of_poem_id=earlier, thread_id=zr[earlier]["thread_id"], expected_echo=True,
+                         rhyme_check=rhyme_check(end[earlier], end[later]), needs_review="")
+        if zr[later]["relationship"] == "none":
+            zr[later].update(relationship="is_follow_up_of", exchange_type=zr[earlier]["exchange_type"])
+        for r in out:                        # its own answer joins the same thread
+            if r["reply_to_poem_id"] == later:
+                r["thread_id"] = zr[later]["thread_id"]
+    for pid in manual_review.ZAY_FLAG_CLEARED:
+        zr[pid]["needs_review"] = ""
     # Bin Mitrif / Tannaf: pairs printed next to each other (context lines, see manual_review.EXCHANGE_PAIRS) and the
     # poems the context line directs "يسندها على" another poet (opening mushakah, answer expected from the addressee)
     by_id = {p["poem_id"]: p for p in poems}
@@ -172,7 +193,8 @@ def main():
         r = extra.setdefault(pid, dict(poem_id=pid, title=p["title"], poet=p["poet"], poet_key=poet_key(p["poet"]),
                                        section="", exchange_type="none", relationship="none", reply_to_poem_id="",
                                        emulates_poem_id="", thread_id="", expected_echo=False, rhyme_check="",
-                                       needs_review="", page_start=p.get("page_start") or "", addressee=""))
+                                       needs_review="", page_start=p.get("page_start") or "", addressee="",
+                                       follow_up_of_poem_id=""))
         notes = kw.pop("note", "")
         r.update(kw)
         r["needs_review"] = "; ".join(x for x in dict.fromkeys([*r["needs_review"].split("; "), notes]) if x)
@@ -180,18 +202,18 @@ def main():
 
     for first, second, kind, why in manual_review.EXCHANGE_PAIRS:
         f, s2 = by_id[first], by_id[second]
-        problems = [why] if why else []
+        problems = [why] if why.startswith("TODO") else []      # other notes only explain the pair (see manual_review)
         if order.index(second) != order.index(first) + 1:
             problems.append("the two poems are not printed next to each other")
         if poet_key(f["poet"]) == poet_key(s2["poet"]):
             problems.append("both carry the same poet in DS01")
         rc2 = rhyme_check(end[first], end[second])
-        if rc2 != "same_ending":
+        if rc2 != "same_ending" and "rhyme" not in why:
             problems.append(f"rhyme check: {rc2}")
         mj = kind == "mujarah"
         if first in extra and extra[first]["relationship"] in ("is_reply_to", "is_mujarah_of"):
             thread = extra[first]["thread_id"]          # second round: the answer is itself answered
-            row(first, expected_echo=True, note="also answered by " + second)
+            row(first, expected_echo=True)
         else:
             thread = first
             row(first, exchange_type="mujarah" if mj else "mushakah",
@@ -225,7 +247,8 @@ def main():
         spell[k][p["poet"]] += 1
         secs[k][section.get(p["poem_id"], p["poem_id"][:3])] += 1
         if p["poem_id"] in link:
-            roles[k][link[p["poem_id"]]["relationship"]] += 1
+            rel = link[p["poem_id"]]["relationship"]
+            roles[k]["is_reply_to" if rel == "is_follow_up_of" else rel] += 1
     with open(a.poets, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["poet_key", "n_poems", "spellings_in_book", "sections_or_books", "initiates_dialogue",

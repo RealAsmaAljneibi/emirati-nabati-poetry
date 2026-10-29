@@ -25,3 +25,11 @@ Changed: `docs/knowledge/zayed_page_anchors.csv`, `pipeline/zayed_pages.py`, `pi
 - The owner photographed the printed contents list (pp. 457–463) of Zayed vol. 2. Every Zayed poem now has its printed start page in `docs/knowledge/zayed_page_anchors.csv` (227 rows; checked against the owner's pages 167, 279, 451). `last_page` is the page before the next entry.
 - The same rows confirm the poet of all 227 Zayed poems (4 differ only in spelling; the longer name is kept).
 - Bin Mitrif and Tannaf: the poet is named in the context line before the poem. 25 poems whose context line names another poet as the author now carry that poet (`POET_FIX` in `pipeline/manual_review.py`). Left with the diwan poet and flagged for the owner: MIT-0050, MIT-0111, TAN-0094, TAN-0100 (ambiguous wording).
+
+## 2026-10-29 — owner's comments on the flagged Zayed dialogue rows
+- ZAY-0078: Zayed's poem to الشيخ عبدالرحمن بن علي المبارك; no answer is printed. Stored as the addressee.
+- ZAY-0105: Mohammed bin Rashid wrote first (0103), Zayed answered (0104), then he answered again: 0105 is a follow-up of 0104 (`follow_up_of_poem_id`), in the same thread.
+- ZAY-0114: the poet wrote to Zayed first (0112), Zayed answered (0113), then this poem; it is a follow-up of 0113 and Zayed's 0115 answers it.
+- ZAY-0108 (Zayed's answer follows on p.289) and ZAY-0156 (his answer is on the next page): the already linked answers are right; flags cleared.
+- ZAY-0192: Zayed opens and Mohammed bin Rashid answers on the next page (ZAY-0193), inside the maraddah section.
+- Other notes that only restated what the book or the owner said (MIT-0099, 0111, 0114, 0115, 0125, TAN-0089, 0091) are no longer flags.

@@ -367,5 +367,20 @@ def test_book_pairs_of_bin_mitrif_and_tannaf_are_next_to_each_other():
         first = r["reply_to_poem_id"] or r["emulates_poem_id"]
         assert first[:3] == r["poem_id"][:3] and int(r["poem_id"][4:]) == int(first[4:]) + 1   # printed next to each other
         assert r["expected_echo"] == "True" and by_id[first]["expected_echo"] == "True"
-        if r["poet_key"] == by_id[first]["poet_key"] or r["rhyme_check"] != "same_ending":
+        known_difference = r["poem_id"] in ("MIT-0099", "MIT-0115")      # the book itself notes the rhyme differs
+        if r["poet_key"] == by_id[first]["poet_key"] or (r["rhyme_check"] != "same_ending" and not known_difference):
             assert r["needs_review"]                       # anything doubtful is flagged for the owner
+
+
+@pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
+def test_owner_rulings_on_flagged_zayed_rows():
+    import csv
+    rows = {r["poem_id"]: r for r in csv.DictReader(open(DIALOGUE, encoding="utf-8"))}
+    assert rows["ZAY-0078"]["addressee"] and rows["ZAY-0078"]["reply_to_poem_id"] == ""      # no answer printed
+    for later, earlier in (("ZAY-0105", "ZAY-0104"), ("ZAY-0114", "ZAY-0113")):               # sender's second poem
+        r = rows[later]
+        assert r["follow_up_of_poem_id"] == earlier and r["thread_id"] == rows[earlier]["thread_id"]
+        assert r["expected_echo"] == "True" and not r["needs_review"]
+    assert rows["ZAY-0193"]["reply_to_poem_id"] == "ZAY-0192" and rows["ZAY-0192"]["exchange_type"] == "mushakah"
+    for pid in ("ZAY-0108", "ZAY-0156"):
+        assert not rows[pid]["needs_review"]
