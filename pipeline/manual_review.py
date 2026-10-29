@@ -22,7 +22,7 @@ MANUAL_GLOB = "data/manual/*.xlsx"      # every workbook here with a "review" sh
 # poet / title facts the owner gave in the remarks column (D), applied as metadata only
 # poems whose context line (printed before the poem) names another poet as the author, 29 Oct 2026
 _ZH = "محمد بن سالم الظاهري"; _TJ = "سعيد بن عبيد بن خميس الطنيجي"; _KO = "محمد بن علي الكوس"
-POET_FIX = {**{k: _ZH for k in ("MIT-0098", "MIT-0104", "MIT-0105")},
+POET_FIX = {**{k: _ZH for k in ("MIT-0098", "MIT-0101", "MIT-0104", "MIT-0105")},
             **{k: _TJ for k in ("MIT-0113", "MIT-0115", "MIT-0117", "MIT-0119", "MIT-0122", "MIT-0123", "MIT-0125")},
             "MIT-0120": "مصبح بن جاسم الطنيجي",
             **{k: _KO for k in ("TAN-0085", "TAN-0088", "TAN-0090", "TAN-0092", "TAN-0102", "TAN-0103", "TAN-0104",
@@ -34,6 +34,28 @@ POET_FIX = {**{k: _ZH for k in ("MIT-0098", "MIT-0104", "MIT-0105")},
 ADDRESSEE = {"MIT-0050": "سالم بن محمد الجمري", "TAN-0033": _KO, "TAN-0035": _KO, "TAN-0036": _KO, "TAN-0074": _KO,
              "TAN-0095": _KO, "TAN-0100": _KO, "TAN-0042": "سعيد بن جمعة الصواية",
              "TAN-0048": "حمد بن خليفة بوشهاب", "TAN-0094": "سالم بن محمد الجمري"}
+# Pairs printed next to each other in Bin Mitrif / Tannaf whose context lines say one poem answers the other
+# (read from the context text, 29 Oct 2026): (first printed, second printed, kind, note). kind "reply": the second
+# answers the first (mushakah -> maraddah); kind "mujarah": the second emulates the first (not a reply).
+# The builder checks adjacency and the rhyme of every pair and flags what does not match.
+EXCHANGE_PAIRS = [
+    ("MIT-0098", "MIT-0099", "reply", "the book notes the answer's rhyme differs"),
+    ("MIT-0101", "MIT-0102", "reply", ""),
+    ("MIT-0103", "MIT-0104", "reply", ""),
+    ("MIT-0105", "MIT-0106", "reply", ""),
+    ("MIT-0110", "MIT-0111", "reply", "the answer's poet is the unidentified بومحمد"),
+    ("MIT-0113", "MIT-0114", "reply", ""),
+    ("MIT-0114", "MIT-0115", "reply", "second round: the book notes a different rhyme"),
+    ("MIT-0118", "MIT-0119", "reply", ""),
+    ("MIT-0120", "MIT-0121", "reply", ""),
+    ("MIT-0124", "MIT-0125", "mujarah", "the context line calls it مجاراة"),
+    ("TAN-0084", "TAN-0085", "reply", ""),
+    ("TAN-0086", "TAN-0087", "reply", "TODO(expert): the answer's poet is not named in the context line; assumed Kous"),
+    ("TAN-0088", "TAN-0089", "mujarah", "the context line says مجارياً ومواسياً"),
+    ("TAN-0090", "TAN-0091", "reply", "the context line only says Tannaf answers the name Kous gave him"),
+    ("TAN-0092", "TAN-0093", "reply", ""),
+    ("TAN-0096", "TAN-0097", "reply", "TODO(expert): the first poem's poet is not named; the context of the second says Tannaf answers with rebuke"),
+]
 # ZAY-0062 is Sheikh Zayed's poem (owner, 29 Oct 2026): it opens a mushakah and ZAY-0063 answers it
 # One poet printed under several spellings: every variant becomes the longer spelling (owner, 29 Oct 2026).
 # The stray "/" after معالي and the dedication ل in لعبدالله are not part of the name.

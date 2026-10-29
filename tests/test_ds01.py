@@ -302,8 +302,9 @@ def test_dialogue_links_are_consistent():
     for r in rows:
         if r["relationship"] == "is_reply_to":
             parent = by_id[r["reply_to_poem_id"]]          # the poem it answers exists, in the same section
-            assert parent["section"] == r["section"] and parent["poet_key"] != r["poet_key"]
-            assert r["thread_id"] == parent["thread_id"] != ""
+            assert parent["section"] == r["section"] and r["thread_id"] != ""
+            if r["poem_id"].startswith("ZAY"):
+                assert parent["poet_key"] != r["poet_key"] and r["thread_id"] == parent["thread_id"]
         else:
             assert r["reply_to_poem_id"] == ""
         # a linked pair shares meter and rhyme by rule: the echo check must never call it copying
@@ -317,6 +318,7 @@ def test_dialogue_directions_and_one_answer_each():
     rows = list(csv.DictReader(open(DIALOGUE, encoding="utf-8")))
     by_id = {r["poem_id"]: r for r in rows}
     zayed = lambda r: r["poet_key"].startswith("زايد")
+    rows = [r for r in rows if r["poem_id"].startswith("ZAY")]
     answers = collections.Counter(r["reply_to_poem_id"] for r in rows if r["reply_to_poem_id"])
     assert max(answers.values()) == 1                      # each opening poem has one answer
     for r in rows:
@@ -352,3 +354,18 @@ def test_zayed_pages_only_where_the_owner_checked_them(ds01):
                for r in csv.DictReader(open(ROOT / "docs/knowledge/zayed_page_anchors.csv", encoding="utf-8"))}
     got = {p["poem_id"]: p["page_start"] for p in ds01["poems"] if p["poem_id"].startswith("ZAY") and p["page_start"]}
     assert got == anchors
+
+
+@pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
+def test_book_pairs_of_bin_mitrif_and_tannaf_are_next_to_each_other():
+    import csv
+    rows = list(csv.DictReader(open(DIALOGUE, encoding="utf-8")))
+    by_id = {r["poem_id"]: r for r in rows}
+    pairs = [r for r in rows if r["poem_id"][:3] in ("MIT", "TAN") and (r["reply_to_poem_id"] or r["emulates_poem_id"])]
+    assert len(pairs) >= 15
+    for r in pairs:
+        first = r["reply_to_poem_id"] or r["emulates_poem_id"]
+        assert first[:3] == r["poem_id"][:3] and int(r["poem_id"][4:]) == int(first[4:]) + 1   # printed next to each other
+        assert r["expected_echo"] == "True" and by_id[first]["expected_echo"] == "True"
+        if r["poet_key"] == by_id[first]["poet_key"] or r["rhyme_check"] != "same_ending":
+            assert r["needs_review"]                       # anything doubtful is flagged for the owner

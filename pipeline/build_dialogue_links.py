@@ -158,16 +158,58 @@ def main():
                         thread_id=(emulates.get(pid) or root(pid)) if linked else "", expected_echo=linked,
                         rhyme_check=rc.get(pid, ""), needs_review="; ".join(dict.fromkeys(n)),
                         page_start=p.get("page_start") or "", addressee=""))
-    # Bin Mitrif / Tannaf poems the context line directs "يسندها على" another poet: an opening mushakah whose
-    # answer (same meter and rhyme) is expected from the addressee; the answer is not in DS01 unless linked by hand
+    # Bin Mitrif / Tannaf: pairs printed next to each other (context lines, see manual_review.EXCHANGE_PAIRS) and the
+    # poems the context line directs "يسندها على" another poet (opening mushakah, answer expected from the addressee)
     by_id = {p["poem_id"]: p for p in poems}
-    for pid, who in manual_review.ADDRESSEE.items():
+    order = [p["poem_id"] for p in poems]
+    for p in poems:
+        if p["poem_id"][:3] in ("MIT", "TAN"):
+            end[p["poem_id"]] = ending(by_poem[p["poem_id"]] or sadr[p["poem_id"]])
+    extra = {}
+
+    def row(pid, **kw):
         p = by_id[pid]
-        out.append(dict(poem_id=pid, title=p["title"], poet=p["poet"], poet_key=poet_key(p["poet"]), section="",
-                        exchange_type="mushakah", relationship="initiates_dialogue", reply_to_poem_id="",
-                        emulates_poem_id="", thread_id=pid, expected_echo=True, rhyme_check="",
-                        needs_review="answer by the addressee expected; not linked (find it among the book's replies)",
-                        page_start=p.get("page_start") or "", addressee=who))
+        r = extra.setdefault(pid, dict(poem_id=pid, title=p["title"], poet=p["poet"], poet_key=poet_key(p["poet"]),
+                                       section="", exchange_type="none", relationship="none", reply_to_poem_id="",
+                                       emulates_poem_id="", thread_id="", expected_echo=False, rhyme_check="",
+                                       needs_review="", page_start=p.get("page_start") or "", addressee=""))
+        notes = kw.pop("note", "")
+        r.update(kw)
+        r["needs_review"] = "; ".join(x for x in dict.fromkeys([*r["needs_review"].split("; "), notes]) if x)
+        return r
+
+    for first, second, kind, why in manual_review.EXCHANGE_PAIRS:
+        f, s2 = by_id[first], by_id[second]
+        problems = [why] if why else []
+        if order.index(second) != order.index(first) + 1:
+            problems.append("the two poems are not printed next to each other")
+        if poet_key(f["poet"]) == poet_key(s2["poet"]):
+            problems.append("both carry the same poet in DS01")
+        rc2 = rhyme_check(end[first], end[second])
+        if rc2 != "same_ending":
+            problems.append(f"rhyme check: {rc2}")
+        mj = kind == "mujarah"
+        if first in extra and extra[first]["relationship"] in ("is_reply_to", "is_mujarah_of"):
+            thread = extra[first]["thread_id"]          # second round: the answer is itself answered
+            row(first, expected_echo=True, note="also answered by " + second)
+        else:
+            thread = first
+            row(first, exchange_type="mujarah" if mj else "mushakah",
+                relationship="has_mujarah" if mj else "initiates_dialogue", thread_id=first, expected_echo=True,
+                rhyme_check=rc2)
+        row(second, exchange_type="mujarah" if mj else "maraddah", relationship="is_mujarah_of" if mj else "is_reply_to",
+            reply_to_poem_id="" if mj else first, emulates_poem_id=first if mj else "", thread_id=thread,
+            expected_echo=True, rhyme_check=rc2, note="; ".join(problems))
+    for pid, who in manual_review.ADDRESSEE.items():
+        r = row(pid, exchange_type="mushakah", relationship="initiates_dialogue", thread_id=pid, expected_echo=True,
+                addressee=who)
+        # same-ending poems by the addressee elsewhere in the book: candidates for the answer, never linked automatically
+        cand = [q for q in order if q[:3] == pid[:3] and q != pid and poet_key(by_id[q]["poet"]) == poet_key(who)
+                and end.get(q) and end[q] == end[pid]]
+        r["needs_review"] = "; ".join(x for x in [
+            "answer by the addressee expected, not found next to it",
+            ("same-ending poems by the addressee: " + ", ".join(cand)) if cand else ""] if x)
+    out.extend(extra.values())
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=LINK_COLS, restval=""); w.writeheader(); w.writerows(out)
 
