@@ -19,29 +19,32 @@ min_chars = 8
 [winnow]
 k = 5
 window = 4
+min_hits = 3                         # fewer shared fingerprints than this is noise
 
 [minhash]
 shingle = 4
-perms = 64
-bands = 16
+perms = 32
+bands = 16                           # 2 rows per band: candidates only, every one is verified by alignment
 chunk = 40
-stride = 10
+stride = 20
 seed = 7
 
 [sw]
 match = 2
-mismatch = -1
-gap = -1
-min_score = 24
+mismatch = -2
+gap = -2
+min_score = 30
+min_identity = 0.6                   # score / (match * longer side of the alignment)
 max_spans = 3
 pad = 20
 
 [wordgram]
 n = 2
 clitics = ["و", "ف", "ب", "ل", "ال"]
-min_stem = 2
+min_stem = 3
 
 [thresholds]
+report_min = 0.10                    # matches scoring below this are not reported at all
 concern = 0.35                       # score at or above which an unexplained match is evidence of concern
 possible_exchange_overlap = 0.35     # below this wording overlap (outside rhyme words) a rhyme-sharing pair may be a possible exchange
 quote_min_hemistich_fraction = 0.9   # D1: a match covering this share of a source hemistich is a quotation
