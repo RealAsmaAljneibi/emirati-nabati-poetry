@@ -1,4 +1,4 @@
-# extract_poems.py — build the DS01 poem corpus from your permitted books
+# pipeline/extract_poems.py — build the DS01 poem corpus from your permitted books
 
 ## 1. One-time setup (Mac)
 ```bash
@@ -11,7 +11,7 @@ Run the script from the repo root. It reads one folder per book ID under `docs/d
 (git-ignored — see `RIGHTS.md`; these are the actual book files and must never be committed):
 ```
 emirati-poetry/
-  extract_poems.py
+  pipeline/extract_poems.py
   docs/diwans/
     BK-001/BK001_dirasa-tahliliya-vol2.docx   # Zayed vol. 2 poems (BK-001, not BK-002 — see RIGHTS.md)
     BK-007/BK007_bin-mitrif-poetry.pdf
@@ -21,12 +21,12 @@ emirati-poetry/
 
 ## 3. Run
 ```bash
-python3 extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx          # everything
-python3 extract_poems.py --only zayed mitrif                                              # fast, no OCR (seconds)
-python3 extract_poems.py --only tannaf --pages tannaf=17-60                               # test OCR on a page range
+python3 pipeline/extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx          # everything
+python3 pipeline/extract_poems.py --only zayed mitrif                                              # fast, no OCR (seconds)
+python3 pipeline/extract_poems.py --only tannaf --pages tannaf=17-60                               # test OCR on a page range
 ```
 (`--src` and `--out` default to `docs/diwans` and `data/processed/DS01_poems.xlsx`, so a bare
-`python3 extract_poems.py` also works.)
+`python3 pipeline/extract_poems.py` also works.)
 Full Tannaf OCR takes roughly 20–40 min (≈ 8 s per page). Run it once, then keep the workbook.
 
 ## 4. Output (one workbook, DS01 structure)

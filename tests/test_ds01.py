@@ -42,7 +42,8 @@ def spec_columns(table):
 @needs_ds01
 def test_poems_columns_match_spec(ds01):
     spec = [c for c, _ in spec_columns("poems.jsonl")]
-    assert ds01["poems_cols"] == spec + ["phase1_use"]  # phase1_use: project flag, not in the spec
+    # phase1_use: project flag; book_id, page_start, page_end: the book and pdf pages, to link footnotes to a page
+    assert ds01["poems_cols"] == spec + ["phase1_use", "book_id", "page_start", "page_end"]
 
 
 @needs_ds01
@@ -119,7 +120,7 @@ def test_counts_match_poem_counts_by_book():
     assert not failures, f"run `make check-counts`: {failures}"
 
 
-# --- extract_poems.py helpers (no source books needed) ---
+# --- pipeline/extract_poems.py helpers (no source books needed) ---
 def test_norm_key_ignores_diacritics_and_alef_variants():
     assert extract_poems.norm_key("أَحمَد") == extract_poems.norm_key("احمد")
 
@@ -278,3 +279,43 @@ def test_feature_registry_covers_segments_and_phase1():
     phase1 = {f["row"] for s in reg["segments"] for f in s["features"] if f["status"] == "phase1"}
     assert phase1 == {6, 7, 8, 12, 16, 59, 60, 61, 71, 72, 74, 85, 86}
     assert all(f["title_ar"] and f["title_en"] for s in reg["segments"] for f in s["features"])
+
+
+DIALOGUE = ROOT / "data/processed/DS01_dialogue_links.csv"
+
+
+@pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
+def test_dialogue_links_are_consistent():
+    import csv
+    rows = list(csv.DictReader(open(DIALOGUE, encoding="utf-8")))
+    by_id = {r["poem_id"]: r for r in rows}
+    assert len(by_id) == len(rows)
+    for r in rows:
+        if r["relationship"] == "is_reply_to":
+            parent = by_id[r["reply_to_poem_id"]]          # the poem it answers exists, in the same section
+            assert parent["section"] == r["section"] and parent["poet_key"] != r["poet_key"]
+            assert r["thread_id"] == parent["thread_id"] != ""
+        else:
+            assert r["reply_to_poem_id"] == ""
+        # a linked pair shares meter and rhyme by rule: the echo check must never call it copying
+        assert (r["thread_id"] != "") == (r["expected_echo"] == "True")
+
+
+@pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
+def test_dialogue_directions_and_one_answer_each():
+    import collections
+    import csv
+    rows = list(csv.DictReader(open(DIALOGUE, encoding="utf-8")))
+    by_id = {r["poem_id"]: r for r in rows}
+    zayed = lambda r: r["poet_key"].startswith("زايد")
+    answers = collections.Counter(r["reply_to_poem_id"] for r in rows if r["reply_to_poem_id"])
+    assert max(answers.values()) == 1                      # each opening poem has one answer
+    for r in rows:
+        if r["relationship"] != "is_reply_to":
+            continue
+        opener = by_id[r["reply_to_poem_id"]]
+        if r["exchange_type"] == "mushakah":               # Zayed opens, the other poet answers
+            assert zayed(opener) and not zayed(r)
+        else:                                              # maraddah: the other poet sends, Zayed answers
+            assert zayed(r) and not zayed(opener)
+    assert zayed(by_id["ZAY-0062"]) and by_id["ZAY-0063"]["reply_to_poem_id"] == "ZAY-0062"

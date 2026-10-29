@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Links the Zayed vol. 2 exchange poems (poetic dialogue, مساجلة) and lists the poets.
+
+Reads  data/processed/DS01_poems.xlsx and data/processed/DS04_gharadh_labels.csv (the book section of each poem).
+Writes data/processed/DS01_dialogue_links.csv  one row per Zayed poem
+       data/processed/DS01_poets.csv           one row per poet, with the spellings met in the book
+
+  المشاكاة (mushakah): Sheikh Zayed opens with a poem, another poet answers it.
+                      Zayed's poem = initiates_dialogue; the answer = is_reply_to the Zayed poem.
+  المردّة (maraddah): the opposite. Another poet sends a poem, Zayed answers it.
+                      The sender's poem = initiates_dialogue; Zayed's poem = is_reply_to the sender's poem.
+Every opening poem has one answer, printed right after it (owner, 29 Oct 2026).
+
+The book prints the poems of an exchange one after the other, so a poem answers the poem printed just
+before it, when the two are by different poets and end on the same rhyme. The links are read from that
+order, and `rhyme_check` shows whether the endings agree. Nothing is invented: a poem with no partner stays
+unlinked. Rows with `needs_review` are for the expert.
+
+A reply keeps the meter and rhyme of the poem it answers, so the pair shares words and rhyme words by rule.
+`expected_echo` is True for every poem in a link: the search and echo checks must never report such a pair as
+copying.
+"""
+import argparse
+import collections
+import csv
+import re
+
+from openpyxl import load_workbook
+
+SECTIONS = {"ثانياً: المشاكاة": "mushakah", "ثالثاً: المردّة": "maraddah"}
+HONORIFICS = re.compile(r"^(?:ل|لـ)?(?:\s*(?:الشيخ|شيخ|الدكتور|دكتور|د\.|معالي|سعادة|الشاعر|الأستاذ|/|:))+\s*")
+LINK_COLS = ["poem_id", "title", "poet", "poet_key", "section", "exchange_type", "relationship",
+             "reply_to_poem_id", "thread_id", "expected_echo", "rhyme_check", "needs_review"]
+
+
+def tashkeel_free(s):
+    return re.sub(r"[^ء-ي ]", "", re.sub(r"[ً-ْـٰ]", "", str(s or ""))).strip()
+
+
+def poet_key(name):
+    """the poet's name without titles and the leading ل of a dedication; spellings of one poet may still differ"""
+    s = " ".join(str(name or "").replace("/", " ").split())
+    s = re.sub(r"^ل(?=عبد)", "", s)
+    for _ in range(3):
+        s = HONORIFICS.sub("", s).strip()
+    s = re.sub(r"^ل(?=\S{3,}\s)", "", s) if s.startswith("لعبدالله") else s
+    return " ".join(s.split())
+
+
+def ending(hems):
+    ends = [tashkeel_free(h)[-2:] for h in hems if tashkeel_free(h)]
+    return collections.Counter(ends).most_common(1)[0][0] if ends else ""
+
+
+def rhyme_check(a, b):
+    if not a or not b:
+        return "unknown"
+    return "same_ending" if a == b else "same_final_letter" if a[-1] == b[-1] else "different_ending"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ds01", default="data/processed/DS01_poems.xlsx")
+    ap.add_argument("--labels", default="data/processed/DS04_gharadh_labels.csv")
+    ap.add_argument("--out", default="data/processed/DS01_dialogue_links.csv")
+    ap.add_argument("--poets", default="data/processed/DS01_poets.csv")
+    a = ap.parse_args()
+
+    wb = load_workbook(a.ds01, read_only=True)
+    rows = list(wb["poems"].values)
+    poems = [dict(zip(rows[0], r)) for r in rows[1:]]
+    by_poem, sadr = collections.defaultdict(list), collections.defaultdict(list)
+    for r in list(wb["hemistichs"].values)[1:]:
+        (by_poem if r[3] == "ajuz" else sadr)[r[1]].append(r[4])
+    section = {r["poem_id"]: r["raw_section"] for r in csv.DictReader(open(a.labels, encoding="utf-8"))}
+
+    zay = [p for p in poems if p["poem_id"].startswith("ZAY")]
+    is_zayed = lambda p: "زايد" in (p["poet"] or "")
+    end = {p["poem_id"]: ending(by_poem[p["poem_id"]] or sadr[p["poem_id"]]) for p in zay}
+
+    reply_to, note, rc = {}, collections.defaultdict(list), {}
+    for prev, cur in zip(zay, zay[1:]):
+        sec = section.get(cur["poem_id"])
+        if sec not in SECTIONS or section.get(prev["poem_id"]) != sec or is_zayed(prev) == is_zayed(cur):
+            continue
+        chk = rhyme_check(end[prev["poem_id"]], end[cur["poem_id"]])
+        # mushakah: Zayed opens, the other poet answers. maraddah is the opposite: the other poet sends, Zayed answers.
+        # Every opening poem has one answer: a poem is answered by the one printed right after it.
+        if SECTIONS[sec] == "mushakah" and not is_zayed(prev):
+            continue
+        if SECTIONS[sec] == "maraddah" and is_zayed(prev):
+            if chk != "different_ending":
+                note[cur["poem_id"]].append(f"same rhyme as {prev['poem_id']}, Zayed's answer printed before it: "
+                                            "a follow-up, not an answer to it; no Zayed answer is printed")
+            continue
+        reply_to[cur["poem_id"]] = prev["poem_id"]
+        rc[cur["poem_id"]] = chk
+        if chk == "different_ending":
+            note[cur["poem_id"]].append("the rhyme endings differ: check that this poem answers the one before it")
+    answered = set(reply_to.values())
+
+    def root(pid):
+        while pid in reply_to:
+            pid = reply_to[pid]
+        return pid
+
+    out = []
+    for p in zay:
+        pid, sec = p["poem_id"], section.get(p["poem_id"], "")
+        kind = SECTIONS.get(sec, "none")
+        if pid in reply_to:
+            rel = "is_reply_to"
+        elif pid in answered or (kind == "mushakah" and is_zayed(p)):
+            rel = "initiates_dialogue"
+        else:
+            rel = "none"
+        n = list(note[pid])
+        if kind != "none" and rel == "none":
+            n.append("no partner poem found next to it in the book")
+        if kind == "mushakah" and rel == "initiates_dialogue" and pid not in answered:
+            n.append("Zayed's poem has no answer printed after it")
+        if kind == "maraddah" and is_zayed(p) and rel == "none":
+            n.append("Zayed's poem answers no poem printed before it")
+        linked = pid in reply_to or pid in answered
+        out.append(dict(poem_id=pid, title=p["title"], poet=p["poet"], poet_key=poet_key(p["poet"]), section=sec,
+                        exchange_type=kind, relationship=rel, reply_to_poem_id=reply_to.get(pid, ""),
+                        thread_id=root(pid) if linked else "", expected_echo=linked,
+                        rhyme_check=rc.get(pid, ""), needs_review="; ".join(dict.fromkeys(n))))
+    with open(a.out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=LINK_COLS); w.writeheader(); w.writerows(out)
+
+    # poets of the whole dataset
+    spell = collections.defaultdict(collections.Counter)
+    secs = collections.defaultdict(collections.Counter)
+    roles = collections.defaultdict(collections.Counter)
+    link = {r["poem_id"]: r for r in out}
+    for p in poems:
+        k = poet_key(p["poet"])
+        if not k:
+            continue
+        spell[k][p["poet"]] += 1
+        secs[k][section.get(p["poem_id"], p["poem_id"][:3])] += 1
+        if p["poem_id"] in link:
+            roles[k][link[p["poem_id"]]["relationship"]] += 1
+    with open(a.poets, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["poet_key", "n_poems", "spellings_in_book", "sections_or_books", "initiates_dialogue",
+                    "is_reply_to", "note"])
+        for k, c in sorted(spell.items(), key=lambda kv: -sum(kv[1].values())):
+            sp = " | ".join(s for s, _ in c.most_common())
+            like = [o for o in spell if o != k and o.split()[0] == k.split()[0] and o.split()[-1] == k.split()[-1]]
+            w.writerow([k, sum(c.values()), sp, " | ".join(f"{s} ({n})" for s, n in secs[k].most_common()),
+                        roles[k]["initiates_dialogue"], roles[k]["is_reply_to"],
+                        "; ".join(x for x in ["TODO(expert): several spellings, confirm they are one poet" if len(c) > 1 else "",
+                                              f"TODO(expert): same poet as {' / '.join(like)}?" if like else ""] if x)])
+    n_link = sum(1 for r in out if r["relationship"] == "is_reply_to")
+    print(f"{len(out)} Zayed poems, {n_link} replies linked, {len({r['thread_id'] for r in out if r['thread_id']})} "
+          f"exchanges, {sum(1 for r in out if r['needs_review'])} for review; {len(spell)} poets -> {a.out}, {a.poets}")
+
+
+if __name__ == "__main__":
+    main()

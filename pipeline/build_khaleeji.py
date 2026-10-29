@@ -32,7 +32,8 @@ def main():
     wb = Workbook()
     ws_p = wb.active; ws_p.title = "poems"
     ws_p.append(["poem_id", "group_id", "title", "poet", "era", "region", "source_type", "source_ref",
-                 "permission", "raw_text", "n_abyat", "split", "phase1_use", "country", "poem_date"])
+                 "permission", "raw_text", "n_abyat", "split", "phase1_use", "book_id", "page_start", "page_end",
+                 "country", "poem_date"])
     ws_h = wb.create_sheet("hemistichs")
     ws_h.append(["hemistich_id", "poem_id", "bayt_no", "position", "original_text", "normalised_text"])
     ws_r = wb.create_sheet("extraction_log")
@@ -62,7 +63,7 @@ def main():
         gid = seen.setdefault(key, pid) if key else pid
         ws_p.append([pid, gid, q["title"], q["poet"], "modern", q["country"] or "unknown (Gulf)", "recording",
                      f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", "public", raw, len(bayts),
-                     assign_split(gid), False, q["country"] or "unknown", q["date"]])
+                     assign_split(gid), False, khaleeji.SRC_ID, None, None, q["country"] or "unknown", q["date"]])
         for b, (s, j) in enumerate(bayts, 1):
             ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s, normalise_hemistich(s)])
             ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])

@@ -16,42 +16,49 @@ Masoud (traditional Nabati poetry expert and educator).
 - **Phase 3** — post-graduation production/scale (not started).
 
 ## Status
-`extract_poems.py` is verified working end-to-end against the current layout (see "Running
+`pipeline/extract_poems.py` is verified working end-to-end against the current layout (see "Running
 the extraction script" below). `AGENTS.md`, `.agents/skills/`, and the docs/ skeleton files
-are still placeholders — `docs/Global_Skill_Prompt.docx` is on hold for now, not being run.
+are still placeholders — `docs/prompts/Global_Skill_Prompt.docx` is on hold for now, not being run.
 
 Milestones, budgets, and task-level tracking live in
 `docs/rights/Emirati_Poetry_Capstone_Tracker.xlsx` (Milestones sheet). `data/processed/`
 holds the extraction output (git-ignored). The previous `BK-002` mislabeling of Zayed vol. 2
-poems (should be `BK-001`) is fixed in `extract_poems.py`; see `RIGHTS.md`.
+poems (should be `BK-001`) is fixed in `pipeline/extract_poems.py`; see `RIGHTS.md`.
 
 ## Repository layout
 ```
-AGENTS.md, CLAUDE.md, GEMINI.md   pending — written by the Global Skill Prompt session
-.agents/skills/                    canonical skills folder
-.claude/skills -> .agents/skills   symlink for Claude Code
+README.md, RIGHTS.md, Makefile, requirements.txt, .gitignore
+AGENTS.md, CLAUDE.md, GEMINI.md    instructions for coding agents
+.agents/skills/                    canonical skills folder (.claude/skills links to it)
+
+pipeline/        the data pipeline: run these with `make` (see the Makefile)
+  extract_poems.py      books -> DS01 (poems, hemistichs, footnotes, glossary, book + page)
+  build_khaleeji.py     Gulf recitations -> originality database
+  build_ds04_gharadh.py gharadh labels from the books' section headers
+  build_ds03_readings.py, ds03_states.py   DS03 reading gold and letter states
+  build_feature_registry.py   interface cards from the needs workbook
+  check_counts.py       DS01 poem counts vs the counts file
+  build_transcription_queue.py   poems the owner still has to transcribe
+  fix_text.py, footnotes.py, manual_review.py, measure_joined.py, khaleeji.py   helpers
+src/             backend components A, B, D, E, L, M (one module each, added week by week)
+ui/              the Gradio / web interface
+tests/           pytest; tests/guardrails/ holds the ethics, rights and naming checks
+data/            git-ignored. interim/ (caches, logs/, old/), manual/ (owner files), processed/ (DS01, DS03, DS04)
 docs/
-  inputs/        binding/reference docs for the (currently on-hold) Global Skill Prompt session
-  decisions/     ADR template + future ADRs
+  plans/, decisions/, interface/   plan, ADRs, feature registry
+  pipeline/      how each pipeline script works
+  datasheet_*.md                   one datasheet per dataset
+  inputs/, knowledge/, prompts/    reference material
+  rights/        rights tracker, permission emails, per-book evidence (git-ignored files)
   diwans/        git-ignored. Book source files, one folder per book ID (BK-001 ... BK-008)
-  rights/        rights tracker, permission emails, per-book rights-evidence photos
-  knowledge/     Nabati prosody/vocabulary notes, per-book poem counts
-  expert-rulings.md, glossary.md, ai-use-log.md
-  ip/innovation-ledger.md
-  Global_Skill_Prompt.docx
-data/            git-ignored — see RIGHTS.md. interim/, processed/ (extraction output)
-src/             extraction pipeline package (not yet converted from extract_poems.py)
-tests/guardrails/   L1 ethics/rights tests (not yet written)
-notebooks/, reports/
-extract_poems.py, README_extract_poems.md   extraction script + its own README
-requirements.txt, Makefile, RIGHTS.md, .gitignore
+  expert-rulings.md, glossary.md, ai-use-log.md, ip/
 ```
 
 ## Running the extraction script
-See `README_extract_poems.md`. `python3 extract_poems.py` (or `make extract`) reads
+See `docs/pipeline/extract_poems.md`. `python3 pipeline/extract_poems.py` (or `make extract`) reads
 `docs/diwans/BK-xxx/` and writes `data/processed/DS01_poems.xlsx` — verified working for all
 four sources (zayed, mitrif, tannaf, majidi). `pytesseract` is required for the two OCR
-sources (tannaf, majidi); install it plus system deps per `README_extract_poems.md` §1 if
+sources (tannaf, majidi); install it plus system deps per `docs/pipeline/extract_poems.md` §1 if
 missing. Full Tannaf OCR takes ~20–40 min; use `--pages` to test a range first.
 
 ## Standing rules (apply everywhere in this repo)

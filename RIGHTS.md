@@ -44,7 +44,7 @@ Public domain: none claimed. Copyright term used for any future check is 50 year
 author's death — **TODO(verify): confirm the current UAE term with MBZUAI's legal office**.
 
 ## Citation issue — fixed 2026-09-29
-`extract_poems.py`'s `zayed` source (`BK001_dirasa-tahliliya-vol2.docx`) previously labelled
+`pipeline/extract_poems.py`'s `zayed` source (`BK001_dirasa-tahliliya-vol2.docx`) previously labelled
 its output `ref="BK-002 (vol. 2)"`. Per the Rights Tracker and
 `docs/knowledge/Poem_Counts_by_Book.xlsx`, that file is **BK-001** vol. 2, not BK-002. The
 script now emits `ref="BK-001 (vol. 2)"`; verified against a fresh extraction run. Any

@@ -20,8 +20,15 @@ from openpyxl import load_workbook
 MANUAL_GLOB = "data/manual/*.xlsx"      # every workbook here with a "review" sheet; column E = the owner's poem
 
 # poet / title facts the owner gave in the remarks column (D), applied as metadata only
-POET_FIX = {
-    "ZAY-0062": "محمد بن راشد آل مكتوم",     # remark: "read footnotes, this is from Mohammed bin Rashid Almaktoum"
+POET_FIX = {}     # ZAY-0062 is Sheikh Zayed's poem (owner, 29 Oct 2026): it opens a mushakah and ZAY-0063 answers it
+# One poet printed under several spellings: every variant becomes the longer spelling (owner, 29 Oct 2026).
+# The stray "/" after معالي and the dedication ل in لعبدالله are not part of the name.
+POET_SAME = {
+    "الدكتور مانع العتيبة": "الدكتور مانع سعيد العتيبة",
+    "أحمد خليفة السويدي": "معالي أحمد خليفة السويدي",
+    "معالي/ أحمد خليفة السويدي": "معالي أحمد خليفة السويدي",
+    "عبدالله علي بن شيبان": "عبدالله بن علي بن شيبان",
+    "لعبدالله بن علي بن شيبان": "عبدالله بن علي بن شيبان",
 }
 EXTRA_FLAGS = {
     "ZAY-0092": "owner: the poet is not Shaikh Zayed",

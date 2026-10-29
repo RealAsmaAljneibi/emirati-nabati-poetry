@@ -1,6 +1,6 @@
 # DS01 poem corpus — datasheet note (corpus-v1 + owner review, 2026-10-24)
 
-Built by `extract_poems.py` from 4 of the 8 cleared books (see `RIGHTS.md`). Counts are checked by
+Built by `pipeline/extract_poems.py` from 4 of the 8 cleared books (see `RIGHTS.md`). Counts are checked by
 `make check-counts` against `docs/knowledge/Poem_Counts_by_Book.xlsx`.
 
 | Book | Poems | Phase 1 rhythm gold (`phase1_use`) | Notes |
@@ -14,7 +14,7 @@ Built by `extract_poems.py` from 4 of the 8 cleared books (see `RIGHTS.md`). Cou
 markers ((1), (((, ))) ) are removed and listed in sheet `footnote_refs` (hemistich_id, marker): they are
 the links for the future glossary. OCR symbol noise (© | # digits ...) is removed from Tannaf and
 Al-Majidi only. A word of 13+ letters is split only when every piece is a word seen in the clean books
-or in the owner's transcriptions (`fix_text.py`); otherwise it is left and flagged.
+or in the owner's transcriptions (`pipeline/fix_text.py`); otherwise it is left and flagged.
 
 ## Owner review of the recitations and the one-column Zayed poems (2026-10-28)
 - **ZAY-0062/0063/0091/0092:** owner ruling: each printed line is a hemistich, so the lines are paired in order. 0062, 0063, 0091 and 0092 have 7, 13, 3 and 3 lines, so each has a last hemistich with no partner.
@@ -29,7 +29,7 @@ or in the owner's transcriptions (`fix_text.py`); otherwise it is left and flagg
 
 ## Emirati recited poems (KHA-, added 2026-10-27)
 - **What:** 23 Emirati poems from the owner's Nabat-AI recordings (PUB-001, public). They were read from the DL project's `master_dataset_full.xlsx` by `make extract`, using `--khaleeji`.
-- **Bayt grouping is automatic (`khaleeji.py`):**
+- **Bayt grouping is automatic (`pipeline/khaleeji.py`):**
   - A bayt ends at a clip that ends on the poem's rhyme. Where the ṣadr and ʿajuz share the rhyme, clips are paired in order instead.
   - 4 poems group regularly. 19 are "needs check", because of spoken narration before the poem or several bayts merged into one clip.
 - **Corrections:** the owner can paste a correct text in `data/manual/to_transcribe_khaleeji_uae.xlsx`. It is optional, and it overrides the grouping.
@@ -46,18 +46,18 @@ or in the owner's transcriptions (`fix_text.py`); otherwise it is left and flagg
 The owner finished the whole review list and `to_transcribe.xlsx` (112 of 112 rows): 155 owner entries are applied
 (transcriptions and drops). The `review` sheet is gone. `extraction_log` keeps informational notes only:
 44 "owner reviewed", 4 "TODO expert" (the one-column Zayed poems). `make extract` now copies every file in
-`data/manual/` to `data/manual/backup/` before it runs, and `build_transcription_queue.py` never overwrites a filled file.
+`data/manual/` to `data/manual/backup/` before it runs, and `pipeline/build_transcription_queue.py` never overwrites a filled file.
 
 ## Owner review (2026-10-24)
 Aidha's review of the review sheet: 33 poems are now her own transcription (11 Mitrif, 22 Tannaf) and
 10 Tannaf rows are dropped (book cover, non-poems, titles printed under another poem). Her text wins
-over the extractor and survives every re-run (`manual_review.py`, files in `data/manual/`, git-ignored;
+over the extractor and survives every re-run (`pipeline/manual_review.py`, files in `data/manual/`, git-ignored;
 a test checks the match). Poem ids are not renumbered. Her teaching: a poem can run over several pages,
 and the editor's context text sits before or around it and is not verse. Not yet extracted:
 BK-001 vol. 1, BK-002 (proposed for v1.1), BK-003, BK-004, BK-008.
 
 ## Footnotes and glossary (2026-10-25)
-Sheets `footnotes` and `glossary` in DS01_poems.xlsx; code in `footnotes.py`. Text is copied from the books.
+Sheets `footnotes` and `glossary` in DS01_poems.xlsx; code in `pipeline/footnotes.py`. Text is copied from the books.
 * **Zayed (docx):** all 262 Word footnotes, each linked to its poem (261) and, when the marker sits in a
   verse table, to its bayt and side (22). Kinds: citation, variant reading, related poem (مجاراة),
   attribution, definition?, other. Almost none are term definitions.
@@ -96,3 +96,24 @@ Sheets `footnotes` and `glossary` in DS01_poems.xlsx; code in `footnotes.py`. Te
    not by Shaikh Zayed) and ZAY-0194 (not found in the book) stay flagged.
 9. Tannaf and Al-Majidi are excluded from the Phase 1 rhythm gold set (`phase1_use=false`); the gold
    set is Zayed + Bin Mitrif only.
+
+## Book and page (added 2026-10-29)
+- `poems` has `book_id`, `page_start`, `page_end`; `footnotes` and `glossary` have `book_id` and `page`.
+- **PDF books (Bin Mitrif, Tannaf, Al-Majidi):** the pdf page, as in `source_ref` ("BK-006, pdf p.106"). Tannaf and Al-Majidi print a page number equal to the pdf page (checked on pp. 40, 106, 210, 216). Bin Mitrif prints none I could find: TODO(owner) compare one poem with the printed book. Bin Mitrif and Tannaf take the range from the page of each bayt. Al-Majidi: first and last page that carries verse; it can run past the poem when appendix pages follow (MAJ-0022: 30 abyat over pp.353-364).
+- **Zayed vol. 2 (BK-001):** the printed page, read from the book's own contents list inside the Word file, shifted by the owner's page numbering (vol. 2 starts at printed page 163, vol. 1 and vol. 2 being one printed book): printed = listed page + 162. All 227 poems match a contents entry. `page_end` is the page before the next poem starts (or the same page), so a poem that ends where the next begins is one page short. A Zayed footnote takes the page where its poem starts. TODO(owner): check ZAY-0001 (p.169), a poem in the middle and the last one against the printed book; if the shift is wrong, the numbering in the Word file is what to change.
+- Zayed vol. 1 and BK-002 footnotes (836) have no page: vol. 1 has no contents list with pages.
+- Recitations (KHA-, PUB-001) have no page.
+
+## Dialogues: المشاكاة and المردّة (added 2026-10-29)
+Built by `pipeline/build_dialogue_links.py` into `data/processed/DS01_dialogue_links.csv` and `DS01_poets.csv`.
+- **المشاكاة:** Sheikh Zayed opens every exchange (`initiates_dialogue`) and the other poet's answer, printed right after, is `is_reply_to` it. 21 Zayed poems, 20 answers. ZAY-0062 is Zayed's poem (owner ruling, 29 Oct 2026) and ZAY-0063 answers it.
+- **المردّة:** the opposite. The other poet sends (`initiates_dialogue`) and Zayed's poem printed right after is `is_reply_to` it. 44 sent poems, 44 answers.
+- Each opening poem has at most one answer (tested).
+- **How a link is found:** the book prints an exchange one poem after the other, so a poem answers the poem printed before it when the two are by different poets and the direction above holds. `rhyme_check` compares the last two letters of the ajuz (a rough check, not the rhyme module) and flags endings that differ. `thread_id` is the opening poem.
+- **64 exchanges, 64 links.** 7 rows have a `needs_review` note for the expert:
+  - ZAY-0078: Zayed's poem; the book's footnote says the answer was not found.
+  - ZAY-0105, 0108, 0114, 0156: a poem by the other poet that follows Zayed's answer on the same rhyme. In this scheme it is a sent poem with no Zayed answer printed.
+  - ZAY-0192 (Zayed) and ZAY-0193: Zayed's poem in the maraddah section with no poem sent before it, and a same-rhyme poem after it.
+- **Rule for the echo and plagiarism checks:** a reply keeps the meter and rhyme of the poem it answers, so shared words and rhyme words are expected. `expected_echo = True` marks every linked poem, and search must not report such a pair as copying.
+- **Not done:** المجاراة (34 poems) is not linked. `group_id` and `split` are unchanged: linked poems can sit in different splits. TODO(owner): decide whether an exchange should share one split (it would move poems already assigned and the DS03 selection).
+- **Poets:** 24 names. A poet printed under several spellings takes the longer one (`manual_review.POET_SAME`): مانع سعيد العتيبة, معالي أحمد خليفة السويدي (the stray "/" removed), عبدالله بن علي بن شيبان (the dedication ل removed).

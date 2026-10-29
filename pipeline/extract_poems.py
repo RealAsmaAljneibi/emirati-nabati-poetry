@@ -68,13 +68,25 @@ def norm_key(s):
 
 
 from measure_joined import long_tokens
-import fix_text, footnotes, khaleeji, manual_review
+import fix_text, footnotes, khaleeji, manual_review, zayed_pages
 
 
 def normalise_hemistich(s):
     """normalised_text: ONLY strips tatweel (kashida, U+0640). original_text is never touched, because
     kasr spans index into it."""
     return s.replace("\u0640", "")
+
+
+def page_cols(ref, first, last):
+    """book_id, page_start, page_end (1-based pdf pages; empty for the Word and recorded sources)"""
+    book = re.match(r"(BK-\d+|PUB-\d+)", ref)
+    return [book.group(1) if book else None,
+            first + 1 if first is not None else None, last + 1 if last is not None else None]
+
+
+def page_of(ref):
+    m = re.search(r"p\.(\d+)", ref or "")
+    return int(m.group(1)) if m else None
 
 
 def page_range(spec, n):
@@ -86,6 +98,7 @@ def page_range(spec, n):
 
 class Poem:
     bpg = ()          # defaults so poems cached by an older run still load
+    pe = None         # last pdf page (0-based) of the poem when bpg is not kept (Al-Majidi)
     fnrefs = ()
     one_column = False
     def __init__(self, title, poet, source):
@@ -567,6 +580,7 @@ def read_majidi(path, pages=None):
                     continue
                 if len(txt) > 5 and not re.fullmatch(r"[\d\s]+", txt):
                     cur.hem.append(txt)
+                    cur.pe = pn                                  # last page that carries verse
     # repair damaged titles from position: numbered poems run 1..n inside a section
     prev = 0
     for p in poems:
@@ -616,17 +630,19 @@ def main():
     ws_p = wb.active; ws_p.title = "poems"
     ws_h = wb.create_sheet("hemistichs"); ws_r = wb.create_sheet("extraction_log")
     ws_p.append(["poem_id", "group_id", "title", "poet", "era", "region", "source_type", "source_ref",
-                 "permission", "raw_text", "n_abyat", "split", "phase1_use"])
+                 "permission", "raw_text", "n_abyat", "split", "phase1_use", "book_id", "page_start", "page_end"])
     ws_h.append(["hemistich_id", "poem_id", "bayt_no", "position", "original_text", "normalised_text"])
     ws_r.append(["poem_id", "title", "n_abyat", "note", "status"])   # informational, not a to-do list
     ws_m = wb.create_sheet("manual_applied"); ws_m.append(["poem_id", "what", "note"])
     ws_f = wb.create_sheet("footnote_refs"); ws_f.append(["hemistich_id", "marker"])
     ws_n = wb.create_sheet("footnotes")
-    ws_n.append(["footnote_id", "poem_id", "bayt_no", "position", "kind", "text", "source_ref", "note"])
+    ws_n.append(["footnote_id", "poem_id", "bayt_no", "position", "kind", "text", "source_ref", "note",
+                 "book_id", "page"])
     ws_g = wb.create_sheet("glossary")
     ws_g.append(["term_id", "term", "meaning", "poem_id", "bayt_no", "hemistich_id", "term_in_bayt",
-                 "source_ref", "status"])
+                 "source_ref", "status", "book_id", "page"])
     zay_done = set()
+    poem_page = {}          # Zayed: printed page of each poem; its footnotes take the page where the poem starts
     final_bayts, ws_g_ids = {}, []
     mit_links = {}          # (pdf page, number) -> [(poem_id, bayt_no, position, hemistichs)]
     mit_poem_pages = {}
@@ -652,6 +668,10 @@ def main():
             poems = READERS[name](path, pages.get(name))
             os.makedirs("data/interim", exist_ok=True)
             pickle.dump((poems, EXTRA.get(name, {})), open(cache, "wb"))
+        if name == "zayed":                  # printed page from the book's contents list (pg is 0-based)
+            for q, pr in zip(poems, zayed_pages.poem_pages(path, [q.title for q in poems])):
+                if pr:
+                    q.pg, q.pe = pr[0] - 1, pr[1] - 1
         ocr_book = name in ("tannaf", "majidi")
         if ocr_book:        # words this OCR book prints 3+ times are real words, usable as segmentation pieces
             own = collections.Counter(fix_text.base(t) for q in poems for s_, j_ in q.bayts
@@ -672,6 +692,7 @@ def main():
             p.bayts = [p.bayts[i] for i in keep]
             extracted = list(p.bayts)
             pages_ext = sorted(set(p.bpg))
+            pg_last = max(pages_ext + [p.pg or 0, p.pe or 0]) if p.pg is not None else None   # pdf pages, 0-based
             if name == "tannaf":                         # editor's context line printed in the title font
                 mt = re.search(r"\s(وهذه|هذه القصيدة|قالها|بمناسبة)\b", " " + p.title)
                 if mt and mt.start() > 0:
@@ -700,6 +721,7 @@ def main():
                     p.flags.append(f"joined words split by vocabulary in {nsplit} hemistichs (verify)")
             if pid in manual_review.POET_FIX:
                 p.poet = manual_review.POET_FIX[pid]
+            p.poet = manual_review.POET_SAME.get(p.poet, p.poet)
             if pid in manual_review.EXTRA_FLAGS:
                 p.flags.append(manual_review.EXTRA_FLAGS[pid])
             # footnote markers ((1), (((, ))) ) are not verse
@@ -728,10 +750,13 @@ def main():
             raw = "\n".join(f"{s}    {j}".rstrip() for s, j in p.bayts)
             key = norm_key(" ".join(s + j for s, j in p.bayts))[:120]
             gid = seen.setdefault(key, pid) if key else pid
-            sref = cfg["ref"] + (f", pdf p.{p.pg + 1}" if p.pg is not None else "")
+            sref = cfg["ref"] + (f", {'p.' if name == 'zayed' else 'pdf p.'}{p.pg + 1}" if p.pg is not None else "")
+            if name == "zayed" and p.pg is not None:
+                poem_page[pid] = p.pg + 1
             ws_p.append([pid, gid, p.title, p.poet or cfg["poet"], cfg["era"], cfg["region"], "book",
                          sref, cfg["permission"], raw, len(p.bayts), assign_split(gid),
-                         cfg.get("phase1_use", True) and not p.one_column])
+                         cfg.get("phase1_use", True) and not p.one_column,
+                         *page_cols(sref, p.pg, pg_last)])
             for b, (s, j) in enumerate(p.bayts, 1):
                 ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s, normalise_hemistich(s)])
                 ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])
@@ -879,7 +904,8 @@ def main():
                 title = q["title"] if label != "radd" else (bayts[0][0] if bayts else "")
                 ws_p.append([pid_, gid, title, poet, "modern", "UAE", "recording",
                              f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", "public", raw,
-                             len(bayts), assign_split(gid), False])
+                             len(bayts), assign_split(gid), False,
+                             *page_cols(f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", None, None)])
                 for b, (s, j) in enumerate(bayts, 1):
                     ws_h.append([f"{pid_}_{b}_S", pid_, b, "sadr", s, normalise_hemistich(s)])
                     ws_h.append([f"{pid_}_{b}_A", pid_, b, "ajuz", j, normalise_hemistich(j)])
@@ -888,6 +914,11 @@ def main():
                 st = "owner reviewed" if text is not None else f"automatic ({q['status']})"
                 ws_r.append([pid_, title, len(bayts), "; ".join(issues), st])
         print(f"[khaleeji] {kept} Emirati recited poems added")
+    for ws, ref_i, pid_i in ((ws_n, 6, 1), (ws_g, 7, 3)):        # book and page of every footnote / term
+        for row in ws.iter_rows(min_row=2):
+            ref = row[ref_i].value
+            row[ref_i + 2].value = page_cols(ref, None, None)[0]
+            row[ref_i + 3].value = page_of(ref) or poem_page.get(row[pid_i].value)
     for ws in (ws_p, ws_h, ws_r, ws_m, ws_f, ws_n, ws_g):
         ws.sheet_view.rightToLeft = True
     wb.save(a.out)

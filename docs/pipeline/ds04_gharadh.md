@@ -5,7 +5,7 @@ or labelling work until then.
 
 What exists (all in `data/processed/`, git-ignored, regenerated with `make gharadh`):
 - `DS04_gharadh_taxonomy.csv`, `DS04_gharadh_labels.csv`, `DS04_gharadh_unmatched.csv` — built by
-  `build_ds04_gharadh.py` from the books' own section headers.
+  `pipeline/build_ds04_gharadh.py` from the books' own section headers.
 - `DS04_age_bands.csv` — headers only.
 
 Why and how: `docs/decisions/0001-ds04-gharadh-from-book-sections.md`.

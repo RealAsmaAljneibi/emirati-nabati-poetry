@@ -16,7 +16,7 @@ bootstrap real, cited categories directly from the books and let the expert revi
 that list instead of inventing it.
 
 ## Decision
-`build_ds04_gharadh.py` joins `data/processed/DS01_poems.xlsx` poem_ids to
+`pipeline/build_ds04_gharadh.py` joins `data/processed/DS01_poems.xlsx` poem_ids to
 `Poem_Counts_by_Book.xlsx`'s per-book `Section` values by title (exact match for BK-001;
 fuzzy title match, cutoff 0.6, for BK-007/BK-006; positional order for BK-005 — see script
 docstring for why). It writes three CSVs to `data/processed/` (git-ignored):

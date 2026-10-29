@@ -66,7 +66,51 @@ purpose, what was accepted, how it was verified.
 - Purpose: collect every footnote in every supplied book (incl. Zayed vol. 1 and BK-002, footnotes only); dialect
   glosses ('X أي Y') into the glossary; build the interface's segment/feature registry from Nabati_All_Needs2.
 - Accepted: 2,425 footnotes; 2 new glossary terms (function-word false positives filtered, BK-002 excluded from the
-  glossary as encyclopaedic); needs file copied into docs/inputs with gharad -> gharadh (6 cells); row 61 marked Phase 1
+  glossary as encyclopaedic); needs file copied into docs/inputs with the old spelling of gharadh corrected (6 cells); row 61 marked Phase 1
   as the professor's item 3.
 - Verified: pytest (27): footnote counts equal the docx footnote counts; registry covers 7 segments and the 13 Phase 1
   rows; check-counts. No verse written by the model.
+
+## 2026-10-28 (c) — DS03 reading workbook; orthography vs phonetic reading (ADR-0003)
+- Tool/model: Claude (Opus 5.5), claude.ai chat with access to the repo folder.
+- Purpose: build the DS03 gold workbook in which the owner types the phonetic reading of each hemistich; a script
+  that derives Khalīlī letter states and orthography↔reading edits; record the owner's two-layer rule as ADR-0003.
+- Accepted: build_ds03_readings.py (val 12 poems / 276 hemistichs, test 23 / 568, Zayed + Bin Mitrif, seed 2026,
+  a proposal Bu Nasser may change); ds03_states.py; tests/test_ds03_states.py; ADR-0003; docs/datasheet_DS03.md;
+  make ds03-sheet / ds03-states.
+- Verified: 14 checks pass (encoding, alignment spans, status, round-trip on a copy of the workbook, no "review"
+  sheet); manual_review.load unaffected; no banned vocabulary in the new files. pytest itself could not run in the
+  VM (no network); run `make test` on the Mac. No verse written by the model; test inputs are bare letter strings.
+
+## 2026-10-28 (d) — Interface shell and workspace (ui/)
+- Tool/model: Claude Code (Sonnet 5.5).
+- Purpose: build the interface from the UI build prompt v1.0: registry-driven Home, Segment Needs and Workspace, overlay
+  editor, engine adapter with an honest mock, Desert Night / Sand Dunes themes, RTL-first.
+- Accepted: 6 segments and 74 tools hand-authored from spec §4.3 (owner's names kept); Arabic UI strings written Arabic
+  first and checked against the anti-calque rules of the writing skill; self-hosted fonts; Tailwind 3.4; two label
+  changes approved by the owner (Hemistich Pattern Check).
+- Verified: vitest 64 tests (banned terms, forbidden affordances, naming, registry counts and the 8 live ids, mock
+  honesty, no sample verse, span mapping with diacritics, WCAG AA contrast of both themes); eslint; tsc; vite build.
+  Not yet checked by eye in a browser. No verse, dialect word, poet or sample result written by the model.
+
+## 2026-10-28 (e) — frontend-design skill applied to the home screen
+- Tool/model: Claude Code (Sonnet 5.5).
+- Purpose: vendor Anthropic's frontend-design skill (Apache-2.0, docs/ip/third-party-skills.md) and spend its one
+  aesthetic risk on the home hero: the founding line set as a bayt with an opening caesura.
+- Accepted: that one change; brief pins palettes, fonts and RTL. review-animations was not available, so no
+  skill-based motion review was run; a manual RTL motion fix (skeleton shimmer direction) was made instead.
+- Verified: vitest, eslint, tsc, vite build. No verse or sample text added.
+
+## 2026-10-28 (f) — Buckets: UI prompt v2 (74 features, 9 buckets), owner changes, motion review
+- Tool/model: Claude Code (Sonnet 5.5).
+- Purpose: rebuild the interface around nine user-facing buckets with feature tabs (prompt v2); apply the owner's
+  approval changes; vendor the skills listed in docs/ip/third-party-skills.md (frontend-design Apache-2.0,
+  review-animations MIT at commit 2d22863, arabic-writing-skill licence unconfirmed).
+- Accepted: version-detector (retrieve/duplicates) and transcription-check made phase1, fragment-search opened to s1,
+  plain one-line hero, partner-institution name in the IP ledger replaced by neutral wording, motion fixes from the
+  review-animations pass (opacity-only skeleton, no hover lift, gated hover, 280 ms highlight ring, reduced motion kept
+  gentle).
+- Verified: vitest 85 tests (registry counts per bucket and segment, the 10 live ids, §4.2 visibility, banned terms,
+  forbidden affordances, naming, institution names in ui/ and docs/, mock honesty, no sample verse, span mapping,
+  contrast incl. nine bucket accents); eslint; tsc; vite build. Not checked by eye: the browser extension was not
+  connected. No verse, dialect word, poet or sample result written by the model.
