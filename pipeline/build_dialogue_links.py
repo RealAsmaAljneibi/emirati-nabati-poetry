@@ -108,20 +108,21 @@ def main():
             note[cur["poem_id"]].append("the rhyme endings differ: check that this poem answers the one before it")
     answered = set(reply_to.values())
 
-    # mujarah: poems of the section that end on the same rhyme form a family; the first printed is the original
-    emulates, family_note = {}, collections.defaultdict(list)
+    # mujarah: poems of the section that end on the same rhyme form a family; the first printed is the original and
+    # each next poem follows the one printed before it (owner, 29 Oct 2026); follow-ups are not part of the family
+    emulates, family_note, family_root = {}, collections.defaultdict(list), {}
     group = []
-    mujarah = [p for p in zay if SECTIONS.get(section.get(p["poem_id"])) == "mujarah"]
+    forced = set(manual_review.ZAY_MUJARAH_PAIRS)
+    mujarah = [p for p in zay if SECTIONS.get(section.get(p["poem_id"])) == "mujarah"
+               and p["poem_id"] not in manual_review.ZAY_FOLLOW_UPS]
     for p in mujarah + [None]:
-        if p is not None and group and rhyme_check(end[group[0]["poem_id"]], end[p["poem_id"]]) == "same_ending":
+        if p is not None and group and (rhyme_check(end[group[0]["poem_id"]], end[p["poem_id"]]) == "same_ending"
+                                        or (group[-1]["poem_id"], p["poem_id"]) in forced):
             group.append(p); continue
-        for q in group[1:]:
-            emulates[q["poem_id"]] = group[0]["poem_id"]
-            rc[q["poem_id"]] = "same_ending"
-            if poet_key(q["poet"]) == poet_key(group[0]["poet"]):
-                family_note[q["poem_id"]].append("same poet as the original: check whether it emulates it")
-        if len(group) > 2:
-            family_note[group[0]["poem_id"]].append(f"{len(group) - 1} poems emulate it: check that it is the original")
+        for before, q in zip(group, group[1:]):
+            emulates[q["poem_id"]] = before["poem_id"]
+            family_root[q["poem_id"]] = group[0]["poem_id"]
+            rc[q["poem_id"]] = rhyme_check(end[group[0]["poem_id"]], end[q["poem_id"]])
         group = [p] if p is not None else []
     emulated = set(emulates.values())
 
@@ -155,7 +156,7 @@ def main():
         out.append(dict(poem_id=pid, title=p["title"], poet=p["poet"], poet_key=poet_key(p["poet"]), section=sec,
                         exchange_type=kind, relationship=rel, reply_to_poem_id=reply_to.get(pid, ""),
                         emulates_poem_id=emulates.get(pid, ""),
-                        thread_id=(emulates.get(pid) or root(pid)) if linked else "", expected_echo=linked,
+                        thread_id=(family_root.get(pid) or emulates.get(pid) or root(pid)) if linked else "", expected_echo=linked,
                         rhyme_check=rc.get(pid, ""), needs_review="; ".join(dict.fromkeys(n)),
                         page_start=p.get("page_start") or "", addressee=""))
     # the owner's comments on the flagged Zayed rows

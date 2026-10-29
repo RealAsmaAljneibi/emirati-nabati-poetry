@@ -341,10 +341,11 @@ def test_mujarah_links_are_homage_not_reply():
     assert muj
     for r in muj:
         original = by_id[r["emulates_poem_id"]]
-        assert original["relationship"] == "has_mujarah" and original["section"] == r["section"]
+        assert original["relationship"] in ("has_mujarah", "is_mujarah_of") and original["section"] == r["section"]
         assert r["reply_to_poem_id"] == ""                 # an emulation is not a conversational reply
         assert r["expected_echo"] == "True" and original["expected_echo"] == "True"   # whitelisted: never plagiarism
-        assert r["rhyme_check"] == "same_ending" and r["thread_id"] == original["poem_id"]
+        assert r["thread_id"] == (original["thread_id"] or original["poem_id"])     # each poem follows the one before it
+        assert int(r["poem_id"][4:]) > int(original["poem_id"][4:])
 
 
 @needs_ds01

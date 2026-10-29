@@ -33,3 +33,10 @@ Changed: `docs/knowledge/zayed_page_anchors.csv`, `pipeline/zayed_pages.py`, `pi
 - ZAY-0108 (Zayed's answer follows on p.289) and ZAY-0156 (his answer is on the next page): the already linked answers are right; flags cleared.
 - ZAY-0192: Zayed opens and Mohammed bin Rashid answers on the next page (ZAY-0193), inside the maraddah section.
 - Other notes that only restated what the book or the owner said (MIT-0099, 0111, 0114, 0115, 0125, TAN-0089, 0091) are no longer flags.
+
+## 2026-10-29 — owner's comments on mujarah families and Tannaf pairs
+- ZAY-0194 → 0195 (p.414–415): the same rhyme; 0195 follows 0194 (my rough ending check said "different", the owner's reading wins).
+- Mujarah families (ZAY-0202, 0206, 0217, 0220, 0225): the first printed poem is the original and each next poem follows the one printed before it (a chain, `emulates_poem_id` = the previous poem, `thread_id` = the original). The footnotes name no relation.
+- ZAY-0227 (p.451) is a follow-up of ZAY-0226 (p.450, Zayed's mujarah of the 448 poem), not a mujarah of the original.
+- TAN-0087 (p.141) is الكوس's answer to TAN-0086 (p.139); TAN-0096 (p.164) is الكوس's poem that Tannaf answers in TAN-0097 (the poem that left Tannaf out of the poets named). Both poets changed.
+- No comment on the ten "يسندها على" poems: they stay expected-answer rows.

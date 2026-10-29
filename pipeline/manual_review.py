@@ -26,7 +26,7 @@ POET_FIX = {**{k: _ZH for k in ("MIT-0098", "MIT-0101", "MIT-0104", "MIT-0105")}
             **{k: _TJ for k in ("MIT-0113", "MIT-0115", "MIT-0117", "MIT-0119", "MIT-0122", "MIT-0123", "MIT-0125")},
             "MIT-0120": "مصبح بن جاسم الطنيجي",
             **{k: _KO for k in ("TAN-0085", "TAN-0088", "TAN-0090", "TAN-0092", "TAN-0102", "TAN-0103", "TAN-0104",
-                                "TAN-0105", "TAN-0107", "TAN-0108", "TAN-0109", "TAN-0110", "TAN-0111", "TAN-0117")},
+                                "TAN-0087", "TAN-0096", "TAN-0105", "TAN-0107", "TAN-0108", "TAN-0109", "TAN-0110", "TAN-0111", "TAN-0117")},
             "TAN-0113": "سعود الدوسري",
             "MIT-0111": "بومحمد"}   # a nickname; the owner does not know who this is, so it stays a person of its own
 # Poems the context line says the diwan poet "يسندها على" (directs to) another poet: they open a mushakah and
@@ -50,18 +50,20 @@ EXCHANGE_PAIRS = [
     ("MIT-0120", "MIT-0121", "reply", ""),
     ("MIT-0124", "MIT-0125", "mujarah", "the context line calls it مجاراة"),
     ("TAN-0084", "TAN-0085", "reply", ""),
-    ("TAN-0086", "TAN-0087", "reply", "TODO(expert): the answer's poet is not named in the context line; assumed Kous"),
+    ("TAN-0086", "TAN-0087", "reply", "owner: TAN-0087 (p.141) is الكوس's answer to TAN-0086 (p.139)"),
     ("TAN-0088", "TAN-0089", "mujarah", "the context line says مجارياً ومواسياً"),
     ("TAN-0090", "TAN-0091", "reply", "the context line only says Tannaf answers the name Kous gave him"),
     ("TAN-0092", "TAN-0093", "reply", ""),
-    ("TAN-0096", "TAN-0097", "reply", "TODO(expert): the first poem's poet is not named; the context of the second says Tannaf answers with rebuke"),
+    ("TAN-0096", "TAN-0097", "reply", "owner: TAN-0096 (p.164) is الكوس's; Tannaf answers it in TAN-0097"),
 ]
 # Owner's comments on the flagged Zayed rows (29 Oct 2026), applied by build_dialogue_links.py
 ZAY_ADDRESSEE = {"ZAY-0078": "الشيخ عبدالرحمن بن علي المبارك"}          # Zayed's poem to him; no answer printed
 # a second poem by the sender after Zayed's answer: (follow-up poem, the answer it follows)
-ZAY_FOLLOW_UPS = {"ZAY-0105": "ZAY-0104", "ZAY-0114": "ZAY-0113"}
+ZAY_FOLLOW_UPS = {"ZAY-0105": "ZAY-0104", "ZAY-0114": "ZAY-0113", "ZAY-0227": "ZAY-0226"}
 # inside the maraddah section Zayed opens and the other poet answers on the next page: (opener, answer)
 ZAY_OPENS_IN_MARADDAH = [("ZAY-0192", "ZAY-0193")]
+# poems of the mujarah section the owner joined to the poem before it although the rhyme check missed it
+ZAY_MUJARAH_PAIRS = [("ZAY-0194", "ZAY-0195")]
 # flags the owner cleared: the answer printed right after the poem is the linked one (ZAY-0108 -> 0109 on p.289,
 # ZAY-0156 -> 0157 on the next page)
 ZAY_FLAG_CLEARED = {"ZAY-0108", "ZAY-0156"}
