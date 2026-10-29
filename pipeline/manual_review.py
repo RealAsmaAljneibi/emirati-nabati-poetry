@@ -31,7 +31,7 @@ POET_FIX = {**{k: _ZH for k in ("MIT-0098", "MIT-0104", "MIT-0105")},
             "MIT-0111": "بومحمد"}   # a nickname; the owner does not know who this is, so it stays a person of its own
 # Poems the context line says the diwan poet "يسندها على" (directs to) another poet: they open a mushakah and
 # the addressee's answer is expected (same meter and rhyme). Poet X = the diwan poet, addressee = Y.
-ADDRESSEE = {"MIT-0050": "الجمري", "TAN-0033": _KO, "TAN-0035": _KO, "TAN-0036": _KO, "TAN-0074": _KO,
+ADDRESSEE = {"MIT-0050": "سالم بن محمد الجمري", "TAN-0033": _KO, "TAN-0035": _KO, "TAN-0036": _KO, "TAN-0074": _KO,
              "TAN-0095": _KO, "TAN-0100": _KO, "TAN-0042": "سعيد بن جمعة الصواية",
              "TAN-0048": "حمد بن خليفة بوشهاب", "TAN-0094": "سالم بن محمد الجمري"}
 # ZAY-0062 is Sheikh Zayed's poem (owner, 29 Oct 2026): it opens a mushakah and ZAY-0063 answers it
