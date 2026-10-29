@@ -1,0 +1,3 @@
+# D2: heading cue words that mark an exchange poem. Mined from the corpus's own headings by
+# pipeline/mine_exchange_cues.py, reviewed by the owner, and only then copied here. Empty = no cue approved yet.
+cues = []

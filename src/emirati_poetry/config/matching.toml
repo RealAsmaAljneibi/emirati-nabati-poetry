@@ -1,0 +1,55 @@
+# Matching and similarity-evidence configuration. Thresholds here are starting values, not tuned on any split.
+[layers]
+enabled = ["L1", "L2", "L3"]        # L4 (dialect) stays off until the owner approves folds; L5 is chosen per view
+ya = "to_ya"                         # to_ya | to_maksura | off
+ta_marbuta = "to_ha"                 # to_ha | to_ta_marbuta | off
+hamza_seat = "fold"                  # fold | off
+collapse_run = 3
+
+[dialect]
+folds_file = "src/emirati_poetry/config/dialect_folds.approved.toml"   # TODO(expert): which folds are safe
+
+[rhyme]
+mask = true                          # k-grams / word n-grams touching the rhyme word of an ʿajuz are not fingerprinted
+rawi_strip_final_vowel = true        # approximation of the rawī; TODO(expert)
+
+[exact]
+min_chars = 8
+
+[winnow]
+k = 5
+window = 4
+
+[minhash]
+shingle = 4
+perms = 64
+bands = 16
+chunk = 40
+stride = 10
+seed = 7
+
+[sw]
+match = 2
+mismatch = -1
+gap = -1
+min_score = 24
+max_spans = 3
+pad = 20
+
+[wordgram]
+n = 2
+clitics = ["و", "ف", "ب", "ل", "ال"]
+min_stem = 2
+
+[thresholds]
+concern = 0.35                       # score at or above which an unexplained match is evidence of concern
+possible_exchange_overlap = 0.35     # below this wording overlap (outside rhyme words) a rhyme-sharing pair may be a possible exchange
+quote_min_hemistich_fraction = 0.9   # D1: a match covering this share of a source hemistich is a quotation
+
+[cues]
+file = "src/emirati_poetry/config/exchange_cues.approved.toml"   # D2: owner-approved heading cues only
+
+[stoplist]
+file = "data/config/formulaic_stoplist.approved.txt"             # owner-approved, built from train+val; may be absent
+n = 3                                # word n-gram length of a formulaic phrase
+min_distinct_poets = 4               # candidate threshold used by the builder script
