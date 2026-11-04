@@ -4,7 +4,7 @@ from pathlib import Path
 from .config import ROOT
 from .normalise.document import Doc, Hemistich
 
-DS01 = ROOT / "data" / "processed" / "DS01_poems.xlsx"
+DS01 = ROOT / "data" / "ds01" / "DS01_poems.xlsx"
 
 
 def ds01_available(path=DS01):

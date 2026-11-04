@@ -9,3 +9,5 @@ What exists (all in `data/processed/`, git-ignored, regenerated with `make ghara
 - `DS04_age_bands.csv` — headers only.
 
 Why and how: `docs/decisions/0001-ds04-gharadh-from-book-sections.md`.
+
+Since ADR-0002 (29 Oct 2026) the Zayed vol. 2 sections are not labels here: they are written to `DS01_sections.csv` and the exchange type is a `link_type` on the group. DS04 now covers 221 poems under 9 raw labels (Bin Mitrif, Tannaf, Al-Majidi).

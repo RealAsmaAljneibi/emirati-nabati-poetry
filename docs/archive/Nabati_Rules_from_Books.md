@@ -1,3 +1,5 @@
+> **Archived 3 Nov 2026. Read `docs/knowledge/METHODOLOGY.md` instead; this file is history only (it contains the retired 2s/3s method).**
+
 # Nabati (Emirati) Poetry: Rules Stated in the Books
 
 Learning guide for the poetry NLP/capstone project. Sources are the UTF-8 dumps in `/tmp/claude-0/eml/txt/`, plus OCR pages of the Al-Majidi book in `/tmp/claude-0/eml/majr/`, `maj3/`, `maj4/` (added in section 4).

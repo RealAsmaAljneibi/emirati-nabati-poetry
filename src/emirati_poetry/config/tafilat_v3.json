@@ -1,0 +1,163 @@
+{
+ "version": "3.2",
+ "removed": {
+  "مفاعي": "فعولن",
+  "مستف": "فاعل"
+ },
+ "forms": [
+  {
+   "label": "مستفعلن",
+   "display": "مُسْتَفْعِلُنْ",
+   "khalili": "/0/0//0",
+   "kind": "basic",
+   "note": ""
+  },
+  {
+   "label": "فاعلاتن",
+   "display": "فَاعِلَاتُنْ",
+   "khalili": "/0//0/0",
+   "kind": "basic",
+   "note": ""
+  },
+  {
+   "label": "فاعلن",
+   "display": "فَاعِلُنْ",
+   "khalili": "/0//0",
+   "kind": "basic",
+   "note": "same rhythm as فاعلا; ends in nūn sākin"
+  },
+  {
+   "label": "فعولن",
+   "display": "فَعُولُنْ",
+   "khalili": "//0/0",
+   "kind": "basic",
+   "note": ""
+  },
+  {
+   "label": "مفاعيلن",
+   "display": "مَفَاعِيلُنْ",
+   "khalili": "//0/0/0",
+   "kind": "basic",
+   "note": ""
+  },
+  {
+   "label": "مفعولات",
+   "display": "مَفْعُولَاتْ",
+   "khalili": "/0/0/00",
+   "kind": "basic",
+   "note": "label only: the notes underline it; the earlier list had فاعل"
+  },
+  {
+   "label": "مستفعل",
+   "display": "مستفعلْ",
+   "khalili": "/0/0/0",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "متفعلن",
+   "display": "مُتَفْعِلُن",
+   "khalili": "//0//0",
+   "kind": "derived",
+   "note": "written مفاعِلن in الهلالي"
+  },
+  {
+   "label": "مستفع",
+   "display": "مستفعْ",
+   "khalili": "/0/00",
+   "kind": "derived",
+   "note": "same rhythm as فعْلان; the ع is sākin"
+  },
+  {
+   "label": "فاعل",
+   "display": "فاعلْ",
+   "khalili": "/0/0",
+   "kind": "derived",
+   "note": "covers the removed label مستف"
+  },
+  {
+   "label": "فعل",
+   "display": "فِعِلْ",
+   "khalili": "//0",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "مستفعلان",
+   "display": "مستفعلان",
+   "khalili": "/0/0//00",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "فاعلا",
+   "display": "فاعلا",
+   "khalili": "/0//0",
+   "kind": "derived",
+   "note": "same rhythm as فاعلن; ends in a madd alif (fāʿilā)"
+  },
+  {
+   "label": "مفاعيلان",
+   "display": "مفاعيلان",
+   "khalili": "//0/0/00",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "فاعلان",
+   "display": "فاعلان",
+   "khalili": "/0//00",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "فاعلاتان",
+   "display": "فاعِلاتان",
+   "khalili": "/0//0/00",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "فعول",
+   "display": "فعولْ",
+   "khalili": "//00",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "فعولات",
+   "display": "فعولات",
+   "khalili": "//0/00",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "فعلان",
+   "display": "فعْلان",
+   "khalili": "/0/00",
+   "kind": "derived",
+   "note": "same rhythm as مستفعْ; alif + nūn"
+  },
+  {
+   "label": "فاع",
+   "display": "فاعْ",
+   "khalili": "/00",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "فا",
+   "display": "فا",
+   "khalili": "/0",
+   "kind": "derived",
+   "note": ""
+  },
+  {
+   "label": "فعلن",
+   "display": "فَعْلُنْ",
+   "khalili": "/0/0",
+   "kind": "derived",
+   "note": "الخبب (v3 §8.4); same rhythm as فاعل; never فَعِلن (///0, forbidden by R1)"
+  }
+ ]
+}

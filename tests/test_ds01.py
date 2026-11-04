@@ -1,4 +1,4 @@
-"""Checks on the DS01 extraction output (data/processed/DS01_poems.xlsx, produced by `make extract`).
+"""Checks on the DS01 extraction output (data/ds01/DS01_poems.xlsx, produced by `make extract`).
 
 DS01 is git-ignored; these tests skip when it has not been generated.
 """
@@ -12,8 +12,8 @@ import check_counts
 import extract_poems
 
 ROOT = Path(__file__).resolve().parents[1]
-DS01 = ROOT / "data/processed/DS01_poems.xlsx"
-SPEC = ROOT / "docs/inputs/Emirati_Poetry_Datasets_Spec2.xlsx"
+DS01 = ROOT / "data/ds01/DS01_poems.xlsx"
+SPEC = ROOT / "docs/inputs/Emirati_Poetry_Datasets_Spec3.xlsx"
 RIGHTS = ROOT / "RIGHTS.md"
 
 needs_ds01 = pytest.mark.skipif(not DS01.exists(), reason="run `make extract` first")
@@ -41,9 +41,9 @@ def spec_columns(table):
 
 @needs_ds01
 def test_poems_columns_match_spec(ds01):
-    spec = [c for c, _ in spec_columns("poems.jsonl")]
-    # phase1_use: project flag; book_id, page_start, page_end: the book and pdf pages, to link footnotes to a page
-    assert ds01["poems_cols"] == spec + ["phase1_use", "book_id", "page_start", "page_end"]
+    # verse_structure is derived in the JSONL export (export_ds01.py), not a column of the workbook
+    spec = [c for c, _ in spec_columns("poems.jsonl") if c != "verse_structure"]
+    assert ds01["poems_cols"] == spec
 
 
 @needs_ds01
@@ -98,9 +98,10 @@ def test_no_review_sheet_and_zayed_one_column(ds01):
     wb = openpyxl.load_workbook(DS01, read_only=True)
     assert "review" not in wb.sheetnames                     # owner finished it: nothing is left pending
     n = {p["poem_id"]: p["n_abyat"] for p in ds01["poems"]}
-    # owner ruling: each printed line is a hemistich -> lines paired (7, 13, 3, 3 lines)
-    for pid, want in (("ZAY-0062", 4), ("ZAY-0063", 7), ("ZAY-0091", 2), ("ZAY-0092", 2)):
+    # owner ruling (30 Oct 2026): these four are mashtour, each printed line is a full bayt (7, 13, 3, 3 lines)
+    for pid, want in (("ZAY-0062", 7), ("ZAY-0063", 13), ("ZAY-0091", 3), ("ZAY-0092", 3)):
         assert n[pid] == want
+        assert {h["position"] for h in ds01["hemistichs"] if h["poem_id"] == pid} == {"mashtour"}
 
 
 @needs_ds01
@@ -197,8 +198,13 @@ def test_owner_transcriptions_survive_extraction():
             parts = manual_review.split_exchange(m["text"])
             assert raw[pid] == parts[0][1] and (len(parts) == 1 or raw[f"{pid}-R"] == parts[1][1]), pid
         else:
+            import text_fixes
             flat = lambda x: re.sub(r"[\s.]", "", x)
-            assert flat(raw[pid]) == flat(manual_review.split_marks(m["text"].replace("\n", " "))[0]), pid
+            typed = manual_review.split_marks(m["text"].replace("\n", " "))[0]
+            for hid, old_w, new_w, _ in text_fixes.load_fixes():   # the owner's later word fixes apply to the corpus only
+                if hid.rsplit("_", 2)[0] == pid and not new_w.startswith(text_fixes.MOVE):
+                    typed = text_fixes.fix_text(typed, old_w, new_w)[0]
+            assert flat(raw[pid]) == flat(typed), pid
 
 
 # ---------------------------------------------------------------- footnotes / glossary
@@ -226,7 +232,7 @@ def test_glossary_rows_are_clean():
     assert sum(1 for r in fn if r[0].startswith("ZAY")) == 262
 
 
-KDB = ROOT / "data/processed/Khaleeji_originality_db.xlsx"
+KDB = ROOT / "data/khaleeji/Khaleeji_originality_db.xlsx"
 
 
 @needs_ds01
@@ -248,7 +254,7 @@ def test_originality_db_same_structure_as_ds01(ds01):
     assert pcols[:len(ds01["poems_cols"])] == ds01["poems_cols"]
     assert list(next(wb["hemistichs"].values)) == ds01["hemistichs_cols"]
     poems = list(wb["poems"].values)[1:]
-    assert len(poems) == 83 and not any(p[5] == "UAE" for p in poems)
+    assert len(poems) == 86 and not any(p[5] == "UAE" for p in poems)      # 83 recordings + 3 book poems of non-Emirati poets
     ds01_ids = {p["poem_id"] for p in ds01["poems"]}
     assert not ds01_ids & {p[0] for p in poems}          # no poem in both
 
@@ -281,7 +287,7 @@ def test_feature_registry_covers_segments_and_phase1():
     assert all(f["title_ar"] and f["title_en"] for s in reg["segments"] for f in s["features"])
 
 
-DIALOGUE = ROOT / "data/processed/DS01_dialogue_links.csv"
+DIALOGUE = ROOT / "data/ds01/DS01_dialogue_links.csv"
 
 
 @pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
@@ -300,14 +306,18 @@ def test_dialogue_links_are_consistent():
     by_id = {r["poem_id"]: r for r in rows}
     assert len(by_id) == len(rows)
     for r in rows:
-        if r["relationship"] == "is_reply_to":
+        if r["partner_in_book"] == "partial":                                # one bayt of the partner sits inside this poem
+            assert r["partner_bayts_in_poem"] != "" and r["reply_to_poem_id"] == ""
+        if r["relationship"] == "is_reply_to" and r["partner_in_book"] in ("no", "partial"):
+            assert r["reply_to_poem_id"] == "" and r["thread_id"] != ""      # answers a poem the book does not print
+        elif r["relationship"] == "is_reply_to":
             parent = by_id[r["reply_to_poem_id"]]          # the poem it answers exists, in the same section
             assert parent["section"] == r["section"] and r["thread_id"] != ""
             if r["poem_id"].startswith("ZAY"):
                 assert parent["poet_key"] != r["poet_key"] and r["thread_id"] == parent["thread_id"]
         else:
             assert r["reply_to_poem_id"] == ""
-        # a linked pair shares meter and rhyme by rule: the echo check must never call it copying
+        # a linked pair shares rhythm and rhyme by rule: the echo check must never call it copying
         assert (r["thread_id"] != "") == (r["expected_echo"] == "True")
 
 
@@ -354,7 +364,8 @@ def test_zayed_pages_only_where_the_owner_checked_them(ds01):
     anchors = {r["poem_id"]: int(r["printed_page"])
                for r in csv.DictReader(open(ROOT / "docs/knowledge/zayed_page_anchors.csv", encoding="utf-8"))}
     got = {p["poem_id"]: p["page_start"] for p in ds01["poems"] if p["poem_id"].startswith("ZAY") and p["page_start"]}
-    assert got == anchors
+    removed = {"ZAY-0217", "ZAY-0221"}                 # non-Emirati poets, taken out of the corpus on 31 Oct 2026
+    assert got == {k: v for k, v in anchors.items() if k not in removed}
 
 
 @pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
@@ -374,6 +385,23 @@ def test_book_pairs_of_bin_mitrif_and_tannaf_are_next_to_each_other():
 
 
 @pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
+def test_every_linked_mushakah_and_maradda_names_its_addressee():
+    import csv
+    rows = list(csv.DictReader(open(DIALOGUE, encoding="utf-8")))
+    by_id = {r["poem_id"]: r for r in rows}
+    answer_of = {r["reply_to_poem_id"]: r["poem_id"] for r in rows if r["reply_to_poem_id"]}
+    for r in rows:
+        if r["exchange_type"] not in ("mushakah", "maradda"):
+            continue
+        partner = r["reply_to_poem_id"] or answer_of.get(r["poem_id"]) or r["follow_up_of_poem_id"]
+        if partner:                                        # the poet under the title of the poem printed next to it
+            assert r["addressee"] == by_id[partner]["poet"] or r["needs_review"]
+        assert r["addressee"] != r["poet"]
+    assert by_id["ZAY-0062"]["addressee"] == by_id["ZAY-0063"]["poet"]                 # Zayed opens, the other answers
+    assert by_id["ZAY-0063"]["addressee"] == by_id["ZAY-0062"]["poet"]
+
+
+@pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
 def test_owner_rulings_on_flagged_zayed_rows():
     import csv
     rows = {r["poem_id"]: r for r in csv.DictReader(open(DIALOGUE, encoding="utf-8"))}
@@ -385,3 +413,83 @@ def test_owner_rulings_on_flagged_zayed_rows():
     assert rows["ZAY-0193"]["reply_to_poem_id"] == "ZAY-0192" and rows["ZAY-0192"]["exchange_type"] == "mushakah"
     for pid in ("ZAY-0108", "ZAY-0156"):
         assert not rows[pid]["needs_review"]
+
+
+LINK_TYPES = {"riwaya", "mujarah", "mushakah", "maradda"}        # exactly these four spellings (ADR-0002)
+
+
+@needs_ds01
+def test_no_group_is_split_across_train_val_test(ds01):
+    import collections
+    splits = collections.defaultdict(set)
+    for p in ds01["poems"]:
+        splits[p["group_id"]].add(p["split"])
+    assert all(len(v) == 1 for v in splits.values()), [g for g, v in splits.items() if len(v) > 1]
+
+
+@needs_ds01
+def test_link_type_only_uses_the_four_values_and_marks_every_grouped_poem(ds01):
+    import collections
+    size = collections.Counter(p["group_id"] for p in ds01["poems"])
+    for p in ds01["poems"]:
+        assert p["link_type"] is None or p["link_type"] in LINK_TYPES, (p["poem_id"], p["link_type"])
+        assert (size[p["group_id"]] > 1) == (p["link_type"] is not None), p["poem_id"]
+
+
+@needs_ds01
+@pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
+def test_every_exchange_link_stays_in_one_group_and_keeps_its_own_record(ds01):
+    import csv
+    group = {p["poem_id"]: p["group_id"] for p in ds01["poems"]}
+    ids = [p["poem_id"] for p in ds01["poems"]]
+    assert len(set(ids)) == len(ids)                                   # nothing merged: one record per poem
+    for r in csv.DictReader(open(DIALOGUE, encoding="utf-8")):
+        for k in ("reply_to_poem_id", "emulates_poem_id", "follow_up_of_poem_id"):
+            if r[k]:
+                assert group[r["poem_id"]] == group[r[k]], (r["poem_id"], r[k])
+
+
+@needs_ds01
+def test_group_id_is_a_member_and_exchange_groups_are_legitimate_similarity(ds01):
+    import collections
+    members = collections.defaultdict(list)
+    for p in ds01["poems"]:
+        members[p["group_id"]].append(p)
+    for g, ms in members.items():
+        assert g in {m["poem_id"] for m in ms}                          # the group id is one member's poem_id
+        if len(ms) > 1 and ms[0]["link_type"] != "riwaya":
+            assert len({m["link_type"] for m in ms}) == 1               # one type per group
+    GROUPS = ROOT / "data/ds01/DS01_groups.csv"
+    if GROUPS.exists():
+        import csv
+        for r in csv.DictReader(open(GROUPS, encoding="utf-8")):
+            assert (r["similar_but_legitimate"] == "True") == (r["link_type"] != "riwaya")
+
+
+@needs_ds01
+def test_typed_ds03_poems_keep_their_split(ds01):
+    ds03 = ROOT / "data/ds03/owner/prosodic_emirati_pronunciation.xlsx"
+    if not ds03.exists():
+        pytest.skip("no DS03 workbook")
+    split = {p["poem_id"]: p["split"] for p in ds01["poems"]}
+    rows = list(openpyxl.load_workbook(ds03, read_only=True)["poems"].values)[1:]
+    assert all(split[r[0]] == r[1] for r in rows if r[0])
+
+
+@needs_ds01
+def test_every_owner_text_correction_is_in_the_corpus():
+    """each row of text_corrections.tsv is applied to DS01 (hemistich, normalised text) and the poem's raw_text keeps the hemistichs in order"""
+    import text_fixes
+    from openpyxl import load_workbook
+    wb = load_workbook(DS01, read_only=True)
+    head = [c for c in next(wb["hemistichs"].iter_rows(values_only=True))]
+    ix = {c: i for i, c in enumerate(head)}
+    text = {r[ix["hemistich_id"]]: r for r in wb["hemistichs"].iter_rows(min_row=2, values_only=True)}
+    for hid, old, new, _ in text_fixes.load_fixes():
+        if hid not in text:
+            continue
+        if new.startswith(text_fixes.MOVE):                         # the word now sits at the end of the target hemistich
+            assert old in text[new[len(text_fixes.MOVE):]][ix["original_text"]].split()[-1:]
+            assert old not in text[hid][ix["original_text"]].split()
+        else:
+            assert new in text[hid][ix["original_text"]] and new.replace("ـ", "") in text[hid][ix["normalised_text"]], hid

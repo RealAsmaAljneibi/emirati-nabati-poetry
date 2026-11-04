@@ -20,3 +20,10 @@ venv/
 
 # Env
 .env
+
+# Notes page crops and the check workbook are images of the notes (RIGHTS.md BN-NOTES-2026-11): not committed
+tests/fixtures/bn_crops/
+tests/fixtures/bn_notes_examples_check.xlsx
+
+# Expert's notes PDF and the poem .docx files: rights evidence (RIGHTS.md BN-NOTES-2026-11), never committed
+docs/aidha_masoud/

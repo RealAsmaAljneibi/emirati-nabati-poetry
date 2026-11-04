@@ -11,7 +11,7 @@ import ds03_states as d
 F, D, K, S, SH, TN = "\u064E", "\u064F", "\u0650", "\u0652", "\u0651", "\u064C"
 B = "\u0628"
 ROOT = Path(__file__).resolve().parents[1]
-WB = ROOT / "data/manual/DS03_readings.xlsx"
+WB = ROOT / "data/ds03/owner/prosodic_emirati_pronunciation.xlsx"
 
 
 @pytest.mark.parametrize("reading,states", [
@@ -21,21 +21,42 @@ WB = ROOT / "data/manual/DS03_readings.xlsx"
     (B + K + "\u064A", "10"),              # yāʾ after kasra
     (B + SH + F, "01"),                    # shadda + vowel = sākin + mutaḥarrik
     (B + TN, "10"),                        # tanween: nūn sākin  (TODO(expert) convention)
-    (B, "?"),                              # unmarked consonant: incomplete
+    (B + B, "?0"),                         # unmarked consonant inside a word: incomplete; the final one is sākin
+    (B + F + B, "10"),                     # a word-final consonant without a mark is sākin by default (owner)
+    (B + F + B + " " + B + F + B, "1010"), # ... at the end of every word
     (B + S + " " + B + F, "01"),           # spaces do not break the sequence; initial sākin allowed
 ])
 def test_encoding(reading, states):
     assert "".join(s for s, _ in d.letter_states(reading)) == states
 
 
-def test_long_vowel_needs_matching_vowel():
-    assert "".join(s for s, _ in d.letter_states(B + D + "\u0627")) == "1?"
+@pytest.mark.parametrize("letter", ["\u0627", "\u0648", "\u064A", "\u0649"])
+def test_unmarked_long_vowel_letters_are_sakin_by_default(letter):
+    # owner, 29 Oct 2026: ا و ي ى unmarked = sākin whatever the vowel before; a sukūn on them gives the same state
+    for vowel in (F, D, K):
+        assert "".join(s for s, _ in d.letter_states(B + vowel + letter)) == "10"
+        assert "".join(s for s, _ in d.letter_states(B + vowel + letter + S)) == "10"
+
+
+def test_quotation_marks_are_ignored_like_spaces():
+    plain = "".join(s for s, _ in d.letter_states(B + F + B + S))
+    for q in ('"', "\u00AB", "\u00BB", "\u201C", "\u201D"):
+        assert "".join(s for s, _ in d.letter_states(q + B + F + B + S + q)) == plain
+        assert d.analyse(B + B, q + B + F + B + S + q)["edits"] == []
+
+
+def test_alef_maksura_matches_alif_or_yaa_whichever_needs_fewer_edits():
+    alif, yaa, maksura = "\u0627", "\u064A", "\u0649"
+    ayn, lam = "\u0639", "\u0644"
+    assert d.align(ayn + lam + maksura, ayn + F + lam + F + alif) == []      # written ى, pronounced ا (علا)
+    assert d.align(ayn + lam + maksura, ayn + F + lam + K + yaa) == []      # written ى, pronounced ي
+    assert d.align(ayn + lam + alif, ayn + lam + yaa) != []                # but ا and ي stay different letters
 
 
 def test_analyse_status():
     assert d.analyse("x", "")["check"] == "empty"
     assert d.analyse("x", B + F + "a")["check"] == "invalid"
-    assert d.analyse(B, B)["check"] == "incomplete"
+    assert d.analyse(B + B, B + B)["check"] == "incomplete"
     assert d.analyse(B, B + F)["check"] == "ok"
 
 
@@ -73,3 +94,11 @@ def test_workbook_shape_and_roundtrip(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     d.run(str(copy), str(tmp_path / "out.jsonl"), str(tmp_path / "lex.csv"))
     assert (tmp_path / "out.jsonl").exists()
+
+
+def test_expert_unmarked_letter_is_kept_with_its_own_state():
+    # bare letters only: the first letter has no mark and is not word-final
+    a = d.analyse("بتث", "بتَ", expert=True)
+    assert a["states"] == "u1" and a["check"] == "unmarked_expert"
+    b = d.analyse("بتث", "بتَ")
+    assert b["states"] == "?1" and b["check"] == "incomplete"

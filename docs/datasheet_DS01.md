@@ -46,7 +46,7 @@ or in the owner's transcriptions (`pipeline/fix_text.py`); otherwise it is left 
 The owner finished the whole review list and `to_transcribe.xlsx` (112 of 112 rows): 155 owner entries are applied
 (transcriptions and drops). The `review` sheet is gone. `extraction_log` keeps informational notes only:
 44 "owner reviewed", 4 "TODO expert" (the one-column Zayed poems). `make extract` now copies every file in
-`data/manual/` to `data/manual/backup/` before it runs, and `pipeline/build_transcription_queue.py` never overwrites a filled file.
+`data/manual/` to `data/backup/` before it runs, and `pipeline/build_transcription_queue.py` never overwrites a filled file.
 
 ## Owner review (2026-10-24)
 Aidha's review of the review sheet: 33 poems are now her own transcription (11 Mitrif, 22 Tannaf) and
@@ -103,21 +103,27 @@ Sheets `footnotes` and `glossary` in DS01_poems.xlsx; code in `pipeline/footnote
 - **Bin Mitrif:** the pdf page matches the printed book (owner checked, 29 Oct 2026).
 - **Zayed vol. 2 (BK-001):** printed page numbers, taken from the printed book's contents list (pp. 457–463, photographed by the owner, 29 Oct 2026) and stored in `docs/knowledge/zayed_page_anchors.csv` for all 227 poems (checked against the owner's reads: ZAY-0001 p.167, ZAY-0101 p.279, ZAY-0227 p.451). `page_end` is the page before the next entry. The Word file's own pagination drifts from the printed book, so it is never used. A Zayed footnote takes the page of its poem. The same contents rows confirm the poet of every Zayed poem.
 - **Bin Mitrif and Tannaf exchanges:** where the context lines say one poem answers the one printed just before it, the two are linked (`EXCHANGE_PAIRS` in `pipeline/manual_review.py`: 15 pairs, 13 replies and 2 مجاراة). The builder checks that they are adjacent and share the ending; mismatches and doubtful cases carry a `needs_review` note (MIT-0099 and MIT-0115 differ in rhyme as the book says; TAN-0087 and TAN-0097 have no named poet for the first or second poem). Linked pairs are whitelisted for the echo check.
-- **Bin Mitrif and Tannaf poets:** the poet is named in the context line before the poem. Poems whose context line names another poet as the author carry that poet (`POET_FIX` in `pipeline/manual_review.py`; MIT-0111 "بومحمد" is kept as a person of its own, identity unknown). Poems the diwan poet "يسندها على" (directs to) another poet (`ADDRESSEE`: MIT-0050, TAN-0033, 0035, 0036, 0042, 0048, 0074, 0094, 0095, 0100) are listed in `DS01_dialogue_links.csv` as `initiates_dialogue` with an `addressee` column; the addressee's answer is expected (same meter and rhyme) and whitelisted for the echo check, but not linked.
+- **Bin Mitrif and Tannaf poets:** the poet is named in the context line before the poem. Poems whose context line names another poet as the author carry that poet (`POET_FIX` in `pipeline/manual_review.py`; MIT-0111 "بومحمد" is kept as a person of its own, identity unknown). Poems the diwan poet "يسندها على" (directs to) another poet (`ADDRESSEE`: MIT-0050, TAN-0033, 0035, 0036, 0042, 0048, 0074, 0094, 0095, 0100) are listed in `DS01_dialogue_links.csv` as `initiates_dialogue` with an `addressee` column; the addressee's answer is expected (same rhythm and rhyme) and whitelisted for the echo check, but not linked.
 - Zayed vol. 1 and BK-002 footnotes (836) have no page: vol. 1 has no contents list with pages.
 - Recitations (KHA-, PUB-001) have no page.
 
 ## Dialogues: المشاكاة, المردّة and المجاراة (added 2026-10-29)
-Built by `pipeline/build_dialogue_links.py` into `data/processed/DS01_dialogue_links.csv` (also `.xlsx` with a `poets` sheet) and `DS01_poets.csv`.
+Built by `pipeline/build_dialogue_links.py` into `data/ds01/DS01_dialogue_links.csv` (also `.xlsx` with a `poets` sheet) and `DS01_poets.csv`.
 - **المشاكاة:** Sheikh Zayed opens every exchange (`initiates_dialogue`) and the other poet's answer, printed right after, is `is_reply_to` it. 21 Zayed poems, 20 answers. ZAY-0062 is Zayed's poem (owner ruling) and ZAY-0063 answers it.
 - **المردّة:** the opposite. The other poet sends (`initiates_dialogue`) and Zayed's poem printed right after is `is_reply_to` it. 44 sent poems, 44 answers.
 - Each opening poem has at most one answer (tested).
 - **المجاراة** (homage or emulation, not a conversation): poems of the section that end on the same rhyme form a family. The poem printed first is the original (`has_mujarah`, 13 of them) and each later one is `is_mujarah_of` it (`emulates_poem_id`, 19 poems). It is not a reply: `reply_to_poem_id` stays empty. 34 poems in the section; ZAY-0194 and ZAY-0195 have no partner.
 - **How a link is found:** the book prints the poems of an exchange one after the other. `rhyme_check` compares the last two letters of the ajuz (a rough check, not the rhyme module). `thread_id` is the opening or original poem.
-- **Echo rule (committee view, UC6):** replies and mujarah poems keep the meter and rhyme of the poem they answer or emulate and echo its words. `expected_echo = True` marks every poem in a link; search must never report such a pair as copying, plagiarism or a stolen duplicate.
-- **15 rows have a `needs_review` note for the expert:**
-  - ZAY-0078, 0105, 0108, 0114, 0156, 0192, 0193 (see the maraddah and mushakah notes in the file);
-  - families with three or more poems, where the first printed poem is taken as the original: ZAY-0202, 0206, 0217, 0220, 0225;
-  - ZAY-0227, by the same poet as the original ZAY-0225.
-- **Not done:** the book sections الشكوى والمجاراة (Bin Mitrif, 35 poems) and الشكاوى والمجاريات (Tannaf, 26) mix complaints and mujarah and do not name the poet of the other side, so they are not linked. `group_id` and `split` are unchanged: linked poems can sit in different splits. TODO(owner): decide whether a family should share one split.
-- **Poets:** 24 names (`DS01_poets.csv`), with how many poems each opens, answers, has emulated or emulates. A poet printed under several spellings takes the longer one (`manual_review.POET_SAME`).
+- **Echo rule (committee view, UC6):** replies and mujarah poems keep the rhythm and rhyme of the poem they answer or emulate and echo its words. `expected_echo = True` marks every poem in a link; search must never report such a pair as copying, plagiarism or a stolen duplicate.
+- **Rulings applied (owner, 29 Oct 2026):** no row is flagged any more (`needs_review` is empty). Mujarah families are chains: the first printed poem is the original and each next poem follows the one before it. Follow-ups after Zayed's answer (ZAY-0105, 0114, 0227) are `is_follow_up_of` / `follow_up_of_poem_id` in the same thread. ZAY-0192 (Zayed opens) and ZAY-0193 (the answer) sit in the maraddah section but are a mushakah. ZAY-0078 has an addressee and no printed answer. See `docs/expert-rulings.md`.
+- **Sections:** the Zayed book sections come from `data/ds01/DS01_sections.csv` (no longer DS04 labels, ADR-0002).
+- **Not done:** the book sections الشكوى والمجاراة (Bin Mitrif, 35 poems) and الشكاوى والمجاريات (Tannaf, 26) mix complaints and mujarah and do not name the poet of the other side; only the pairs whose context line says one poem answers another are linked.
+- **Poets:** 30 names (`DS01_poets.csv`), with how many poems each opens, answers, has emulated or emulates. A poet printed under several spellings takes the longer one (`manual_review.POET_SAME`).
+
+## Groups, link_type and split (ADR-0002, decided 29 Oct 2026)
+- `group_id` is shared by linked exchange poems (chains included) and by versions of one text; the split is decided once per group, so a group is never spread over train, val and test. Each poem stays its own record with its own `poem_id`, poet and attribution.
+- `link_type` (empty for a poem alone): `riwaya`, `mujarah`, `mushakah` or `maradda`, one type per group. The meanings wait for Bu Nasser (TODO(expert) in ADR-0002).
+- Run `make extract`, `make gharadh`, `make dialogue`, `make groups` in this order; the last step writes `data/ds01/DS01_groups.csv` and `data/interim/logs/groups_report.txt`.
+- Result: 95 groups (mushakah 26, maradda 51, mujarah 16, riwaya 2); largest group 4 poems; 200 poems grouped. Split sizes (poems) train/val/test 359/56/92 before, 339/64/104 after; 53 poems changed split. The 35 poems in the DS03 reading workbook keep their split.
+- Five groups put a poet on a side where none of their other poems are (ZAY-0095, 0196, 0198, 0206, TAN-0096); keeping the group together wins.
+- Exchange groups are "similar but legitimate": never plagiarism positives (`similar_but_legitimate` in `DS01_groups.csv`).

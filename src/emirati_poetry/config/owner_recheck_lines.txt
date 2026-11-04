@@ -1,0 +1,7 @@
+# Readings the owner keeps as typed and will re-check (ruling 1, 30 Oct 2026: "do not drop these, I will re-check them").
+# Their unmarked word-final letters are kept as sakin by the scan (final_unmarked="sakin") and the scan is flagged owner_recheck.
+# One hemistich_id per line; ids only, no verse.
+MIT-0016_1_S
+MIT-0016_2_S
+MIT-0016_2_A
+MIT-0016_3_S

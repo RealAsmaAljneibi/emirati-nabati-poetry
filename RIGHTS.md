@@ -50,3 +50,10 @@ its output `ref="BK-002 (vol. 2)"`. Per the Rights Tracker and
 script now emits `ref="BK-001 (vol. 2)"`; verified against a fresh extraction run. Any
 previously generated export (e.g. an old copy of `DS01_poems_sample.xlsx`) that still cites
 `BK-002` for ZAY-prefixed poems predates this fix and should be regenerated.
+
+## Expert's course notes (BN-NOTES-2026-11)
+- Title: «قضايا الوزن في الشعر النبطي» (15 pp.). Author: Bu Nasser, the project's expert. Received: 3 Nov 2026.
+- Uses approved by the owner on 3 Nov 2026: research, and the example verses (pp. 13-14) as test fixtures. Non-commercial.
+- PDF path: `docs/aidha_masoud/ملزمة بحور وأوزان الشعر النبطي 2026- عيضه بن مسعود_261016_214015.pdf`. Read the text version `docs/knowledge/BN_NOTES_2026-11_nabati_wazn.md` instead; open the PDF only to transcribe the example verses on pp. 13-14 (once).
+- The PDF and the example verses follow the standing rule above: not committed outside `data/` except the fixtures approved here.
+- Licence, redistribution and citation terms beyond these uses: TODO(owner).

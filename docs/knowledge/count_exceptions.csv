@@ -1,3 +1,4 @@
 prefix,ds01_count,expected,reason
 MAJ,22,20,numbered poem not in counts file (MAJ-0021 and MAJ-0022 = القصيدة الخامسة عشرة and السادسة عشرة at pdf pp. 351 and 353; owner checked the pages 2026-10-23)
-TAN,111,110,Tannaf OCR still adds non-poem titles; the owner reviewed and dropped 11 non-poem rows (cover and titles printed under another poem) on 2026-10-24/25; 1 extra row is not yet located; Tannaf rows are phase1_use=false
+TAN,106,110,Tannaf OCR still adds non-poem titles; the owner reviewed and dropped 11 non-poem rows (cover and titles printed under another poem) on 2026-10-24/25; the book prints 4 poems twice (pp. 214-218 repeat poems of pp. 88-103) and the expected count includes both printings: the owner had the 4 second printings (TAN-0118/0120/0121/0122) deleted on 2026-10-31 (110 - 4 = 106, now matched after TAN-0113 by the non-Emirati poet سعود الدوسري was removed, 31 Oct 2026); Tannaf rows are phase1_use=false
+ZAY,225,227,the owner removed ZAY-0217 (جابر بن الأحمد الصباح) and ZAY-0221 (حمد بن عيسى آل خليفة) on 2026-10-31: the project covers Emirati poets only; the book prints both

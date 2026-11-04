@@ -1,14 +1,14 @@
 # Datasheet — Khaleeji originality database
 
-**File:** `data/processed/Khaleeji_originality_db.xlsx` (git-ignored, rebuilt by `make khaleeji` after `make extract`)
+**File:** `data/khaleeji/Khaleeji_originality_db.xlsx` (git-ignored, rebuilt by `make khaleeji` after `make extract`)
 **Built by:** `pipeline/build_khaleeji.py` and `pipeline/khaleeji.py`, from the owner's Nabat-AI project (Mar 2026), `master_dataset_full.xlsx`.
 **Source:** PUB-001, public recordings; no permission needed (owner, 27 Oct 2026). Audio files and DL labels are not used. SADA files are conversational speech and are not read.
 **Purpose:** a database to check whether a poem was published before, by the same poet or by another (needs 12, 60, 72, 74). It sits beside DS01. The Emirati recited poems are in DS01, not here.
 
 | | |
 |---|---|
-| Poems | 83, from Saudi Arabia 25, Kuwait 17, Oman 14, Qatar 12, Bahrain 10, and 5 of unknown Gulf country |
-| Hemistichs | 2,150 |
+| Poems | 86: the 83 recordings (Saudi Arabia 25, Kuwait 17, Oman 14, Qatar 12, Bahrain 10, 5 unknown Gulf; with the 3 book poems Saudi Arabia 26, Kuwait 18, Bahrain 11) and 3 book poems of non-Emirati poets moved from DS01 on 31 Oct 2026 (ZAY-0217 Kuwait, ZAY-0221 Bahrain, TAN-0113 Saudi Arabia; ids kept, source_type book; added by `pipeline/add_book_poems_to_khaleeji.py` after `make khaleeji`) |
+| Hemistichs | 2,202 |
 | Structure | Same `poems` and `hemistichs` columns as DS01, plus `country` and `poem_date`. Also `extraction_log` and `matches_ds01`. |
 | IDs | KHA-xxxx, numbered over all 106 recordings. IDs never collide with the 23 Emirati KHA poems in DS01. |
 | phase1_use | false |

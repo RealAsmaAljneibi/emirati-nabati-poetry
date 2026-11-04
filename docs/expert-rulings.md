@@ -18,7 +18,7 @@ Changed: `pipeline/manual_review.py` (POET_FIX emptied, POET_SAME), `pipeline/bu
 
 ## 2026-10-29 — Zayed vol. 2 printed pages; المجاراة
 Question asked: are the page numbers computed from the Word file's contents list right?
-Ruling (owner): no. In the printed book ZAY-0001 is on p.167, ZAY-0101 on p.279 and ZAY-0227 on p.451 (the last is in the section المجاراة). Bin Mitrif's pdf page matches the printed book. A mujarah is an homage that keeps the meter and rhyme of an earlier poem; it is linked to the poem it emulates, is not a conversational reply, and is never reported as plagiarism.
+Ruling (owner): no. In the printed book ZAY-0001 is on p.167, ZAY-0101 on p.279 and ZAY-0227 on p.451 (the last is in the section المجاراة). Bin Mitrif's pdf page matches the printed book. A mujarah is an homage that keeps the rhythm and rhyme of an earlier poem; it is linked to the poem it emulates, is not a conversational reply, and is never reported as plagiarism.
 Changed: `docs/knowledge/zayed_page_anchors.csv`, `pipeline/zayed_pages.py`, `pipeline/build_dialogue_links.py`, `docs/datasheet_DS01.md`.
 
 ## 2026-10-29 — Zayed pages from the printed contents; poet names for Bin Mitrif and Tannaf
@@ -43,3 +43,336 @@ Changed: `docs/knowledge/zayed_page_anchors.csv`, `pipeline/zayed_pages.py`, `pi
 
 ## 2026-10-29 — "يسندها على" poems confirmed
 The owner checked the ten poems the diwan poet directs to another poet (MIT-0050, TAN-0033, 0035, 0036, 0042, 0048, 0074, 0094, 0095, 0100) and confirmed the addressee names. The answers cannot be identified in the book, so they stay as opening mushakah rows with an expected, unlinked answer (still whitelisted for the echo check).
+
+## 2026-10-29 — exchange poems share one group and one split (ADR-0002)
+The owner decided: linked exchange poems (chains included) share one `group_id` and one split; each stays its own record. `link_type` is `riwaya`, `mujarah`, `mushakah` or `maradda`. Exchange groups are never plagiarism positives. The exchange types are a link_type, not part of the DS04 gharadh taxonomy. TODO(expert): Bu Nasser to define the four types in plain Arabic.
+
+## 2026-10-29 — reading conventions and the pre-fill examples (owner)
+- Unmarked ا و ي are sākin by default; ى matches ا or ي; quotation marks are ignored; the checker flags tatweel. Recorded in ADR-0003 and `docs/conventions/reading-marking.md`.
+- The 19 hand-marked rows of MIT-0016 are the first examples. Bin Mitrif also has test-split poems, so MIT-0016 stays in val, no train sheet is added, and the owner will mark about 15 rows of a train poem as the few-shot examples. The pre-fill may touch val rows; test rows stay hand-only.
+- Owner: the last letter of a word is sākin by default in the Emirati dialect (unmarked or with sukūn, both correct). With that rule the checker flags 1 of the 19 MIT-0016 rows: MIT-0016_1_S, the first two letters of «لله» in اِلْحِمْدْلله. TODO(owner): slip or intended? The row was left as typed.
+
+## 2026-10-29 — pre-fill pilot (owner)
+The owner asked for the same rules to be applied to the rest of val and to a train sheet. A `train` sheet (MIT-0035, 20 hemistichs) was added; the 20 drafts wait for her review before the model touches val. Test rows stay hand-only. TODO(owner): which poems join the train sheet after the pilot.
+
+## 2026-10-30 — scan only the owner's tashkeel; at most two patterns per poem (owner rulings)
+- **Rule 1.** The scanner reads only the tashkeel the owner (or the expert) wrote in `reading`, exactly as written: no re-vocalising, no added or removed letters beyond the Expert Rules' own reference behaviour (an unmarked letter is not pronounced), no guessed linking vowel, no tanwīn guess, no dialect variants to make a line fit. A line that does not fit shows its result. A line with no reading is skipped. `reading_suggested` (LLM drafts) never reaches the gold columns; it is scanned into separate columns labelled draft (`draft_scan`, `scans.jsonl` basis `draft_llm`, `poem_analysis.jsonl` basis `llm_draft`) and gets no verdict.
+- **Rule 2.** A balanced poem has at most two patterns, chosen per poem, never per line. Pattern A: every ṣadr and ʿajuz has the same 2/3 sequence. Pattern B: one sequence for every ṣadr and another for every ʿajuz. Mashṭūr: one pattern for all lines. A is chosen unless B matches more lines exactly. The poem's pattern decides the taf'īlāt division (preference: a baḥr of the 13 > derived wazn > majzūʿ / mashṭūr > innovated wazn > custom) and the meter; every valid division of each line is kept in `tafilat_options`.
+- A line that departs from its poem's pattern is marked ✗ with `departs_at` (sound number, expected and found value, character span in the reading). It is **not** labelled kasr: it may be the tashkeel, which the owner reviews. Matching is exact; no ziḥāf allowance is invented. A line whose reading is incomplete (missing mark, owner re-check) is compared and shown but never votes for the pattern. A poem with fewer than 3 read lines is marked provisional.
+
+## 2026-10-30 — spelling corrections of the book text (owner)
+The owner noted missing letters in three words of MIT-0016 (owner_note, column H of the pronunciation workbook: MIT-0016_9_S, _11_S, _14_S) and asked for them to be corrected in the corpus too. They are listed, one word per row, in `src/emirati_poetry/config/text_corrections.tsv` and applied by `pipeline/text_fixes.py` (also called by `make extract`) to DS01 `original_text`, `normalised_text` and `raw_text`, and to the workbook's `original_text` when Excel has it closed. This is the owner-authorised exception to "original_text is never changed"; nothing else writes it. Gold kasr spans did not exist yet, so none is displaced.
+
+## 2026-10-30 — poems supplied by Bu Nasser with harakat (owner)
+- Bu Nasser writes a harakah only where the pronunciation could be confused; where everyone agrees he writes none. So his text is a partial reading, not a complete one. It goes in the pronunciation workbook's `reading_expert` column (source `expert_marks`, status draft, author Bu Nasser) next to the same lines, loaded by `pipeline/load_expert_marks.py`. It is never scanned and never chosen as the reading; `expert_check` compares his marks with the owner's `reading` of the same line (agree / differ / left unmarked).
+- First file: ZAY-0039 (test split, 18 lines). Three lines differ in spelling from DS01 (ZAY-0039_2_A, _4_A, _6_S); DS01 was not changed. TODO(owner): which spelling is right; corrections go in `config/text_corrections.tsv`.
+- TODO(Bu Nasser): his convention (an unmarked letter is the agreed default) differs from owner ruling 1 and the Expert Rules' reference scanner (an unmarked letter is not pronounced). To settle on Tuesday.
+
+## 2026-10-30 — spelling and column placement for Bu Nasser's poems (owner)
+- Spelling: the corpus (DS01 `original_text`) keeps the book's spelling; the pronunciation (`reading`, and the expert's `reading_expert`) uses his spelling. The three differences in ZAY-0039 (_2_A, _4_A, _6_S) therefore stay as they are in DS01.
+- The owner completes the letters he left unmarked in her `reading` column; `reading_expert` sits directly next to `reading` in train, val and test (more poems with harakat will follow, loaded with `pipeline/load_expert_marks.py`).
+
+## 31 Oct 2026 — more poems with harakat from Bu Nasser
+`docs/aidha_masoud/` now holds a second file with 16 poems, one table each. All 16 were matched to DS01 poems by their letters
+and loaded into `reading_expert` (alignment by bayt similarity, not by row number: ZAY-0044 lacks DS01 bayt 5; ZAY-0012 has one
+extra row). The 14 poems not yet in the pronunciation workbook were added to the sheet of their DS01 split, so they now need the
+owner's tashkeel in `reading`. Spelling differences from DS01 are listed, not applied (30 Oct decision: book spelling in the
+corpus, his spelling in pronunciation). The poems sheet counters `typed`/`ok` now find their columns by name.
+
+Owner ruling (31 Oct 2026): `original_text` stays exactly as in the book. Only if Bu Nasser's poem has MORE bayts than DS01 are the extra ones added to DS01 (from his text); nothing is ever deleted from DS01. Checked: no poem of his has extra bayts (ZAY-0044 has one fewer; ZAY-0012 has the same count with bayts 17 and 18 in swapped order, his row 18 is a variant of DS01 bayt 17 and was attached to it). Nothing added to or removed from DS01.
+
+## 31 Oct 2026 — three Rashid bin Tannaf poems added to the pronunciation workbook (owner decision)
+The owner chose to add a very small number of Tannaf poems for November, not all of them. Added, with empty `reading`, to their DS01 split sheets: TAN-0060 (val), TAN-0007 and TAN-0045 (test); 10 abyat each, standalone (no exchange link, no riwaya partner). Splits are DS01's, unchanged; no existing row was touched. This is an owner addition to the Spec3 plan (Zayed and Bin Mitrif only); they are not `phase1_use`.
+
+## 31 Oct 2026 — gold allocation, Bu Nasser's marks in `reading`, duplicate poems deleted (owner)
+- **Gold allocation for a November model** (ADR-0006): train ≈300, val ≈200, test ≈450 gold hemistichs; the poems are listed in
+  `config/ds03_gold_allocation.tsv`, shown in the poems sheet as `gold_priority` (gold | reserve) and `typing_order` (1 val,
+  2 train, 3 test). Splits are DS01's and unchanged. Train gets 4 Bin Tannaf poems (TAN-0012, 0046, 0064, 0065) and 1 more
+  Bin Mitrif poem (MIT-0017); the three Tannaf poems added earlier today (TAN-0060 val, TAN-0007 and TAN-0045 test) stay
+  reserve. Bu Nasser's nine train poems count toward the train gold (choice made to save typing).
+- **Bu Nasser's marks in `reading`** (owner instruction): copied into the empty `reading` cells of all 318 lines
+  (`expert_marks_to_reading.py`); `reading_expert` stays. `marks_source = bu-nasser-marks` until the owner edits a line; until
+  then it is not scanned and does not vote for a poem's pattern (his unmarked letters would otherwise be dropped under ruling 1).
+- **Duplicate poems deleted from DS01** (owner instruction, overriding "nothing is ever deleted" for this case): the book prints
+  four Tannaf poems twice; the later printings TAN-0118, TAN-0120, TAN-0121, TAN-0122 were deleted, first printings
+  (TAN-0060, 0059, 0054, 0064) kept (`pipeline/apply_duplicate_drops.py`, list in `data/manual/zz_DS01_review_duplicates.xlsx`
+  so `make extract` drops them too). Ids are not renumbered. The riwāya pair TAN-0058 / KHA-0042 is a labelled variant and was kept.
+  DS01 is now 503 poems (train 336, val 64, test 103). Note: a lone `م` in Tannaf text (e.g. TAN-0012_5_S, TAN-0046_6_S) is the
+  clipped ما, not an OCR slip.
+
+## 31 Oct 2026 — hand transcription, Bu Nasser, drafts in `reading`, poet-disjoint slice, Bin Mitrif context lines (owner)
+- **Hand transcription has priority.** Nothing typed in `reading` is overwritten, reformatted or "fixed"; if a draft or script
+  disagrees, the disagreement is listed. `prefill_reading.py fill` compared 374 typed cells with the backup: 0 changed.
+- **Bu Nasser's harakat are correct unless the owner changes them.** Stored as supplied (source `expert`, status `confirmed`),
+  unmarked letters kept (state `u`, check `unmarked_expert`), their `/` or `0` decided after Tuesday 3 Nov; ruling 1 (drop
+  unmarked letters) applies to the owner's readings only. His lines are not scanned into 2s/3s and not exported as training rows
+  until then.
+- **2s and 3s guidelines may change on 3 Nov:** nothing new is built on 2s/3s, taf'īlāt or pattern layers until then.
+- **Drafts in `reading`:** `reading_suggested` copied into empty `reading` cells, train and val only (train 142, val 118, test 0),
+  `marks_source` = model, status `draft`, `prefilled = yes`. Unchanged pre-filled lines stay LLM drafts (never gold, never
+  exported confirmed); a changed line becomes `owner-corrected`. Test is left empty on purpose.
+- **Lone `م` (TAN-0012_5_S, TAN-0046_6_S) and بالارفاق، بالاشفاق، بالاسراق in TAN-0046:** left exactly as in `original_text`, not in
+  `text_corrections.tsv`, no page crops.
+- **Poem-level split kept; poet-disjoint slice added:** 7 test poems with 6 poets unseen in train, reported separately in every
+  evaluation (ADR-0006, item 7). Deviation from the NLP proposal recorded there. With 27 poets, 6 of 16 test poets and 2 of 13
+  val poets are unseen in train.
+- **Missing letters:** MIT-0043_7_S جبن → جبين and MIT-0043_10_A حــا → حــلا (owner notes; `text_corrections.tsv`).
+- **Poets and links from the Bin Mitrif / Tannaf context lines:** all poet names checked against the context line before each
+  poem (all correct). Openers sent to a named poet whose answer is not in the book (MIT-0095, 0097, 0116, 0117, 0122) and replies
+  to a poem not in the book (MIT-0096, 0100, 0107, 0108, 0109, 0126, TAN-0099) are kept in the data with
+  `partner_in_book = no`. TAN-0099 is Rashid bin Tannaf's poem speaking to سالم بن محمد الجمري (pdf p.175); الجمري has no poem of
+  his own in the book. Poets named only in context lines are listed in `DS01_poets.csv` with 0 poems. حمد خليفة بوشهاب and
+  حمد بن خليفة بوشهاب are one poet.
+- **Emirati poets only:** ZAY-0217 (Kuwait), ZAY-0221 (Bahrain) and TAN-0113 (Saudi Arabia, سعود الدوسري) moved from DS01 to the
+  Khaleeji originality database, ids kept (`pipeline/add_book_poems_to_khaleeji.py`; run after `make khaleeji`).
+- **Test gold trimmed to 446 lines:** MIT-0079, MIT-0115 and MIT-0107 (untyped, 88 lines) moved to reserve after the three unseen-poet poems were added; nothing typed or from Bu Nasser was demoted.
+
+## 31 Oct 2026 (evening): style rules for the test pre-fill, shadda, test drafts
+
+- **Test pre-fill reversal.** The earlier ruling "test stays empty so test gold is not built from LLM drafts" is replaced. After the owner finished and
+  checked every train and val row, the owner asked for the test sheet to be pre-filled in their style. Test drafts are drafts: marks_source = model
+  name, prefilled = yes, status draft, never gold or confirmed until the owner changes or confirms them. Bu Nasser's 124 test lines stay untouched.
+  Not started yet: it waits for the owner's decision after the blind check below.
+- **Added rules (apply in connected speech).** A: sun-letter lam is not pronounced, the sun letter is doubled and the first copy joins the previous
+  word as sākin. B: moon lam stays sākin and joins the previous word, the hamza of ال drops. C: a word-final alif that is not pronounced is dropped
+  (also after plural waw). D: a long vowel at a word end drops before a sākin at the start of the next word, then A applies if a sun letter follows.
+  E: hidden alif is written. F: shadda is ALWAYS written as two letters (first sākin, second with its vowel); the shadda mark is never written in drafts.
+- **Replaced / changed.** Rule 6 (doubling) is replaced by F, which also covers printed shadda and sun-letter assimilation. Unsure marks are never left
+  unmarked (ruling 1 drops an unmarked letter): write the best guess and list line and letter in flags.csv. The kasra-on-first-letter rule is limited to
+  particles and prefixes (وِ لِ بِ سِ) and verb prefixes (تِ يِ نِ); elsewhere follow the owner's lines and flag. Joins only per A, B, D and the
+  particles she joins repeatedly. Rule 10 (ى) conflicts with README rule 8 and waits for the owner's decision; ك after fatha to kasra waits for the
+  owner's decision (9 cases listed).
+- **Shadda.** Lines typed before this ruling that still contain a shadda stay as typed (listed in data/ds03/analysis/shadda_lines.csv). The training
+  export (`split_shadda` in ds03_sync.py) normalises any shadda to the split form. README rule 4 and the encoding sheet were updated.
+- **Statuses.** The owner corrected and added harakat to Bu Nasser's train and val lines, so those 194 lines are the owner's (marks_source
+  owner-corrected, confirmed). All other owner-typed or corrected train and val lines are confirmed (556 owner readings). 76 unchanged LLM drafts
+  (train 23, val 53) stay llm-fewshot / draft.
+- **Text fixes** (owner_note): 13 word rows added to text_corrections.tsv (missing or swapped letters in MIT-0035, MIT-0017, MIT-0063, MIT-0084, TAN-0064).
+- **ى (31 Oct 2026, later).** The owner's choice: the alef maqsura stays ى as the book prints it (README rule 8 changed; it is a sākin madd letter
+  as before). Lines typed with ا for a book ى stay as typed. ك after fatha: not decided yet; drafts follow the owner's lines and flag each case.
+
+## 31 Oct 2026 (night): drafting method and first test drafts
+- Decisions: the owner's typed lines win over rules A-D (possible, not obligatory). New rules: a line never starts with a sākin (add اِ); linking kasra on a
+  word's last letter only where the owner's lines show it. ى stays ى (above). Join automatically only at >=80%: measured on the 556 confirmed lines the
+  share joined is و 96%, م 40%, لا 27%, في 26%, من 9%, له 10%, لي 8%; so only و (and ف) are joined, the others stay apart and are flagged.
+- Method: lexicon lookup (>=2 occurrences, >=60% the same form) -> model with similar lines -> rules. Blind check, whole poem removed from the lexicon:
+  ZAY-0182 33% of words agree (lexicon 42%, hint 67%, few-shot 30%, rules 11%); MIT-0084 41% (lexicon 83%, few-shot 21%, hint 29%, rules 27%); 0 of 54 lines
+  identical. Below the 60% bar: the owner may type test herself.
+- First test drafts: ZAY-0004 and MIT-0025 (40 lines, drafts, `llm-fewshot:claude-sonnet-5-5`). The rest of test stays empty until the owner has corrected these and the
+  agreement is rerun.
+
+## 31 Oct 2026 (late): test filled with drafts; everything in train and val confirmed
+- Owner: "learn from my corrections and patterns and maybe rules and fill the test; I will confirm it myself afterwards. The status for everything in val and train is CONFIRMED."
+  Done: the 76 unchanged model drafts in train (23) and val (53) are now confirmed (the owner's decision), so train+val = 632 confirmed owner readings.
+- All 534 empty test lines were drafted by `pipeline/ds03_charmodel.py fill-test`: owner lexicon (487 words) first, otherwise a letter-level back-off model trained only on
+  the owner's confirmed readings (1,843 words), rules for the line start (اِ before a sākin) and joining standalone و/ف. They are DRAFTS: marks_source
+  `llm-fewshot:lexicon-charmodel` (the prefix is what the sync tooling keys on; no LLM wrote these words), prefilled yes, status draft. The 40 lines drafted earlier by the model
+  and Bu Nasser's 124 lines were left alone. Test now: 124 Bu Nasser (confirmed), 574 drafts. Held-out check of this method: mean character similarity 0.86 / 0.84 on ZAY-0182 / MIT-0084, 0 of 54 lines identical.
+  Flags (final ك, whose ruling is still open): data/ds03/lexicon/flags_test_all.csv; per-word source: sources_test_all.csv.
+
+## 1 Nov 2026: poem-level adaptation of test drafts, owner notes in test
+- Owner: while correcting a test poem, learn the poem's way of writing from the corrected lines and apply it to the rest of that poem; read the owner notes.
+  Done for MIT-0115 (9 lines corrected): `pipeline/ds03_charmodel.py adapt MIT-0115 --write` re-drafted only the 21 lines she had not touched (reading == reading_suggested),
+  using her corrected lines in that poem (weight 15) plus all her other corrected lines, the printed marks of the book text as a feature, and the rhyme as she wrote it
+  (sadr ends ـُوْدِيْ, ʿajuz ends ـُوْدَهْ). marks_source `llm-fewshot:lexicon-charmodel+poem-adapt`, draft. Lines she changed are never rewritten.
+- Notes applied (standing instruction: fix missing letters in the corpus): 21 word-level fixes in MIT-0025, 0040, 0042, 0079, 0106, 0107 (text_corrections.tsv; the workbook
+  pass now takes several fixes per hemistich and matches whole words). MIT-0115_3: a word printed at the start of the ʿajuz belongs at the end of the sadr; moved
+  (`@moveto:` row; the poem's raw_text gap moved with it). Two fixes in MIT-0079_5_S were first inserted at the wrong position and repaired the same day.
+- Not changed, waiting for the owner: MIT-0107_1 note (the first bayt is a poem by another poet, only one bayt of his in the book, Bin Mitrif's reply follows).
+- **MIT-0107 (1 Nov 2026, owner):** the first bayt is the other poet's (Muhammad bin Salem al-Dhahiri); the poem stays whole in the corpus. DS01_dialogue_links now has
+  partner_in_book = partial and a new column partner_bayts_in_poem = 1 for it (`PARTNER_BAYT_INSIDE` in manual_review.py). His poem is still not in the book as a poem.
+- All owner text corrections (36 lines, plus the MIT-0115 word move) were checked in DS01 (hemistichs, normalised text, poem raw_text), the DS01 export, DS12, DS03 exports and the workbook; a re-run of
+  text_fixes.py on an old DS01 backup reproduces the current corpus exactly (so `make extract` keeps them).
+- **ZAY-0048 (1 Nov 2026, owner):** keep Bu Nasser's harakat and fill the letters he left unmarked from the patterns (`pipeline/ds03_fill_expert.py ZAY-0048 --write`).
+  His marks are all kept; reading_expert is untouched. 74 marks were added in 16 lines (letters in state u, a shadda without a vowel, the lam of ال, a word-initial و or ي). The lines are
+  now marks_source `bu-nasser-marks+model-fill`, status draft until the owner confirms (they are no longer only his text). Lines the owner corrected elsewhere were not touched.
+
+## 2 Nov 2026: empty bayts deleted, more owner notes
+- Owner: "delete all empty bayts". `pipeline/drop_empty_bayts.py` removed the two bayts that held only stray diacritics: MIT-0119 bayt 4 and MIT-0095 bayt 16 (DS01: 7,305 bayts, 14,584 hemistichs).
+  Later bayts of those poems moved down by one in DS01 and in the workbook (a line keeps its reading, notes and status); the extraction now skips letterless bayts too. KHA-0038_6_A (the label "الرد:" of
+  a recitation, one empty hemistich) was left as the owner transcribed it.
+- Four more missing-letter notes applied to the corpus: MIT-0115_14_S (والملا), MIT-0119_4_A (حلا), MIT-0119_5_A (فلا, تجبره), using the new bayt numbers.
+- ZAY-0048_7_A and 7_S: the owner had already typed their own forms in the sheet; they were not touched (hand transcription has priority). The forms she sent in chat differ in spelling
+  from the sheet (see the owner report), so the sheet stays as typed until she says which one she wants.
+- **ZAY-0048_7_S / 7_A (2 Nov 2026, owner):** the forms she typed in chat are applied in the workbook (one word each: the doubled-lam word and the word ending in ي); original text of 7_A got its missing final ي
+  (Bu Nasser's spelling and her reading both have it). Datasets regenerated (DS01 export, DS12, DS03 tables and exports).
+- Similar issues searched (Bu Nasser's spelling vs the book text, all 318 of his lines): most differences are phonetic or dialect spellings, not typos. Only the 7_A case was a clear missing letter. Candidates left for the owner (substituted letters,
+  not missing ones): ZAY-0034_10_A, ZAY-0048_1_S, ZAY-0048_1_A, ZAY-0058_6_S.
+- **2 Nov 2026 (owner):** the four substituted-letter candidates (ZAY-0034_10_A, ZAY-0048_1_S, ZAY-0048_1_A, ZAY-0058_6_S) stay as the book prints them. All test lines the owner
+  corrected (marks_source owner-corrected, 326 lines) are confirmed; test drafts she did not change (248 model drafts, 14 ZAY-0048 fill lines) stay draft until she confirms them.
+
+## 2 Nov 2026 (night): DS03 annotation finished; Bu Nasser's permission
+- Bu Nasser gave the owner permission to complete the harakat of his lines (he notes that poets and diwan writers do not have the bandwidth to write every
+  harakah by hand, which is what this work supplies). The 108 test lines she completed are now hers: marks_source owner-corrected, confirmed; his own text stays in
+  reading_expert (source expert_marks) for comparison. 230 more test lines she corrected were confirmed. DS03: 1,296 confirmed readings.
+- Still open (listed in data/ds03/analysis/final_review_list.xlsx): 32 drafts she did not change, 4 lines with a letter without a mark, 2 lines with ، or ؟, 119 lines
+  still written with a shadda mark (the training export splits them).
+
+## 3 Nov 2026: DS03 review closed; general patterns; the scan on every confirmed line
+- The owner reviewed the 32 drafts (my_review column of data/ds03/analysis/final_review_list.xlsx): 18 corrected (now owner-corrected), 14
+  confirmed as drafted. All 1,328 DS03 readings are confirmed. Still open: ZAY-0045_8_A, ZAY-0040_11_A, ZAY-0034_5_S (one letter with no
+  mark each) and ZAY-0006_4_A, ZAY-0002_4_S (، and ؟ in the reading).
+- Her reading rules of 2 Nov and the patterns measured in her lines are recorded as GENERAL PATTERNS, not rules (owner: what best suits the
+  structure of the poem decides; breaking them is expected). docs/conventions/reading-marking.md (P1-P19) and the README sheet. No checker
+  flags a line for not following one.
+- At her request the /0 -> 2s and 3s -> taf'ilat scan was run on every confirmed line before the 3 Nov guideline update; it will be rerun
+  if the guidelines change. A line that departs from its poem's pattern now gets its own division closest to the poem's (marked
+  "line's own cut"), and a `fit_hint` column: the single letter change, if any, that would make it fit. The hint is never applied.
+- Open question for the expert: 32 of the 99 custom blueprints are exactly a named meter one final 3 short (17 السريع, 15 اللعبوني).
+  The Expert Rules name no such ending, so they stay custom (no ziḥāf allowance is invented).
+
+## 3 Nov 2026 (later): book meters, licences, pattern B, re-check colouring (owner accepted all, with sources)
+- Meter table: الردح (مستفعلن مستفعلن فاع, book S1:2643) and السجع (فاعلاتن فاعلاتن فاع, S1:2722) added with source "book S1,
+  awaiting the expert"; فاع (2) is a closing template only. Expert Rules meters are unchanged and still win on conflict.
+  الونة (S1:2665) and السامر (S1:~2750) are the same sequences as existing rows, so no new rows.
+- Licences (رخص), applied to the /0 string as allowed alternatives, never to the reading: two sukūns, the second voiced
+  (S1:2586; Expert Rules 4.1(6)); khazm, a linking و/ف at the hemistich start (S1:2594); tanwin for the meter on a word-final
+  consonant (S1:2579; Expert Rules 4.1(3)); the ḍarb may change between lines (S1:2694, poem-wide). Each fitting line records
+  which licence it used (licences_used).
+- Pattern B is as valid as A (owner): no extra cost; chosen when the sadr lines and the ajuz lines each agree on a different
+  sequence that explains more lines than one pattern.
+- Result: 918 of 1,328 lines fit (was 539); 44 poems A, 14 B; 33 poems now named الردح / السجع. 410 lines are coloured in the
+  workbook with `recheck_why` beside `reading`; `pattern_khalil` beside `khalil_seq` compares her /0 with the poem's.
+
+## 2026-11-03 — Bu Nasser (meeting and course notes): Khalīlī scanning, R1/R2, one consistency rule
+Full text: `docs/knowledge/EXPERT_RULES_v3.md` (Expert Rules v3.1). Decision record: `docs/decisions/0007-khalili-asbab-template-scanning.md`.
+Source of the notes: BN-NOTES-2026-11 («قضايا الوزن في الشعر النبطي», cited by title only; registered in RIGHTS.md). PDF: `docs/aidha_masoud/ملزمة بحور وأوزان الشعر النبطي 2026- عيضه بن مسعود_261016_214015.pdf`; text version: `docs/knowledge/BN_NOTES_2026-11_nabati_wazn.md`.
+- **R1:** at most two moving letters (mutaḥarrik) in a row; `///` never occurs in a shaṭr, counted across word boundaries.
+- **R2:** two sākins meet only at the end of a word or the end of a shaṭr (wording confirmed by the owner on 3 Nov 2026). A violation is a
+  flag for the owner, never an edit of the reading. **F1:** a shaṭr ending on a moving letter is flagged too (ishbāʿ is written, never added).
+- **Removed labels:** مفاعي (use فعولن) and مستف (use فاعل). They have the same rhythm as the label that replaces them and were only
+  introduced to make the written taf'īlāt look tidier. The validator rejects both.
+- **Consistency:** every ṣadr is checked against the poem's other ṣadrs and every ʿajuz against its other ʿajuz. Pattern A/B is removed.
+  A mashṭūr poem is one class.
+- **Dropped:** the 2s and 3s, the divider rules and group exclusivity (the expert does not prefer them). Scanning is now letter states →
+  Khalīlī `/` `0` string → R1/R2/F1 → asbāb and awtād of the notes → baḥr templates. The old 2/3 code moves to `legacy/`.
+- **Names and forms:** الشيباني is مفاعيلن ×3; المنكوس is الهلالي التام with two rhymes (decided by rhyme structure, not by a template);
+  bayt forms مثلوث and مربوع exist; poem rhyme structures مهملة / مضمومة / تغرودة.
+- **Effect on the 3 Nov (earlier) entries:** the book meters, licences and pattern-B choice recorded above were built on the 2/3 layer. They
+  stay on record as history; they no longer drive the scan. Whether the licences have a place in the new method is for the expert (v3 §13 Q4).
+
+## 3 Nov 2026 (night): licences allowed; earlier rules stay valid; one methodology file (owner)
+- **The book licences and السجع are allowed** (second of two sūkūns voiced; tanwīn on a word-final consonant; khazm; ḍarb change; السجع as a meter). They stay outside v3: Bu Nasser has not ruled, and one plain-Arabic question per licence goes into the brief. A line that fits through one is سليم and records the licence in `licences_used`. Two numbers are reported: strict fit (v3 only) and fit with licences (the earlier 918 of 1,328 is kept in summary.md for comparison). This replaces the "pending / review" handling proposed earlier the same day.
+- **الردح is in v3** (§8.2 rows 7a–c, الممدود فا/فاع and الواقف) and goes into the baḥr library as a v3 form.
+- **The owner's earlier rules stay valid:** the reading rules 1–11, the general patterns P1–P19 (tendencies, never flagged), and the rules from the books (rhyme, forms, exchange poems, fields). They are merged into `docs/knowledge/METHODOLOGY.md` (§3, §10–§12); the old guides moved to `docs/archive/` with verse text removed (originals in `data/backup/`).
+- `docs/prompts/Emirati_Poetry_Skills_Master_Prompt.md` is replaced by v2.6 (old copy in `data/backup/`).
+
+## 3 Nov 2026 (night, later): owner's answers to the questions for Bu Nasser (v3 §13) — Expert Rules v3.2
+- **Q1:** no taf'īlah is dropped. Forms with the same rhythm stay separate and are told apart by the tashkeel: فاعلا is pronounced fāʿilā (madd alif), not fāʿilun. Same for مستفعْ vs فعْلان.
+- **Q2:** the ع of مستفْع is sākin; `//00` is "وتد مجموع + ساكن".
+- **Q3:** التغرودة / الحدا / الونّة and «مثناية»: deferred to another phase (TODO(expert) stays).
+- **Q4–Q11:** accepted as the defaults written in v3 §13: listed shaṭr-end forms only (a mix of forms of one baḥr is `review`, not كسر); الشيباني ×3; F1 for a final moving letter; مثلوث/مربوع part-with-part; standard rhyme-letter definitions; the five book allowances allowed; the sixth basic taf'īlah is label only; the 32 "one short" blueprints are accepted as forms of their meter.
+- Recorded in EXPERT_RULES_v3.md (now 3.2, changelog at the top) and METHODOLOGY.md §7 and §13.
+
+## 4 Nov 2026 — owner: the two-sākin fold comes before the reference; primary taf'īlāt first; the 1,328 readings stay as written
+- The re-scan of 3 Nov (477 strict / 719 with licences) was low because the owner's readings are phonetic: a word ending in two
+  sākins (`/00`) is heard by the metre as `/0/` (licence two_sukun, S1:2586). Applied only line-by-line, the same foot split into
+  several strings and no string won the class vote (35 of 116 classes had a majority). Decision: the fold is applied before the
+  class reference is chosen; `khalili` stays the raw string, `khalili_metrical` the folded one; strict = no fold needed.
+  Result (rescan_2026-11-04): 431 strict / 779 with licences; 81 of 116 classes with a majority; custom poems 17 → 9.
+- Among library forms sharing one string, the form built of basic taf'īlāt is preferred (مستفعلن فاعلاتن فاعلن فعولن مفاعيلن).
+- The readings are not rewritten; the owner checks the 221 flagged places in `reading_checks_2026-11-03.xlsx`.
+- Trials are logged in `docs/experiments/EXPERIMENT_LOG.md` (T0–T8).
+- A third reviewer's readings for 102 train lines are in `data/ds03/owner/train_second_eye.xlsx` (column `reading_expert` of a
+  copy; the copy also lost 141 of Bu Nasser's train cells, so it must never be pulled over the owner's workbook). Compared in
+  `second_eye_train_2026-11-04.xlsx`; not imported; the owner decides line by line.
+- For Bu Nasser: which zihāf is allowed mid-line in Nabati (trial T5 would add ≈150 lines).
+
+## 4 Nov 2026 (afternoon) — owner: accepted readings merged; anchors are the reference; learned rule proposed
+- Merged into `reading` (owner's instruction; backups `data/backup/*_before_merge_20261104_130244*`): 216 lines. Priority: the
+  owner's edits in the anchors sheet (17) > the rules proposal (125, all accepted, one cell edited by the owner) > the third
+  reviewer's train column (74; 26 overlaps lost to the rules file as instructed; rules A–F applied to 5 of them). `marks_source`
+  records the origin (`owner-anchor-2026-11-04`, `owner-rules-2026-11-04`, `reviewer-accepted-2026-11-04`).
+  4 reviewer lines carry an unmarked consonant (TAN-0064_9_S, TAN-0064_11_A, MIT-0017_5_S, TAN-0065_1_S): the engine drops the
+  letter; the owner marks them.
+- `DS03_reference_anchors.xlsx` (first, middle, last bayt per poem) is now read by the engine: a class with an owner anchor takes
+  it as reference (several strings allowed, e.g. two ḍarb forms); the vote stays as a check. 8 classes in 4 poems so far; all 8
+  agree with the vote. The engine's suggestion columns were refreshed and the readings of untouched rows updated (55).
+- Learned from the owner's anchor edits (8 of 8 cases kasra): the second of two adjacent sākins mid-line takes a kasra, inside a
+  word or at a word junction. Proposed, not applied: `DS03_learned_rule_proposal.xlsx` (551 lines; 295 would then equal their
+  reference without any licence).
+- Numbers after the merge (rescan_2026-11-04): 436 strict / 781 with licences; flagged 199; custom poems 9.
+
+## 4 Nov 2026 (evening) — owner: the learned kasra rule applied everywhere; article lām sākin
+- `DS03_learned_rule_proposal.xlsx`: all 551 rows accepted («اقبل»); applied by script to `reading` (backups
+  `*_before_learned_20261104_131551*`, `marks_source` = owner-learned-rule-2026-11-04). Rule now in force for the owner's
+  writing: the second of two adjacent sākins mid-line takes a kasra (inside a word or at a junction; never at the line end).
+  Result: 733 strict / 808 with licences (two_sukun now used in 3 lines only); flagged 141; 85 of 116 classes with a majority.
+- Owner's note on MIT-0016_10_A («عدلت اللام الثانية – تعلم هالشي»): the lām of the article, after the alif is dropped, is sākin
+  (لِمِطَر ← لْمِطَر). Candidates found by comparing with the book word (starts with ال) → `DS03_article_lam_proposal.xlsx`, proposals only.
+- The anchors book was refreshed: readings updated, and the owner's empty cells filled by the engine only where the line equals a
+  listed template with no licence (green cells, column «مصدر التعبئة»); the owner reviews them.
+
+## 4 Nov 2026 (night) — Asma: metre-guided harakāt proposals; the 43 approved
+- Asma's idea: with the class reference known (anchor or template), a non-fitting line is often one or two harakāt away;
+  `pipeline/metre_hints.py` proposes the smallest harakāt change (sukūn→kasra, vowel→sukūn, a missing madd as a hint only; 3+ edits =
+  no proposal). 43 lines qualified (39 one edit, 4 two edits); Asma approved all 43 → written with `marks_source` =
+  metre-guided-2026-11-04 (backups `*_before_metre_*`). The datasheet must count metre-guided lines separately.
+  Result: 776 strict / 851 with licences.
+- The remaining non-fitting lines are structural: 170 fit only at the zihāf level (a sabab heard as one moving letter) — question
+  for Bu Nasser, list in `data/reports/rescan_2026-11-04/zihaf_candidates_2026-11-04.xlsx`; 230 differ by a madd letter (length ±1/±2);
+  167 belong to poems with no template or anchor yet; 141 carry a flag.
+
+## 4 Nov 2026 (late) — Asma: apply the zihāf rules (video source) to the 170 zihāf-level lines
+- The zihāf table (file in docs/knowledge, cite as "the zihāf rules") is now a layer of the engine (METHODOLOGY §11.2,
+  `config/zihaf_v1.json`, `wazn/zihaf.py`): خبن of مستفعلن anywhere, قبض of مفاعيلن in the ḥashw, كف of فاعلاتن, the خبب
+  variants; the watad is never touched; a zihāf in the last foot is `review: zihaf_at_end`.
+- Outcome on the 170 candidates: 14 become سليم بزحاف (خبن 11, كف 3), 10 carry R1/R2 flags, **146 stay kasr candidates**: they are
+  the watad shift (مستفعلن ⇄ فاعلاتن inside a foot), which these rules reject. Headline now: 776 strict / 851 with licences /
+  865 with licences + zihāf. The watad-shift question remains for Bu Nasser (list: zihaf_candidates_2026-11-04.xlsx).
+
+## 4 Nov 2026 (night) — Asma's 19 anchor-sheet edits applied; learned candidates
+- 19 readings edited by Asma in the anchors sheet written to the golden workbook (`marks_source` owner-anchor-2026-11-04b).
+- Patterns seen: word-final doubled consonant (كَمْ→كَمْمِ ×3, عَدْ→عَدْدِ, بَرْ→بَرْرِ, حِبْ→حِبْبِ, حَيْ→حَيْيِ); فَعْل→فَعِل (حِفِظْ, عِشِبْ, كَسِرْ);
+  article lām sākin (already proposed on 31 lines); the rest are line-specific (elisions, a word re-split).
+- Candidates for other rows only where the change makes a non-fitting line fit its reference: 11 → `DS03_learned2_proposal.xlsx` (9 doubled-final, 2 فَعِل). Proposals only.
+
+## 4 Nov 2026 (night) — article lām
+- Asma: of the 31 article-lām candidates the 19 that currently fit stay as they are; the other 12 applied (marks_source owner-article-lam-2026-11-04, backups *_before_lam_*).
+
+## 4 Nov 2026 (night) — learned candidates accepted
+- Asma accepted the 11 doubled-final / فَعِل candidates (DS03_learned2_proposal.xlsx). Before writing, the whole corpus was re-scanned with and without them: no line that fitted stopped fitting. marks_source owner-learned2-2026-11-04; backups *_before_learned2_*. Result: 803 strict / 875 with licences.
+
+## 4 Nov 2026 (late evening) — Asma's 6 anchor edits; junction patterns learned and applied (45 lines)
+- 6 readings edited by Asma written to the golden workbook (owner-anchor-2026-11-04c).
+- Learned (`pipeline/learn_from_anchors3.py`): J1 a one-letter particle (ب، و، ل، ف) loses its vowel and leans on the previous word,
+  whose last letter takes a kasra; J2 alif al-waṣl after a sākin drops and its vowel moves back; J3 alif al-waṣl after a vowel drops;
+  J4 the conjunction و merges as a madd. Asked by Asma to apply directly ("save me time"): applied only where the change makes a
+  non-fitting line fit (45 of 192 candidates: J3 20, J2 10, J1 10, J4 5), with a whole-corpus check that no fitting line stopped fitting.
+  marks_source owner-learned3-2026-11-04; review file `DS03_learned3_applied_2026-11-04.xlsx`; backups `*_before_learn3_*`.
+
+## 4 Nov 2026 (night, round 4) — 38 anchor edits, 123 anchor rows, epigraph bayt excluded, junction patterns round 4
+- 38 readings edited by Asma in the anchors sheet → golden workbook (owner-anchor-2026-11-04d). Her taf'īlāt now anchor 123 rows.
+- Asma's note on MIT-0107 bayt 1: not by the poet (a lone bayt printed above the poem, different metre) → excluded from the poem's
+  metre via `src/emirati_poetry/config/bayt_exclusions.tsv` (read by `ds03_scan_v3.load_exclusions`; the reading stays in the
+  workbook, the line is not scanned). Open for DS01: whether the bayt should be detached from the poem text (Asma decides).
+- Learned from the 38 (`pipeline/learn_from_anchors4.py`): doubled final (word list from her edits), junction vowel shift in both
+  directions, final madd يْ/وْ + kasra before a sākin, lone فْ/وْ → فِ/وِ, أْأَ → اْ, waṣl-alif drops, line-initial اِ, unmarked alif,
+  يَاْ → يَ. Applied by her instruction where a change makes a non-fitting line fit, ≤ 2 edits per line, with the whole-corpus
+  no-regression check: 37 lines (marks_source owner-learned4-2026-11-04; review file `DS03_learned4_applied_2026-11-04.xlsx`).
+- Result: 910 strict / 990 with licences / 1,015 with zihāf of 1,326 scanned (76.5%); flagged 79; kasr candidates 232.
+- ZAY-0006 (Asma's question, two templates): after the fixes the ṣadr majority is مستفعلن مستفعلن فاع (5 of 9 strict, 8 of 9 with
+  licences) and the ʿajuz majority is فعولن فعولن فاعلاتن (6 of 9). The two classes carry different templates; that is allowed
+  (the class reference is per class). Her anchor rows list both for each class; recommendation: keep the majority as the anchor
+  per class and let the minority rows be judged against it.
+
+## 4 Nov 2026 (night) — poem-level balancing applied (Asma's method)
+- Asma: "come up with a method for the poems' balance … look into the corrected pronunciations, the methods and licences, the rules and
+  the whole ṣadrs and the whole ʿajuz, suggest a correction to the pronunciations and actually correct them". Implemented as
+  `pipeline/balance_poems.py` (METHODOLOGY §11.3): reference per class = her anchors, else the vote over all the class's lines;
+  a class with no listed template gets an elected template (reported, not written); for each non-fitting line a search (≤ 3 moves,
+  cost ≤ 4) over moves she herself made this week - sukūn→kasra, vowel→sukūn, a mark on a silent letter, the learned junction patterns,
+  a madd heard short, فِ→فِيْ, a final consonant doubled with a kasra. No other letter is ever invented (the "vowel heard long" move was
+  tried and removed: it fabricated letters). Smallest cost wins, strict before licence before zihāf; the poem is re-scanned with all its
+  corrections and any correction that breaks a fitting line is dropped; whole-corpus no-regression asserted before writing.
+- Applied: 215 lines (marks_source owner-balance-2026-11-04; review `DS03_balance_2026-11-04.xlsx`, sheets التصحيحات / غير موافق بعد /
+  قوالب مقترحة; backups `*_before_balance_*`). Elected template: ZAY-0059 ʿajuz مستفعلن مستفعل (5 of 10 lines reach it).
+- Result: **1,041 strict / 1,180 with licences / 1,230 with zihāf of 1,326 (92.8%)**; left: 74 kasr candidates + 22 flagged
+  (R1 11, R2 9, F1 1, R1+R2 1); 22 poems fully clean; the 9 poems without a baḥr name unchanged (their lines are the bulk of what is left:
+  ZAY-0149 12, TAN-0045 9, ZAY-0198 7, ZAY-0136 5, …).
+- Datasheet note: lines whose reading was adjusted with the metre as a hint are counted by marks_source (metre-guided, learned*, balance).
+
+## 4 Nov 2026 (night) — poem balance instead of cancelling a poem
+- Asma: give each poem the actual size of its error (lines and bayts with a break) rather than dropping it. Implemented as
+  `poem.balance` (METHODOLOGY §11.4) in the engine, the tables and the export. Current: balanced 23, minor 22, partial 11, weak 2
+  (TAN-0045 55 %, ZAY-0149 50 %); clean bayts 575 of 663 (86.7 %).

@@ -43,7 +43,9 @@ pipeline/        the data pipeline: run these with `make` (see the Makefile)
 src/             backend components A, B, D, E, L, M (one module each, added week by week)
 ui/              the Gradio / web interface
 tests/           pytest; tests/guardrails/ holds the ethics, rights and naming checks
-data/            git-ignored. interim/ (caches, logs/, old/), manual/ (owner files), processed/ (DS01, DS03, DS04)
+data/            git-ignored (book text, RIGHTS.md). One folder per dataset number, see data/README.md and the spec sheet "Data guide"
+                 (`docs/inputs/Emirati_Poetry_Datasets_Spec3.xlsx`): ds01/ ds03/ ds04/ ds12/ khaleeji/, plus manual/ (your inputs),
+                 backup/ (all timestamped copies) and interim/ (caches, logs, old versions)
 docs/
   plans/, decisions/, interface/   plan, ADRs, feature registry
   pipeline/      how each pipeline script works
@@ -56,7 +58,7 @@ docs/
 
 ## Running the extraction script
 See `docs/pipeline/extract_poems.md`. `python3 pipeline/extract_poems.py` (or `make extract`) reads
-`docs/diwans/BK-xxx/` and writes `data/processed/DS01_poems.xlsx` — verified working for all
+`docs/diwans/BK-xxx/` and writes `data/ds01/DS01_poems.xlsx` — verified working for all
 four sources (zayed, mitrif, tannaf, majidi). `pytesseract` is required for the two OCR
 sources (tannaf, majidi); install it plus system deps per `docs/pipeline/extract_poems.md` §1 if
 missing. Full Tannaf OCR takes ~20–40 min; use `--pages` to test a range first.

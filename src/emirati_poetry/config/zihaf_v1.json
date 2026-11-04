@@ -1,0 +1,14 @@
+{
+  "source": "docs/knowledge/قواعد الزحافات في الشعر النبطي (Claude Code Rules).md (video source, received from Asma 4 Nov 2026); Expert Rules R1 kept",
+  "principle": "a zihaf drops the second (sakin) letter of a sabab khafif only; never the watad, never the first letter of a sabab; nothing that makes ///",
+  "variants": {
+    "مستفعلن": [{"khalili": "//0//0", "label": "مفاعلن", "name": "خبن", "scope": "any", "note": "the commonest Nabati zihaf; counts as a basic foot"}],
+    "مفاعيلن": [{"khalili": "//0//0", "label": "مفاعلن", "name": "قبض", "scope": "hashw_or_consistent_end", "note": "in the hashw free; at the shatr end it acts like an 'illa and must repeat in every bayt"}],
+    "فاعلاتن": [{"khalili": "/0//0/", "label": "فاعلات", "name": "كف", "scope": "hashw", "note": "rare licence; the original is sounder"}],
+    "فعلن":   [{"khalili": "//0", "label": "فلن", "name": "خبن", "scope": "khabab", "note": "new Nabati zihaf, الخبب / المحاورة only"},
+               {"khalili": "/0/", "label": "فعل", "name": "طي", "scope": "khabab", "note": "new Nabati zihaf, الخبب / المحاورة only"}],
+    "فاعل":   [{"khalili": "//0", "label": "فلن", "name": "خبن", "scope": "khabab", "note": "same string as فعلن"},
+               {"khalili": "/0/", "label": "فعل", "name": "طي", "scope": "khabab", "note": "same string as فعلن"}]
+  },
+  "rejected": ["مستعلن /0///0 (طي of مستفعلن)", "فعلاتن ///0/0 (خبن of فاعلاتن)", "فعلن ///0 (خبن of فاعلن)", "مفاعيل //0/0/ (كف of مفاعيلن)", "فعول //0/ (قبض of فعولن)"]
+}

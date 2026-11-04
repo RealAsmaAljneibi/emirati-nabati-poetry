@@ -21,11 +21,11 @@ emirati-poetry/
 
 ## 3. Run
 ```bash
-python3 pipeline/extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx          # everything
+python3 pipeline/extract_poems.py --src docs/diwans --out data/ds01/DS01_poems.xlsx          # everything
 python3 pipeline/extract_poems.py --only zayed mitrif                                              # fast, no OCR (seconds)
 python3 pipeline/extract_poems.py --only tannaf --pages tannaf=17-60                               # test OCR on a page range
 ```
-(`--src` and `--out` default to `docs/diwans` and `data/processed/DS01_poems.xlsx`, so a bare
+(`--src` and `--out` default to `docs/diwans` and `data/ds01/DS01_poems.xlsx`, so a bare
 `python3 pipeline/extract_poems.py` also works.)
 Full Tannaf OCR takes roughly 20–40 min (≈ 8 s per page). Run it once, then keep the workbook.
 

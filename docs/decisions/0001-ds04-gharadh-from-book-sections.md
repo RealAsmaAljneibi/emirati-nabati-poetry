@@ -16,7 +16,7 @@ bootstrap real, cited categories directly from the books and let the expert revi
 that list instead of inventing it.
 
 ## Decision
-`pipeline/build_ds04_gharadh.py` joins `data/processed/DS01_poems.xlsx` poem_ids to
+`pipeline/build_ds04_gharadh.py` joins `data/ds01/DS01_poems.xlsx` poem_ids to
 `Poem_Counts_by_Book.xlsx`'s per-book `Section` values by title (exact match for BK-001;
 fuzzy title match, cutoff 0.6, for BK-007/BK-006; positional order for BK-005 — see script
 docstring for why). It writes three CSVs to `data/processed/` (git-ignored):
@@ -63,3 +63,6 @@ docstring for why). It writes three CSVs to `data/processed/` (git-ignored):
 - `DS04_age_bands.csv` (`excerpt_id, poem_id, excerpt_span, age_band, rater, rater_role,
   date, notes`) is scaffolded with headers only — no source in the books gives
   age-appropriateness, per the spec this needs a teacher or the expert directly.
+
+
+> Update 29 Oct 2026 (ADR-0002): the Zayed vol. 2 sections (`exchange_type` axis above) are no longer DS04 labels; they are a `link_type` on the group and live in `data/ds01/DS01_sections.csv`.

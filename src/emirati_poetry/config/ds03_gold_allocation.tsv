@@ -1,0 +1,49 @@
+# DS03 gold allocation for the November model (owner decision, 31 Oct 2026; docs/decisions/0006-ds03-gold-allocation.md).
+# A poem listed here counts toward the gold target of its split (gold_priority = gold); every other poem in the workbook
+# stays in its split as gold_priority = reserve. typing_order: 1 val (tune the rules first), 2 train, 3 test (not looked at while tuning).
+# Splits are DS01's and are never changed here. Edit this file to swap a poem, then run pipeline/apply_gold_allocation.py.
+poem_id	split	gold_priority	typing_order	basis
+MIT-0016	val	gold	1	typed by the owner
+MIT-0043	val	gold	1	typed by the owner
+ZAY-0024	val	gold	1	expert marks already in the workbook
+MIT-0055	val	gold	1	standalone, 10-28 lines, both poets
+ZAY-0038	val	gold	1	standalone, 10-28 lines, both poets
+ZAY-0196	val	gold	1	standalone, 10-28 lines, both poets
+ZAY-0219	val	gold	1	standalone, 10-28 lines, both poets
+ZAY-0036	val	gold	1	standalone, 10-28 lines, both poets
+ZAY-0018	val	gold	1	standalone, 10-28 lines, both poets
+ZAY-0045	train	gold	2	expert marks already in the workbook (Bu Nasser file)
+ZAY-0058	train	gold	2	expert marks already in the workbook (Bu Nasser file)
+ZAY-0044	train	gold	2	expert marks already in the workbook (Bu Nasser file)
+ZAY-0037	train	gold	2	expert marks already in the workbook (Bu Nasser file)
+ZAY-0042	train	gold	2	expert marks already in the workbook (Bu Nasser file)
+ZAY-0059	train	gold	2	expert marks already in the workbook (Bu Nasser file)
+ZAY-0040	train	gold	2	expert marks already in the workbook (Bu Nasser file)
+ZAY-0016	train	gold	2	expert marks already in the workbook (Bu Nasser file)
+ZAY-0001	train	gold	2	expert marks already in the workbook (Bu Nasser file)
+MIT-0035	train	gold	2	pilot poem, draft already written
+TAN-0065	train	gold	2	added 31 Oct 2026: Tannaf share of train (noisy OCR, owner decision)
+TAN-0064	train	gold	2	added 31 Oct 2026: Tannaf share of train (noisy OCR, owner decision)
+TAN-0012	train	gold	2	added 31 Oct 2026: Tannaf share of train (noisy OCR, owner decision)
+TAN-0046	train	gold	2	added 31 Oct 2026: Tannaf share of train (noisy OCR, owner decision)
+MIT-0017	train	gold	2	added 31 Oct 2026: second Bin Mitrif poem in train
+ZAY-0002	test	gold	3	expert marks already in the workbook (Bu Nasser file)
+ZAY-0006	test	gold	3	expert marks already in the workbook (Bu Nasser file)
+ZAY-0012	test	gold	3	expert marks already in the workbook (Bu Nasser file)
+ZAY-0034	test	gold	3	expert marks already in the workbook (Bu Nasser file)
+ZAY-0039	test	gold	3	expert marks already in the workbook (Bu Nasser file)
+ZAY-0048	test	gold	3	expert marks already in the workbook (Bu Nasser file)
+MIT-0025	test	gold	3	standalone, 18-32 lines, both poets
+MIT-0027	test	gold	3	standalone, 18-32 lines, both poets
+MIT-0098	test	gold	3	standalone, 18-32 lines, both poets
+MIT-0090	test	gold	3	standalone, 18-32 lines, both poets
+MIT-0106	test	gold	3	standalone, 18-32 lines, both poets
+ZAY-0004	test	gold	3	standalone, 18-32 lines, both poets
+ZAY-0184	test	gold	3	standalone, 18-32 lines, both poets
+ZAY-0214	test	gold	3	standalone, 18-32 lines, both poets
+ZAY-0226	test	gold	3	standalone, 18-32 lines, both poets
+ZAY-0149	test	gold	3	standalone, 18-32 lines, both poets
+ZAY-0202	test	gold	3	standalone, 18-32 lines, both poets
+ZAY-0094	test	gold	3	unseen-poet slice (poet has no poem in train)
+ZAY-0198	test	gold	3	unseen-poet slice (poet has no poem in train)
+ZAY-0227	test	gold	3	unseen-poet slice (poet has no poem in train)
