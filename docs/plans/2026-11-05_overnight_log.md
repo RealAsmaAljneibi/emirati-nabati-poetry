@@ -22,3 +22,7 @@ Unattended run. Hard rules from the brief are followed; conservative option take
 - Spec features; whole-word variant gives no gain. Learning curve on full val, state accuracy: 100 lines 0.886, 200 0.894, 300 0.901, all 316 0.902 (3 seeds for subsets). Chosen on val: c1 0.3, c2 0.1, spec features. Final val: accuracy 0.906 [0.854, 0.934], macro-F1 over silent/sakin/moving 0.877.
 - Post-filter (R1/R2/F1 constrained decoding): accuracy 0.910 with it vs 0.906 without. Decoding on printed letters only is approximate (see finding above); 139 of 316 unconstrained predictions carried a flag and 0 do after decoding.
 - `doubled` occurs once in val; excluded from macro-F1.
+
+## Downloads and installs (rule 5)
+- PyPI: numpy, scikit-learn, sklearn-crfsuite (T3); torch, transformers, peft, accelerate, sentencepiece (T4).
+- Hugging Face Hub: `basharalrfooh/Fine-Tashkeel` (pytorch_model.bin 2.9 GB, config, tokenizer files) into `data/models/fine_tashkeel/` (git-ignored). d_model 1536, 24 layers: ByT5-base size, not small.

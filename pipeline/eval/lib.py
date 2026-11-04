@@ -11,6 +11,7 @@ STATES = ["silent", "sakin", "moving", "doubled"]
 EXPAND = {"silent": "", "sakin": "0", "moving": "/", "doubled": "0/"}
 IGNORED = set("ـ\"“”„‟«»‹›'‘’")
 SETS = ["full", "poet_disjoint", "clean"]
+WEAK = {"ZAY-0149", "TAN-0045"}
 
 
 def rj(path):
@@ -52,19 +53,23 @@ def load_corpus():
     return out
 
 
-def poet_disjoint_val(corpus):
-    """val poems whose poet has no poem in the train split (same poet_key rule as pipeline/poet_disjoint_slice.py)"""
+def poet_disjoint(corpus, split="val"):
+    """poems of `split` whose poet has no poem in the train split (same poet_key rule as pipeline/poet_disjoint_slice.py)"""
     from poet_disjoint_slice_shim import keyer
     key = keyer()
     poems = {p["poem_id"]: p for p in rj("data/ds01/export/poems.jsonl")}
     train = {key(poems[r["poem_id"]]["poet"]) for r in corpus.values() if r["split"] == "train"}
-    return {pid for pid in {r["poem_id"] for r in corpus.values() if r["split"] == "val"} if key(poems[pid]["poet"]) not in train}
+    return {pid for pid in {r["poem_id"] for r in corpus.values() if r["split"] == split} if key(poems[pid]["poet"]) not in train}
 
 
 def subsets(corpus, split="val"):
-    pd = poet_disjoint_val(corpus) if split == "val" else set()
+    pd = poet_disjoint(corpus, split)
     rows = [r for r in corpus.values() if r["split"] == split]
-    return {"full": rows, "poet_disjoint": [r for r in rows if r["poem_id"] in pd], "clean": [r for r in rows if r["clean"]]}
+    out = {"full": rows, "poet_disjoint": [r for r in rows if r["poem_id"] in pd], "clean": [r for r in rows if r["clean"]]}
+    if split == "test":                    # the two weak poems (balance band) are reported without as well
+        out["full_minus_weak"] = [r for r in rows if r["poem_id"] not in WEAK]
+        out["clean_minus_weak"] = [r for r in out["clean"] if r["poem_id"] not in WEAK]
+    return out
 
 
 def oov_rate(rows, train_rows):
@@ -277,3 +282,13 @@ def postfilter_reading(candidates, original=None):
         if best is None or n < best[1]:
             best = (c, n, k)
     return best
+
+
+def states_from_reading(row, reading):
+    """letter states over the PRINTED letters implied by a reading, built as letters.jsonl was (engine symbols mapped to printed indices)"""
+    r = engine.khalili.scan_symbols(reading, row["original"])
+    by = collections.defaultdict(list)
+    for s in (r["symbols"] if r else []):
+        if s["l0"] is not None:
+            by[s["l0"]].append(s["state"])
+    return ["silent" if not by.get(i) else "doubled" if len(by[i]) > 1 else "moving" if by[i][0] == "/" else "sakin" for i, _, _ in row["letters"]]
