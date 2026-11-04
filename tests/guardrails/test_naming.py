@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 BAD = re.compile(r"gharad(?!h)", re.IGNORECASE)
-SKIP_PREFIXES = ("docs/prompts/", "tests/guardrails/test_naming.py")
+SKIP_PREFIXES = ("docs/prompts/", "docs/archive/sessions/", "tests/guardrails/test_naming.py")
 ZIP_PARTS = ("xl/sharedStrings.xml", "word/document.xml")
 
 

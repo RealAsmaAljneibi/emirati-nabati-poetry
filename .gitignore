@@ -27,3 +27,6 @@ tests/fixtures/bn_notes_examples_check.xlsx
 
 # Expert's notes PDF and the poem .docx files: rights evidence (RIGHTS.md BN-NOTES-2026-11), never committed
 docs/aidha_masoud/
+
+# Third-party papers (full text): reading copies only, not redistributed
+docs/papers/

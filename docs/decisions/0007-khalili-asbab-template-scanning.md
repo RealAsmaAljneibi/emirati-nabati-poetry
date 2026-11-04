@@ -16,7 +16,7 @@ Consistency: each line against its class reference (ṣadr, ʿajuz; mashṭūr i
 
 ## Consequences
 - The 2/3 layer, the divider rules, group exclusivity and Pattern A/B are removed from schema, outputs, docs and decision path. The old module
-  moves to `legacy/` (history is not rewritten). It is used at most once, to fill the "previous verdict" column of the re-scan report.
+  was moved to `legacy/` and removed on 4 Nov 2026 (last in git at `ca0379c`). It is used at most once, to fill the "previous verdict" column of the re-scan report.
 - Output schema DS03-v3 (v3 §12): no `numeric_2_3`, no `pattern`; adds `khalili`, `rule_flags`, `units`, `tafilat`, `match`, `verdict`.
 - المنكوس is identified by its rhyme structure, not by a template. `bayt_form` gains mathlūth and marbūʿ.
 - The midterm and final report must state the method change and cite the 3 Nov 2026 ruling. v3.1 is close to the submitted proposal's Khalīlī

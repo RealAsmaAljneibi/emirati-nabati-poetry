@@ -6,7 +6,7 @@ reading. "Strict" = the line's own string equals its class reference; "with lice
 
 | # | Date | Trial | Strict | With licences | Flagged (R1/R2/F1) | Classes with a majority | Decision |
 |---|---|---|---|---|---|---|---|
-| T0 | 30 Oct – 2 Nov 2026 | 2s and 3s, divider rules, Pattern A/B, licences (retired method, `legacy/`) | 459 | 918 | — (issues, not flags) | — (poem blueprints) | Dropped 3 Nov (expert does not prefer it) |
+| T0 | 30 Oct – 2 Nov 2026 | 2s and 3s, divider rules, Pattern A/B, licences (retired method; code removed 4 Nov 2026, last in git at `ca0379c`) | 459 | 918 | — (issues, not flags) | — (poem blueprints) | Dropped 3 Nov (expert does not prefer it) |
 | T1 | 3 Nov 2026 | Expert Rules v3.2: Khalīlī string, R1/R2/F1, ṣadr-with-ṣadrs / ʿajuz-with-ʿajuz, exact-string reference, licences line-by-line | 477 | 719 | 192 lines | 35 / 116 | Numbers too low for poems the owner knows to be سليم → investigated (T2–T6) |
 | T2 | 3 Nov 2026 | Reading checks against «ما يُنطق يُكتب / ما لا يُنطق لا يُكتب»: unmarked letters 2, R1 lines 74, two-sākin junctions between words 118, hidden alif 8, alif with vowel 9, alif al-waṣl with vowel 7, F1 2, tanwīn mark 1 | — | — | — | — | Owner to check (`reading_checks_2026-11-03.xlsx`); readings stay as written |
 | T3 | 3 Nov 2026 | What-if: helping vowel before a word that starts with a sākin, after a sākin (H1) | 489 (exact) | — | 87 | 28 / 116 | Not applied; the 118 junctions go to the owner |

@@ -15,45 +15,30 @@ Masoud (traditional Nabati poetry expert and educator).
   gate; see `docs/inputs/MAAI_Final_Project_Rules_2026.docx`.
 - **Phase 3** — post-graduation production/scale (not started).
 
-## Status
-`pipeline/extract_poems.py` is verified working end-to-end against the current layout (see "Running
-the extraction script" below). `AGENTS.md`, `.agents/skills/`, and the docs/ skeleton files
-are still placeholders — `docs/prompts/Global_Skill_Prompt.docx` is on hold for now, not being run.
-
-Milestones, budgets, and task-level tracking live in
-`docs/rights/Emirati_Poetry_Capstone_Tracker.xlsx` (Milestones sheet). `data/processed/`
-holds the extraction output (git-ignored). The previous `BK-002` mislabeling of Zayed vol. 2
-poems (should be `BK-001`) is fixed in `pipeline/extract_poems.py`; see `RIGHTS.md`.
+## Status (4 Nov 2026)
+- **Data:** DS01 corpus frozen (`corpus-v1`). **DS03 data collection is closed** (tag `ds03-freeze-2026-11-04`): 58 poems, 1,328 confirmed
+  readings, 1,231 of 1,326 scanned lines fit a template (92.8 %), each poem carries its balance band. See `docs/datasheet_DS03.md`.
+- **Engine:** `src/emirati_poetry/wazn/` (Expert Rules v3: Khalīlī string, R1/R2/F1, asbāb/awtād, taf'īlāt, baḥr templates, zihāf, qāfiya),
+  no LLM. `src/emirati_poetry/normalise/` and `similarity/` are built and tested.
+- **Next:** see `docs/plans/2026-11-04_where_next.md`. Milestones and hours: `docs/rights/Emirati_Poetry_Capstone_Tracker.xlsx`.
 
 ## Repository layout
 ```
-README.md, RIGHTS.md, Makefile, requirements.txt, .gitignore
-AGENTS.md, CLAUDE.md, GEMINI.md    instructions for coding agents
-.agents/skills/                    canonical skills folder (.claude/skills links to it)
-
-pipeline/        the data pipeline: run these with `make` (see the Makefile)
-  extract_poems.py      books -> DS01 (poems, hemistichs, footnotes, glossary, book + page)
-  build_khaleeji.py     Gulf recitations -> originality database
-  build_ds04_gharadh.py gharadh labels from the books' section headers
-  build_ds03_readings.py, ds03_states.py   DS03 reading gold and letter states
-  build_feature_registry.py   interface cards from the needs workbook
-  check_counts.py       DS01 poem counts vs the counts file
-  build_transcription_queue.py   poems the owner still has to transcribe
-  fix_text.py, footnotes.py, manual_review.py, measure_joined.py, khaleeji.py   helpers
-src/             backend components A, B, D, E, L, M (one module each, added week by week)
-ui/              the Gradio / web interface
-tests/           pytest; tests/guardrails/ holds the ethics, rights and naming checks
-data/            git-ignored (book text, RIGHTS.md). One folder per dataset number, see data/README.md and the spec sheet "Data guide"
-                 (`docs/inputs/Emirati_Poetry_Datasets_Spec3.xlsx`): ds01/ ds03/ ds04/ ds12/ khaleeji/, plus manual/ (your inputs),
-                 backup/ (all timestamped copies) and interim/ (caches, logs, old versions)
+README.md, RIGHTS.md, AGENTS.md (CLAUDE.md and GEMINI.md point to it), Makefile, requirements.txt
+.agents/skills/    canonical skills folder (.claude/skills links to it)
+src/emirati_poetry/  the engine: wazn/ (scan, zihāf, qāfiya), normalise/, similarity/, config/
+pipeline/          data steps, run with `make`; see pipeline/README.md
+tests/             pytest; tests/guardrails/ holds the ethics, rights and naming checks; tests/fixtures/ the expert's example fixtures
+ui/                the web interface (feature cards from docs/interface/feature_registry.json)
+data/              git-ignored; one folder per dataset (ds01 ds03 ds04 ds12 khaleeji) plus manual/ backup/ interim/ reports/; see data/README.md
 docs/
-  plans/, decisions/, interface/   plan, ADRs, feature registry
-  pipeline/      how each pipeline script works
-  datasheet_*.md                   one datasheet per dataset
-  inputs/, knowledge/, prompts/    reference material
-  rights/        rights tracker, permission emails, per-book evidence (git-ignored files)
-  diwans/        git-ignored. Book source files, one folder per book ID (BK-001 ... BK-008)
-  expert-rulings.md, glossary.md, ai-use-log.md, ip/
+  knowledge/       METHODOLOGY.md (every rule), the expert's notes (BN_NOTES), Expert Rules v3, the zihāf rules
+  expert-rulings.md, decisions/ (ADRs), experiments/EXPERIMENT_LOG.md, conventions/   the dated log and the choices behind the method
+  datasheet_*.md   one datasheet per dataset
+  plans/           phase plan, November model plan, where_next
+  inputs/, interface/, pipeline/, ip/, glossary.md, ai-use-log.md   reference, generated interface registry, script notes, IP ledger
+  archive/         superseded guides and session prompts (history only)
+  rights/, diwans/, aidha_masoud/, papers/   rights evidence, book sources, expert PDF, third-party papers: git-ignored
 ```
 
 ## Running the extraction script

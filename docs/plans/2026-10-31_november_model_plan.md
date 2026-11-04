@@ -14,7 +14,7 @@ Decision and reasons: `docs/decisions/0006-ds03-gold-allocation.md`. Data: `data
 Train on 100, 200 and 300 gold lines (nested subsets, fixed seed) and score on val; the report shows whether more data helps.
 
 ## End-to-end score
-Raw book line → predicted reading → scanner (`scan.py`, `pattern.py`) → verdict, against the gold verdicts. Report the
+Raw book line → predicted reading → scanner (`src/emirati_poetry/wazn/`, DS03-v3) → verdict, against the gold verdicts. Report the
 reading step and the verdict step separately, so an error can be placed.
 
 ## Metrics and rules
@@ -23,3 +23,8 @@ reading step and the verdict step separately, so an error can be placed.
 - Splits are DS01's, poem-level. Every reading is an unconfirmed draft until the owner confirms it; only confirmed readings
   are training data (ADR-0005, decision 8).
 - No model writes verse into any dataset.
+
+## Added 4 Nov 2026 (after the DS03 freeze)
+- Train/val/test = 316 / 316 / 696 confirmed hemistichs. The 2 weak poems (ZAY-0149, TAN-0045) are in test: show test results with and without them.
+- 787 of the 1,328 readings were adjusted toward a template (`marks_source`), 541 were not. Report every reading-step and verdict-step result on all 1,328 and on the 541.
+- Unchanged: no tuning on test; the LLM baseline never sees the owner's lexicon or examples.
