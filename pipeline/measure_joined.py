@@ -15,7 +15,7 @@ def long_tokens(text):
     return out
 
 
-def measure(path="data/processed/DS01_poems.xlsx"):
+def measure(path="data/ds01/DS01_poems.xlsx"):
     wb = openpyxl.load_workbook(path, read_only=True)
     stats = collections.defaultdict(lambda: [0, 0, []])
     for hid, pid, bn, pos, orig, *_ in list(wb["hemistichs"].values)[1:]:

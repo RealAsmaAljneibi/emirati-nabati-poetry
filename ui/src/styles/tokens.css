@@ -1,0 +1,79 @@
+/* Colours are space-separated RGB triples so Tailwind can add alpha. Both themes are checked for WCAG AA
+   (body text 4.5:1, badges and highlights 3:1+) by tests/contrast.test.ts. */
+
+:root,
+:root[data-theme="sand"] {
+  /* Sand Dunes (الرميلة), light */
+  --bg: 246 239 224;
+  --surface: 255 250 240;
+  --raised: 239 228 204;
+  --line: 190 172 138;
+  --ink: 46 33 24;
+  --muted: 100 82 66;
+  --accent: 31 95 122; /* pearl-diving marine blue */
+  --accent-ink: 255 255 255;
+  --warn: 146 68 0;
+  --ok: 38 100 56; /* ghaf green */
+  --hl-alpha: 0.16;
+  --b1: 31 95 122;
+  --b2: 38 100 56;
+  --b3: 20 110 110;
+  --b4: 140 80 40;
+  --b5: 70 80 140;
+  --b6: 100 105 30;
+  --b7: 140 50 50;
+  --b8: 80 90 100;
+  --b9: 130 95 10;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="sand"]) {
+    --bg: 11 16 38;
+    --surface: 20 26 58;
+    --raised: 29 37 80;
+    --line: 70 82 140;
+    --ink: 238 240 255;
+    --muted: 180 187 221;
+    --accent: 242 184 75;
+    --accent-ink: 26 19 4;
+    --warn: 255 179 107;
+    --ok: 127 216 164;
+    --hl-alpha: 0.22;
+    --b1: 130 190 235;
+    --b2: 127 216 164;
+    --b3: 100 210 210;
+    --b4: 240 170 110;
+    --b5: 170 175 240;
+    --b6: 200 210 100;
+    --b7: 240 140 140;
+    --b8: 170 190 205;
+    --b9: 242 184 75;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="night"] {
+  /* Desert Night (ليالي الصحراء), dark */
+  --bg: 11 16 38;
+  --surface: 20 26 58;
+  --raised: 29 37 80;
+  --line: 70 82 140;
+  --ink: 238 240 255;
+  --muted: 180 187 221;
+  --accent: 242 184 75; /* firelight gold */
+  --accent-ink: 26 19 4;
+  --warn: 255 179 107;
+  --ok: 127 216 164;
+  --hl-alpha: 0.22;
+  --b1: 130 190 235;
+  --b2: 127 216 164;
+  --b3: 100 210 210;
+  --b4: 240 170 110;
+  --b5: 170 175 240;
+  --b6: 200 210 100;
+  --b7: 240 140 140;
+  --b8: 170 190 205;
+  --b9: 242 184 75;
+  color-scheme: dark;
+}

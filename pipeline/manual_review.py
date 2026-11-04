@@ -30,10 +30,24 @@ POET_FIX = {**{k: _ZH for k in ("MIT-0098", "MIT-0101", "MIT-0104", "MIT-0105")}
             "TAN-0113": "سعود الدوسري",
             "MIT-0111": "بومحمد"}   # a nickname; the owner does not know who this is, so it stays a person of its own
 # Poems the context line says the diwan poet "يسندها على" (directs to) another poet: they open a mushakah and
-# the addressee's answer is expected (same meter and rhyme). Poet X = the diwan poet, addressee = Y.
-ADDRESSEE = {"MIT-0050": "سالم بن محمد الجمري", "TAN-0033": _KO, "TAN-0035": _KO, "TAN-0036": _KO, "TAN-0074": _KO,
+# the addressee's answer is expected (same rhythm and rhyme). Poet X = the diwan poet, addressee = Y.
+# Bin Mitrif context lines read again 31 Oct 2026: openers sent to a named poet whose answer is not in the book
+_MK = "خليفة بن مترف"
+ADDRESSEE = {"MIT-0095": "سهيل بن مبارك الكتبي", "MIT-0097": "علي بن سالم الكعبي", "MIT-0116": "سعيد بن عبيد بن خميس الطنيجي",
+             "MIT-0117": _MK, "MIT-0122": _MK,
+             "MIT-0050": "سالم بن محمد الجمري", "TAN-0033": _KO, "TAN-0035": _KO, "TAN-0036": _KO, "TAN-0074": _KO,
              "TAN-0095": _KO, "TAN-0100": _KO, "TAN-0042": "سعيد بن جمعة الصواية",
              "TAN-0048": "حمد بن خليفة بوشهاب", "TAN-0094": "سالم بن محمد الجمري"}
+# Replies whose context line names the poet they answer, but that poem is not in the book: (poet answered, note).
+# Kept in the data as a maraddah with the partner marked missing (owner, 31 Oct 2026).
+MISSING_PARTNER = {"MIT-0096": ("سهيل بن مبارك الكتبي", ""), "MIT-0100": ("محمد بن سالم الظاهري", ""),
+                   "MIT-0107": ("محمد بن سالم الظاهري", ""), "MIT-0108": ("محمد بن ذيبان", "from Dubai"),
+                   "MIT-0109": ("علي بن رحمه الشامسي", "his poem emulated the diwan poet's"),
+                   "TAN-0099": ("سالم بن محمد الجمري", "the context line says he sent Tannaf a poem; the printed poem is Tannaf's, speaking to him (owner, 31 Oct 2026)"),
+                   "MIT-0126": ("", "answers a friend's poem; the friend is not named")}
+# The partner's poem is not in the book as a poem, but ONE bayt of it is printed inside the reply (owner note on MIT-0107, 1 Nov 2026):
+# poem_id -> bayt numbers (1-based) of this poem whose two hemistichs are the partner's, not the diwan poet's. The lines stay in the poem.
+PARTNER_BAYT_INSIDE = {"MIT-0107": [1]}
 # Pairs printed next to each other in Bin Mitrif / Tannaf whose context lines say one poem answers the other
 # (read from the context text, 29 Oct 2026): (first printed, second printed, kind, note). kind "reply": the second
 # answers the first (mushakah -> maraddah); kind "mujarah": the second emulates the first (not a reply).
@@ -71,6 +85,7 @@ ZAY_FLAG_CLEARED = {"ZAY-0108", "ZAY-0156"}
 # One poet printed under several spellings: every variant becomes the longer spelling (owner, 29 Oct 2026).
 # The stray "/" after معالي and the dedication ل in لعبدالله are not part of the name.
 POET_SAME = {
+    "حمد خليفة بوشهاب": "حمد بن خليفة بوشهاب",          # owner, 31 Oct 2026: one poet
     "الدكتور مانع العتيبة": "الدكتور مانع سعيد العتيبة",
     "أحمد خليفة السويدي": "معالي أحمد خليفة السويدي",
     "معالي/ أحمد خليفة السويدي": "معالي أحمد خليفة السويدي",

@@ -23,7 +23,7 @@ BOOKS = {"TAN": "docs/diwans/BK-006/BK006_bin-tannaf-poetry.pdf",
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ds01", default="data/processed/DS01_poems.xlsx")
+    ap.add_argument("--ds01", default="data/ds01/DS01_poems.xlsx")
     ap.add_argument("--dpi", type=int, default=130)
     ap.add_argument("--no-images", action="store_true")
     a = ap.parse_args()

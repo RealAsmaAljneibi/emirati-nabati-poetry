@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Links the Zayed vol. 2 exchange poems (poetic dialogue, مساجلة) and lists the poets.
 
-Reads  data/processed/DS01_poems.xlsx and data/processed/DS04_gharadh_labels.csv (the book section of each poem).
-Writes data/processed/DS01_dialogue_links.csv  one row per Zayed poem
-       data/processed/DS01_poets.csv           one row per poet, with the spellings met in the book
+Reads  data/ds01/DS01_poems.xlsx and data/ds01/DS01_sections.csv (the book section of each Zayed poem).
+Writes data/ds01/DS01_dialogue_links.csv  one row per Zayed poem
+       data/ds01/DS01_poets.csv           one row per poet, with the spellings met in the book
 
   المشاكاة (mushakah): Sheikh Zayed opens with a poem, another poet answers it.
                       Zayed's poem = initiates_dialogue; the answer = is_reply_to the Zayed poem.
-  المردّة (maraddah): the opposite. Another poet sends a poem, Zayed answers it.
+  المردّة (maradda): the opposite. Another poet sends a poem, Zayed answers it.
                       The sender's poem = initiates_dialogue; Zayed's poem = is_reply_to the sender's poem.
 Every opening poem has one answer, printed right after it (owner, 29 Oct 2026).
 
-  المجاراة (mujarah): a homage or emulation, not a conversation. A poem keeps the meter and rhyme of an earlier poem,
+  المجاراة (mujarah): a homage or emulation, not a conversation. A poem keeps the rhythm and rhyme of an earlier poem,
                       often its words too. Poems of this section that end on the same rhyme form a family; the one
                       printed first is the original (`has_mujarah`) and each later one `is_mujarah_of` it
                       (`emulates_poem_id`). It is not a reply, so `reply_to_poem_id` stays empty.
@@ -21,7 +21,7 @@ before it, when the two are by different poets and end on the same rhyme. The li
 order, and `rhyme_check` shows whether the endings agree. Nothing is invented: a poem with no partner stays
 unlinked. Rows with `needs_review` are for the expert.
 
-A reply or a mujarah keeps the meter and rhyme of the poem it answers or emulates, so the pair shares words and
+A reply or a mujarah keeps the rhythm and rhyme of the poem it answers or emulates, so the pair shares words and
 rhyme words by rule. `expected_echo` is True for every poem in a link: the search and echo checks must never report
 such a pair as copying or as a stolen duplicate (committee view, UC6).
 """
@@ -34,11 +34,11 @@ from openpyxl import load_workbook
 
 import manual_review
 
-SECTIONS = {"ثانياً: المشاكاة": "mushakah", "ثالثاً: المردّة": "maraddah", "رابعاً: المجاراة": "mujarah"}
+SECTIONS = {"ثانياً: المشاكاة": "mushakah", "ثالثاً: المردّة": "maradda", "رابعاً: المجاراة": "mujarah"}
 HONORIFICS = re.compile(r"^(?:ل|لـ)?(?:\s*(?:الشيخ|شيخ|الدكتور|دكتور|د\.|معالي|سعادة|الشاعر|الأستاذ|/|:))+\s*")
 LINK_COLS = ["poem_id", "title", "poet", "poet_key", "section", "exchange_type", "relationship",
              "reply_to_poem_id", "emulates_poem_id", "thread_id", "expected_echo", "rhyme_check", "needs_review",
-             "page_start", "addressee", "follow_up_of_poem_id"]
+             "page_start", "addressee", "follow_up_of_poem_id", "partner_in_book", "partner_bayts_in_poem"]
 
 
 def tashkeel_free(s):
@@ -68,10 +68,10 @@ def rhyme_check(a, b):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ds01", default="data/processed/DS01_poems.xlsx")
-    ap.add_argument("--labels", default="data/processed/DS04_gharadh_labels.csv")
-    ap.add_argument("--out", default="data/processed/DS01_dialogue_links.csv")
-    ap.add_argument("--poets", default="data/processed/DS01_poets.csv")
+    ap.add_argument("--ds01", default="data/ds01/DS01_poems.xlsx")
+    ap.add_argument("--labels", default="data/ds01/DS01_sections.csv")
+    ap.add_argument("--out", default="data/ds01/DS01_dialogue_links.csv")
+    ap.add_argument("--poets", default="data/ds01/DS01_poets.csv")
     a = ap.parse_args()
 
     wb = load_workbook(a.ds01, read_only=True)
@@ -93,11 +93,11 @@ def main():
                 or is_zayed(prev) == is_zayed(cur):
             continue
         chk = rhyme_check(end[prev["poem_id"]], end[cur["poem_id"]])
-        # mushakah: Zayed opens, the other poet answers. maraddah is the opposite: the other poet sends, Zayed answers.
+        # mushakah: Zayed opens, the other poet answers. maradda is the opposite: the other poet sends, Zayed answers.
         # Every opening poem has one answer: a poem is answered by the one printed right after it.
         if SECTIONS[sec] == "mushakah" and not is_zayed(prev):
             continue
-        if SECTIONS[sec] == "maraddah" and is_zayed(prev):
+        if SECTIONS[sec] == "maradda" and is_zayed(prev):
             if chk != "different_ending":
                 note[cur["poem_id"]].append(f"same rhyme as {prev['poem_id']}, Zayed's answer printed before it: "
                                             "a follow-up, not an answer to it; no Zayed answer is printed")
@@ -150,7 +150,7 @@ def main():
             n.append("no partner poem found next to it in the book")
         if kind == "mushakah" and rel == "initiates_dialogue" and pid not in answered:
             n.append("Zayed's poem has no answer printed after it")
-        if kind == "maraddah" and is_zayed(p) and rel == "none":
+        if kind == "maradda" and is_zayed(p) and rel == "none":
             n.append("Zayed's poem answers no poem printed before it")
         linked = pid in reply_to or pid in answered or pid in emulates or pid in emulated
         out.append(dict(poem_id=pid, title=p["title"], poet=p["poet"], poet_key=poet_key(p["poet"]), section=sec,
@@ -220,14 +220,48 @@ def main():
             row(first, exchange_type="mujarah" if mj else "mushakah",
                 relationship="has_mujarah" if mj else "initiates_dialogue", thread_id=first, expected_echo=True,
                 rhyme_check=rc2)
-        row(second, exchange_type="mujarah" if mj else "maraddah", relationship="is_mujarah_of" if mj else "is_reply_to",
+        row(second, exchange_type="mujarah" if mj else "maradda", relationship="is_mujarah_of" if mj else "is_reply_to",
             reply_to_poem_id="" if mj else first, emulates_poem_id=first if mj else "", thread_id=thread,
             expected_echo=True, rhyme_check=rc2, note="; ".join(problems))
     for pid, who in manual_review.ADDRESSEE.items():
         r = row(pid, exchange_type="mushakah", relationship="initiates_dialogue", thread_id=pid, expected_echo=True,
                 addressee=who)
         r["needs_review"] = ""            # owner confirmed the addressee; the answer is not identifiable in the book
+    for pid, (who, note) in manual_review.MISSING_PARTNER.items():
+        row(pid, exchange_type="maradda", relationship="is_reply_to", thread_id=pid, expected_echo=True, addressee=who,
+            note=f"partner poem not in the book{': ' + note if note else ''}")["needs_review"] = ""
     out.extend(extra.values())
+    # the partner of an opener or a reply is absent from the book when no poem answers it / it answers (owner, 31 Oct 2026)
+    answered = {r["reply_to_poem_id"] for r in out if r["reply_to_poem_id"]}
+    for r in out:
+        r["partner_in_book"] = ""
+        r.setdefault("partner_bayts_in_poem", "")
+        if r["relationship"] == "initiates_dialogue" and r["poem_id"] not in answered:
+            r["partner_in_book"] = "no"
+        elif r["relationship"] == "is_reply_to" and not r["reply_to_poem_id"]:
+            r["partner_in_book"] = "no"
+        if r["poem_id"] in manual_review.PARTNER_BAYT_INSIDE:      # one bayt of the partner is printed inside this poem
+            r["partner_in_book"] = "partial"
+            r["partner_bayts_in_poem"] = " ".join(str(b) for b in manual_review.PARTNER_BAYT_INSIDE[r["poem_id"]])
+    # addressee of a mushakah or maradda: the poet named under the title of its partner poem, printed just before or
+    # after it (owner, 30 Oct 2026). A reply addresses the poem it answers, an opening poem the poet who answers it,
+    # a follow-up the poet of the earlier poem. The owner's addressees (يسندها على) are kept.
+    answer_of = {r["reply_to_poem_id"]: r["poem_id"] for r in out if r["reply_to_poem_id"]}
+    for r in out:
+        if r["exchange_type"] not in ("mushakah", "maradda") or r["addressee"]:
+            continue
+        partner = r["reply_to_poem_id"] or answer_of.get(r["poem_id"]) or r["follow_up_of_poem_id"]
+        if not partner:
+            continue
+        problems = []
+        if poet_key(by_id[partner]["poet"]) == r["poet_key"]:
+            problems.append(f"addressee: {partner} carries the same poet")
+        elif abs(order.index(partner) - order.index(r["poem_id"])) != 1:
+            problems.append(f"addressee: {partner} is not printed next to it")
+        if problems:
+            r["needs_review"] = "; ".join(x for x in [r["needs_review"], *problems] if x)
+        else:
+            r["addressee"] = by_id[partner]["poet"]
     with open(a.out, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=LINK_COLS, restval=""); w.writeheader(); w.writerows(out)
 
@@ -245,6 +279,11 @@ def main():
         if p["poem_id"] in link:
             rel = link[p["poem_id"]]["relationship"]
             roles[k]["is_reply_to" if rel == "is_follow_up_of" else rel] += 1
+    named = collections.defaultdict(int)       # poets the context lines name whose poems are not in the data
+    for r in out:
+        k = poet_key(r["addressee"])
+        if k and k not in spell and r["partner_in_book"] in ("no", "partial"):
+            named[k] += 1
     with open(a.poets, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["poet_key", "n_poems", "spellings_in_book", "sections_or_books", "initiates_dialogue",
@@ -257,6 +296,10 @@ def main():
                         roles[k]["is_mujarah_of"],
                         "; ".join(x for x in ["TODO(expert): several spellings, confirm they are one poet" if len(c) > 1 else "",
                                               f"TODO(expert): same poet as {' / '.join(like)}?" if like else ""] if x)])
+    with open(a.poets, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        for k, n in sorted(named.items()):
+            w.writerow([k, 0, k, "named in a context line", 0, 0, 0, 0, f"no poem in DS01; named by {n} poem(s) as the poet addressed or answered"])
     # the same two tables in one workbook for reading and review
     from openpyxl import Workbook
     wbo = Workbook(); ws = wbo.active; ws.title = "links"

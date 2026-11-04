@@ -5,13 +5,14 @@ build_ds04_gharadh.py — DS04 gharadh taxonomy + labels, from the books' own se
 Does NOT invent a gharadh taxonomy. It reads the "Section" columns already
 hand-curated in docs/knowledge/Poem_Counts_by_Book.xlsx (one row per book, one
 sheet per source) — these are the books' own printed section headers — and
-joins them onto data/processed/DS01_poems.xlsx poem_ids by title.
+joins them onto data/ds01/DS01_poems.xlsx poem_ids by title.
 
 Two different axes show up in the source books; kept separate, not merged:
   - "gharadh"         : topical/thematic sections (e.g. الغزل, الوطنيات, الشكوى).
                         Present in Tannaf (BK-006) and Bin Mitrif (BK-007).
-  - "exchange_type"   : own poem vs. reply/response type (مشاكاة/مردة/مجاراة).
-                        Present in Zayed vol.2 (BK-001), as its Heading-1 sections.
+  - Zayed vol.2 (BK-001)'s Heading-1 sections (خاصة / مشاكاة / مردّة / مجاراة) are NOT gharadh: since ADR-0002
+                        (29 Oct 2026) the exchange types are a link_type on the group. Their section labels go to
+                        data/ds01/DS01_sections.csv (read by build_dialogue_links.py), not to the DS04 files.
   - "textual_status"  : manuscript/completeness status, NOT a topic genre.
                         Present in Al-Majidi (BK-005). Included per request, but
                         flagged — see docs/decisions note in the README this writes.
@@ -45,12 +46,13 @@ import unicodedata
 
 import openpyxl
 
-DS01_PATH = "data/processed/DS01_poems.xlsx"
+DS01_PATH = "data/ds01/DS01_poems.xlsx"
 COUNTS_PATH = "docs/knowledge/Poem_Counts_by_Book.xlsx"
 SYNONYMS = "docs/knowledge/gharadh_synonyms.csv"   # raw heading -> canonical gharadh (TODO(expert))
-OUT_TAXONOMY = "data/processed/DS04_gharadh_taxonomy.csv"
-OUT_LABELS = "data/processed/DS04_gharadh_labels.csv"
-OUT_UNMATCHED = "data/processed/DS04_gharadh_unmatched.csv"
+OUT_TAXONOMY = "data/ds04/DS04_gharadh_taxonomy.csv"
+OUT_LABELS = "data/ds04/DS04_gharadh_labels.csv"
+OUT_UNMATCHED = "data/ds04/DS04_gharadh_unmatched.csv"
+OUT_SECTIONS = "data/ds01/DS01_sections.csv"      # BK-001 exchange sections, outside the gharadh taxonomy
 
 # sheet -> (prefix, ref, axis, title_col, match_mode)
 BOOKS = [
@@ -77,6 +79,7 @@ def main():
 
     taxonomy = {}  # raw_label -> dict(axis, ref, poem_count, taxonomy_id)
     labels = []  # rows for DS04_gharadh_labels.csv
+    sections = []  # BK-001 exchange sections (DS01_sections.csv)
     unmatched = []  # rows for DS04_gharadh_unmatched.csv
     tid_counter = 0
 
@@ -112,6 +115,14 @@ def main():
                 remaining = [p for _, p in ds01_items if p not in used_pids]
                 pid = remaining[0] if remaining else None
 
+            if axis == "exchange_type":                      # ADR-0002: not a gharadh label
+                if pid:
+                    used_pids.add(pid)
+                    sections.append(dict(poem_id=pid, source_ref=ref, raw_section=raw_section, match_method=mode))
+                else:
+                    unmatched.append(dict(source_ref=ref, row_num=i + 1, raw_section=raw_section, title=title,
+                                          reason="no DS01 poem_id matched"))
+                continue
             key = (ref, raw_section)
             if key not in taxonomy:
                 tid_counter += 1
@@ -162,6 +173,11 @@ def main():
         w.writeheader()
         w.writerows(labels)
 
+    with open(OUT_SECTIONS, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=["poem_id", "source_ref", "raw_section", "match_method"])
+        w.writeheader()
+        w.writerows(sections)
+
     with open(OUT_UNMATCHED, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=["source_ref", "row_num", "raw_section", "title", "reason"])
         w.writeheader()
@@ -169,6 +185,7 @@ def main():
 
     print(f"taxonomy: {len(taxonomy)} raw labels -> {OUT_TAXONOMY}")
     print(f"labels:   {len(labels)} poems matched -> {OUT_LABELS}")
+    print(f"sections: {len(sections)} Zayed poems -> {OUT_SECTIONS}")
     print(f"unmatched:{len(unmatched)} rows -> {OUT_UNMATCHED}")
 
 

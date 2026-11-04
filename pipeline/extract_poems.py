@@ -5,7 +5,7 @@ extract_poems.py  -  Emirati poetry corpus builder (DS01 structure)
 Reads the permitted books and writes ONE Excel workbook with the DS01 columns:
   sheet "poems"     : poem_id, group_id, title, poet, era, region, source_type,
                       source_ref, permission, raw_text, n_abyat, split
-  sheet "hemistichs": hemistich_id, poem_id, bayt_no, position(sadr|ajuz), original_text
+  sheet "hemistichs": hemistich_id, poem_id, bayt_no, position(sadr|ajuz|mashtour), original_text
   sheet "extraction_log": informational notes per poem; status = owner reviewed / TODO expert / automatic note
 
 Sources (one folder per book ID under --src, default ./docs/diwans):
@@ -15,7 +15,7 @@ Sources (one folder per book ID under --src, default ./docs/diwans):
   majidi  -> BK-005/BK005_poems-of-al-majidi.pdf (broken fonts -> OCR)
 
 Usage:
-  python3 extract_poems.py --src docs/diwans --out data/processed/DS01_poems.xlsx
+  python3 extract_poems.py --src docs/diwans --out data/ds01/DS01_poems.xlsx
   python3 extract_poems.py --only zayed mitrif          # skip the OCR books
   python3 extract_poems.py --pages tannaf=17-40         # test a page range
 
@@ -68,7 +68,7 @@ def norm_key(s):
 
 
 from measure_joined import long_tokens
-import fix_text, footnotes, khaleeji, manual_review, zayed_pages
+import fix_text, footnotes, khaleeji, manual_review, mashtour, text_fixes, zayed_pages
 
 
 def normalise_hemistich(s):
@@ -101,6 +101,7 @@ class Poem:
     pe = None         # last pdf page (0-based) of the poem when bpg is not kept (Al-Majidi)
     fnrefs = ()
     one_column = False
+    mashtour = False
     def __init__(self, title, poet, source):
         self.title, self.poet, self.source = title, poet, source
         self.bayts = []
@@ -616,7 +617,7 @@ def assign_split(key):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default="docs/diwans")
-    ap.add_argument("--out", default="data/processed/DS01_poems.xlsx")
+    ap.add_argument("--out", default="data/ds01/DS01_poems.xlsx")
     ap.add_argument("--only", nargs="*", choices=list(SOURCES))
     ap.add_argument("--pages", nargs="*", default=[], help="e.g. tannaf=17-40")
     ap.add_argument("--khaleeji", default=None,
@@ -630,7 +631,7 @@ def main():
     ws_p = wb.active; ws_p.title = "poems"
     ws_h = wb.create_sheet("hemistichs"); ws_r = wb.create_sheet("extraction_log")
     ws_p.append(["poem_id", "group_id", "title", "poet", "era", "region", "source_type", "source_ref",
-                 "permission", "raw_text", "n_abyat", "split", "phase1_use", "book_id", "page_start", "page_end"])
+                 "permission", "raw_text", "n_abyat", "split", "phase1_use", "book_id", "page_start", "page_end", "link_type"])
     ws_h.append(["hemistich_id", "poem_id", "bayt_no", "position", "original_text", "normalised_text"])
     ws_r.append(["poem_id", "title", "n_abyat", "note", "status"])   # informational, not a to-do list
     ws_m = wb.create_sheet("manual_applied"); ws_m.append(["poem_id", "what", "note"])
@@ -688,7 +689,8 @@ def main():
             if m and m["drop"]:
                 ws_m.append([pid, "dropped", "owner: not a poem / printed under another poem"]); continue
             kept += 1
-            keep = [i for i, (s_, j_) in enumerate(p.bayts) if s_ or j_]
+            has_letters = lambda t: bool(re.search("[\u0621-\u064a]", t or ""))        # stray diacritics only = no bayt (owner, 1 Nov 2026: MIT-0119)
+            keep = [i for i, (s_, j_) in enumerate(p.bayts) if has_letters(s_) or has_letters(j_)]
             p.fn_map = {old: new + 1 for new, old in enumerate(keep)}          # raw bayt index -> bayt_no
             p.bpg = [p.bpg[i] for i in keep] if len(p.bpg) == len(p.bayts) else []
             p.bayts = [p.bayts[i] for i in keep]
@@ -700,7 +702,13 @@ def main():
                 if mt and mt.start() > 0:
                     p.flags.append("context line removed from title: " + p.title[max(mt.start() - 1, 0):][:80])
                     p.title = p.title[:max(mt.start() - 1, 0)].strip()
-            if m and m.get("ruling") and p.one_column and "hemistich" in m["ruling"].lower():
+            if pid in mashtour.MASHTOUR_POEMS and p.one_column:
+                # owner's ruling (30 Oct 2026): every printed line is a full bayt (mashtour); it replaces the 27 Oct pairing
+                p.bayts = [(x, "") for x, _ in p.bayts]
+                p.mashtour = True
+                p.flags = ["mashtour: each printed line is a full bayt (owner ruling, 30 Oct 2026)"]
+                ws_m.append([pid, "owner ruling", "mashtour: one bayt per printed line"])
+            elif m and m.get("ruling") and p.one_column and "hemistich" in m["ruling"].lower():
                 # owner's ruling (27 Oct 2026): each line of a one-column piece is a hemistich -> pair in order
                 lines = [x for x, _ in p.bayts]
                 p.bayts = [(lines[i], lines[i + 1] if i + 1 < len(lines) else "") for i in range(0, len(lines), 2)]
@@ -758,8 +766,11 @@ def main():
             ws_p.append([pid, gid, p.title, p.poet or cfg["poet"], cfg["era"], cfg["region"], "book",
                          sref, cfg["permission"], raw, len(p.bayts), assign_split(gid),
                          cfg.get("phase1_use", True) and not p.one_column,
-                         *page_cols(sref, p.pg, pg_last)])
+                         *page_cols(sref, p.pg, pg_last), None])
             for b, (s, j) in enumerate(p.bayts, 1):
+                if p.mashtour:
+                    ws_h.append([mashtour.new_id(pid, b), pid, b, mashtour.POSITION, s, normalise_hemistich(s)])
+                    continue
                 ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s, normalise_hemistich(s)])
                 ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])
             for r in refs:
@@ -783,7 +794,7 @@ def main():
             issues = list(dict.fromkeys(p.flags))
             if not p.title: issues.append("empty title")
             if len(p.bayts) < 2: issues.append("fewer than 2 abyat")
-            if any(not j for _, j in p.bayts): issues.append("missing ajuz")
+            if any(not j for _, j in p.bayts) and not p.mashtour: issues.append("missing ajuz")
             joined = [t for pair in p.bayts for h in pair for t in long_tokens(h)]
             if joined:                       # cannot tell where the spaces go: do not guess, flag
                 issues.append(f"possible joined words ({len(joined)} tokens, e.g. {joined[0]})")
@@ -907,7 +918,7 @@ def main():
                 ws_p.append([pid_, gid, title, poet, "modern", "UAE", "recording",
                              f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", "public", raw,
                              len(bayts), assign_split(gid), False,
-                             *page_cols(f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", None, None)])
+                             *page_cols(f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", None, None), None])
                 for b, (s, j) in enumerate(bayts, 1):
                     ws_h.append([f"{pid_}_{b}_S", pid_, b, "sadr", s, normalise_hemistich(s)])
                     ws_h.append([f"{pid_}_{b}_A", pid_, b, "ajuz", j, normalise_hemistich(j)])
@@ -921,6 +932,7 @@ def main():
             ref = row[ref_i].value
             row[ref_i + 2].value = page_cols(ref, None, None)[0]
             row[ref_i + 3].value = page_of(ref) or poem_page.get(row[pid_i].value)
+    text_fixes.apply_workbook(wb, normalise_hemistich)      # the owner's word corrections (config/text_corrections.tsv)
     for ws in (ws_p, ws_h, ws_r, ws_m, ws_f, ws_n, ws_g):
         ws.sheet_view.rightToLeft = True
     wb.save(a.out)

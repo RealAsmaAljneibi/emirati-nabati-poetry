@@ -7,7 +7,7 @@ against them ("published before, by the same poet or by another?").
 The Emirati recited poems are NOT here: they are in DS01 (extract_poems.py --khaleeji).
 Audio and the DL labels are not used. SADA files (conversational speech) are not read.
 
-Output (git-ignored): data/processed/Khaleeji_originality_db.xlsx
+Output (git-ignored): data/khaleeji/Khaleeji_originality_db.xlsx
   poems          : DS01 poem columns + country, poem_date; raw_text = all clips of the source_poem joined in order
   hemistichs     : DS01 hemistich columns (abyat grouped automatically from recitation clips, see khaleeji.py)
   extraction_log : grouping notes and status per poem (informational)
@@ -25,14 +25,14 @@ from extract_poems import assign_split, norm_key, normalise_hemistich
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True, help="the DL project's data/processed folder")
-    ap.add_argument("--ds01", default="data/processed/DS01_poems.xlsx")
-    ap.add_argument("--out", default="data/processed/Khaleeji_originality_db.xlsx")
+    ap.add_argument("--ds01", default="data/ds01/DS01_poems.xlsx")
+    ap.add_argument("--out", default="data/khaleeji/Khaleeji_originality_db.xlsx")
     a = ap.parse_args()
 
     wb = Workbook()
     ws_p = wb.active; ws_p.title = "poems"
     ws_p.append(["poem_id", "group_id", "title", "poet", "era", "region", "source_type", "source_ref",
-                 "permission", "raw_text", "n_abyat", "split", "phase1_use", "book_id", "page_start", "page_end",
+                 "permission", "raw_text", "n_abyat", "split", "phase1_use", "book_id", "page_start", "page_end", "link_type",
                  "country", "poem_date"])
     ws_h = wb.create_sheet("hemistichs")
     ws_h.append(["hemistich_id", "poem_id", "bayt_no", "position", "original_text", "normalised_text"])
@@ -63,7 +63,7 @@ def main():
         gid = seen.setdefault(key, pid) if key else pid
         ws_p.append([pid, gid, q["title"], q["poet"], "modern", q["country"] or "unknown (Gulf)", "recording",
                      f"{khaleeji.SRC_ID} Khaleeji recited poems, {q['source_poem']}", "public", raw, len(bayts),
-                     assign_split(gid), False, khaleeji.SRC_ID, None, None, q["country"] or "unknown", q["date"]])
+                     assign_split(gid), False, khaleeji.SRC_ID, None, None, None, q["country"] or "unknown", q["date"]])
         for b, (s, j) in enumerate(bayts, 1):
             ws_h.append([f"{pid}_{b}_S", pid, b, "sadr", s, normalise_hemistich(s)])
             ws_h.append([f"{pid}_{b}_A", pid, b, "ajuz", j, normalise_hemistich(j)])

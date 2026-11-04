@@ -9,7 +9,7 @@ exception only applies while DS01 still has exactly that count).
 import csv, os, re, sys, collections
 import openpyxl
 
-DS01 = "data/processed/DS01_poems.xlsx"
+DS01 = "data/ds01/DS01_poems.xlsx"
 COUNTS = "docs/knowledge/Poem_Counts_by_Book.xlsx"
 EXCEPTIONS = "docs/knowledge/count_exceptions.csv"
 # DS01 poem_id prefix -> book id as written in the Summary sheet's first column
