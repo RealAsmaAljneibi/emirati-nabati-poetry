@@ -8,3 +8,14 @@ pillow
 # System dependencies (not pip-installable), macOS:
 #   brew install tesseract tesseract-lang poppler
 pytest
+
+# pipeline/eval/ (evaluation harness, baselines, reading model)
+numpy
+scikit-learn
+sklearn-crfsuite
+torch
+transformers
+peft
+accelerate
+sentencepiece
+# ByT5 base for the reading model: Hugging Face `basharalrfooh/Fine-Tashkeel` -> data/models/fine_tashkeel (huggingface_hub.snapshot_download)

@@ -87,3 +87,20 @@ rescan-ds03:
 
 balance:  ## poem-level balancing dry run (add APPLY=1 to write)
 	.venv/bin/python pipeline/balance_poems.py $(if $(APPLY),--apply,)
+
+# Reproduce every table in results/ (val; test is run once by hand: python pipeline/eval/final_test.py {crf|lexicon|byt5} then `report`).
+# Needs data/ (git-ignored), the packages of requirements.txt and, for the ByT5 rows, data/models/fine_tashkeel (Hugging Face basharalrfooh/Fine-Tashkeel).
+.PHONY: eval eval-quick
+eval-quick:
+	$(PY) pipeline/eval/gold_audit.py
+	$(PY) pipeline/eval/gold_validity.py
+	$(PY) pipeline/eval/crf_baseline.py
+	$(PY) pipeline/eval/inject_errors.py
+	$(PY) pipeline/eval/reading_models.py lexicon
+	$(PY) pipeline/eval/make_report.py
+
+eval: eval-quick
+	for r in 8 16; do for e in 12 25; do $(PY) pipeline/eval/reading_models.py byt5 --r $$r --n 316 --epochs $$e --tag byt5_r$${r}_n316$$( [ $$e = 25 ] && echo _e25 ); done; done
+	for n in 100 200 300; do $(PY) pipeline/eval/reading_models.py byt5 --r 16 --n $$n --epochs 25 --tag byt5_r16_n$${n}_e25; done
+	$(PY) pipeline/eval/make_report.py
+	$(PY) pipeline/eval/final_test.py report
