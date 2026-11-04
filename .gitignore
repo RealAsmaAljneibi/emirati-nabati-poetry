@@ -30,3 +30,4 @@ docs/aidha_masoud/
 
 # Third-party papers (full text): reading copies only, not redistributed
 docs/papers/
+results/*.json
