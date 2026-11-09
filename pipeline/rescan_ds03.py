@@ -60,7 +60,7 @@ def fit_text(pc, key):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--date", default="2026-11-03")
+    ap.add_argument("--date", default=__import__("datetime").date.today().isoformat())   # never the date of an older report: it would overwrite it
     a = ap.parse_args()
     out = f"data/reports/rescan_{a.date}"
     os.makedirs(out, exist_ok=True)
@@ -146,14 +146,16 @@ def write_workbook(path, results, lines, hem, old, old_poems):
         r = hem[L["hemistich_id"]]
         kasr_txt = "؛ ".join(f"{r['original_text'][a:b]}" for a, b in L["kasr_spans_L0"]) if L["kasr_spans_L0"] else ""
         flags = "، ".join(f"{f['rule']}@{f['symbol_span'][0]}-{f['symbol_span'][1]}" for f in L["rule_flags"])
-        row = [L["poem_id"], L["hemistich_id"], ar[L["class"]], None, f"{L['reading_source']}/{L['reading_status']}", L["khalili"] or "", L.get("khalili_metrical") or "",
-               " ".join(L["units_ar"]) if L["units_ar"] else "", " ".join(t["label"] for t in L["tafilat"]), flags,
+        div = L.get("division") or {}
+        feet = " ".join(t["label"] for t in L["tafilat"]) or (" ".join(div.get("labels") or []) + (" (تقسيم للعرض)" if div.get("labels") else ""))
+        row = [L["poem_id"], L["hemistich_id"], ar[L["class"]], None, f"{L['reading_source']}/{L['reading_status']}", L["khalili"] or "", L.get("khalili_divided") or L.get("khalili_metrical") or "",
+               L.get("khalili_syllabic") or "", " ".join(L["units_ar"]) if L["units_ar"] else "", feet, flags,
                WAZN_AR[v["wazn"]] + (f" — {reason_ar(v)}" if v.get("reason") else ""),
                QAFIYA_AR[v["qafiya"]] + (f" ({v['qafiya_reason']})" if v.get("qafiya_reason") else ""), kasr_txt, prev_verdict(o),
                "نعم" if L["changed"] else "", ""]
         srows.append(row)
         if v["status"] == "review" or L["rule_flags"] or v.get("qafiya") == "review":
-            review.append([row[0], row[1], row[2], None, row[6], row[9], row[10], row[11], row[12], row[13]])
+            review.append([row[0], row[1], row[2], None, row[6], row[10], row[11], row[12], row[13], row[14]])
     # the reading text: read straight from the chosen readings so it is the owner's text, unchanged
     texts = {x["reading_id"]: x["text"] for x in sync.read_jsonl(READINGS)}
     rid = {L["hemistich_id"]: L["reading_id"] for L in lines}
@@ -161,10 +163,10 @@ def write_workbook(path, results, lines, hem, old, old_poems):
         row[3] = texts.get(rid[row[1]], "")
     for row in review:
         row[3] = texts.get(rid[row[1]], "")
-    sheet("الأشطر", ["poem_id", "hemistich_id", "الموقع", "القراءة", "المصدر/الحالة", "الرموز (/0)", "الرموز بعد طيّ الساكنين", "الأسباب والأوتاد", "التفاعيل",
-                    "التنبيهات (R1/R2/F1)", "حكم الوزن", "حكم القافية", "موضع الكسر", "الحكم السابق", "تغيّر؟", "ملاحظة أسماء"],
-          srows, [11, 15, 9, 38, 14, 30, 30, 34, 26, 16, 26, 16, 20, 12, 7, 24])
-    sheet("للمراجعة", ["poem_id", "hemistich_id", "الموقع", "القراءة", "الرموز (/0)", "التنبيهات", "حكم الوزن", "حكم القافية", "موضع الكسر",
+    sheet("الأشطر", ["poem_id", "hemistich_id", "الموقع", "القراءة", "المصدر/الحالة", "الرموز (/0)", "الرموز بعد الطيّ، مقسّمة |", "المقاطع (ب – 0)، مقسّمة |", "الأسباب والأوتاد", "التفاعيل",
+                    "التنبيهات (R1/R2/R3/F1)", "حكم الوزن", "حكم القافية", "موضع الكسر", "الحكم السابق", "تغيّر؟", "ملاحظة أسماء"],
+          srows, [11, 15, 9, 38, 14, 30, 30, 30, 34, 26, 16, 26, 16, 20, 12, 7, 24])
+    sheet("للمراجعة", ["poem_id", "hemistich_id", "الموقع", "القراءة", "الرموز بعد الطيّ، مقسّمة |", "التنبيهات", "حكم الوزن", "حكم القافية", "موضع الكسر",
                       "الحكم السابق"], review, [11, 15, 9, 38, 30, 16, 28, 16, 20, 12])
     c = collections.Counter((L["verdict"].get("reason") or "").split(";")[0] for L in lines)
     qs = [
@@ -201,7 +203,7 @@ def write_summary(path, results, lines, old, old_poems, problems):
     names = collections.Counter(res["poem"]["bahr"] or "custom" for res in results.values())
     with open(path, "w", encoding="utf-8") as f:
         w = lambda s="": f.write(s + "\n")
-        w("# DS03 re-scan, 3 Nov 2026 (Expert Rules v3.2, ADR-0007)")
+        w(f"# DS03 re-scan, {os.path.basename(os.path.dirname(path)).replace('rescan_', '')} (Expert Rules v3.2, ADR-0007; METHODOLOGY is the rule source)")
         w()
         w(f"{len(lines)} owner-confirmed readings in {len(results)} poems, scanned with the DS03-v3 engine. The owner's workbook and readings were hashed before and after: identical (`owner_hash_check.json`). Schema problems: {len(problems)}.")
         w()
@@ -218,6 +220,16 @@ def write_summary(path, results, lines, old, old_poems, problems):
         w(f"| Previous method (2s and 3s, Pattern A/B, with licences) | {old_fit} of {len(lines)} | {old_fit/len(lines):.1%} |")
         w()
         w("The two methods are not the same measure: the old one fitted each line to its poem's Pattern, the new one fits each ṣadr to the ṣadrs and each ʿajuz to the ʿajuz of its poem. Neither number says a line is wrong; a line outside the reference is a kasr *candidate* for the owner's review.")
+        w()
+        dc = collections.Counter((L.get("division") or {}).get("origin") or "none" for L in lines)
+        incomplete = [L["hemistich_id"] for L in lines if not (L.get("division") or {}).get("complete", True)]
+        w("## Separator check (Bu Nasser, 9 Nov 2026: the separator between feet is essential to prosodic writing)")
+        w()
+        w(f"Every line is written twice, `/0` and `ب – 0`, both divided with ` | `. Lines with a separator between every two feet: "
+          f"{len(lines) - len(incomplete)} of {len(lines)}" + (f"; incomplete: {', '.join(incomplete)}" if incomplete else "") + ".")
+        w("Where the division comes from: " + ", ".join(f"{k} {n}" for k, n in dc.most_common()) +
+          " (form = the line equals the matched baḥr form; reference = equals the class reference; line = its own string tiled into listed feet, "
+          "for licence, zihāf and kasr lines; reference_aligned = no listed feet tile it, cut at the reference's foot lengths, '؟' marks a piece that is no foot).")
         w()
         w("## Verdicts")
         w()

@@ -6,11 +6,15 @@ from emirati_poetry.wazn import bahr_library as lib, consistency, engine, khalil
 
 
 def reading(khalili_string):
-    """a synthetic reading whose Khalili string is `khalili_string` ('/0' pairs only), one word per 2-3 symbols"""
+    """a synthetic reading whose Khalili string is `khalili_string` ('/0' pairs, '//0', and a final '/00'), one word per 2-3 symbols"""
     out, i = [], 0
     while i < len(khalili_string):
-        if khalili_string.startswith("//0", i):
+        if khalili_string.startswith("//00", i) and i + 4 == len(khalili_string):
+            out.append("بَبَبْبْ"); i += 4
+        elif khalili_string.startswith("//0", i):
             out.append("بَبَبْ"); i += 3
+        elif khalili_string.startswith("/00", i) and i + 3 == len(khalili_string):
+            out.append("بَبْبْ"); i += 3
         elif khalili_string.startswith("/0", i):
             out.append("بَبْ"); i += 2
         else:
@@ -148,8 +152,61 @@ def test_eval14_engine_never_changes_the_readings_it_reads():
 
 
 def test_label_follows_the_tashkeel_of_the_last_letter():
-    sym = lambda ch: [{"letter": "ب", "state": "/", "idx": 0, "word": 0}, {"letter": ch, "state": "0", "idx": 1, "word": 0}]
-    assert tafilat.resolve_label("فاعلن", sym("ا"))[0] == "فاعلا" and tafilat.resolve_label("فاعلن", sym("ن"))[0] == "فاعلن"
+    """6 Nov 2026: فاعلا is cancelled (covered by فاعلن); the مستفع / فعلان pair still follows the tashkeel"""
+    sym = lambda *chs: [{"letter": c, "state": "/" if i == 0 else "0", "idx": i, "word": 0} for i, c in enumerate(chs)]
+    assert tafilat.is_removed("فاعلا") and "فاعلا" not in tafilat.BY_LABEL
+    assert tafilat.resolve_label("فاعلن", sym("ب", "ا"))[0] == "فاعلن" and tafilat.resolve_label("فاعلن", sym("ب", "ن"))[0] == "فاعلن"
+    assert tafilat.resolve_label("مستفع", sym("ب", "ا", "ن"))[0] == "فعلان" and tafilat.resolve_label("فعلان", sym("ب", "ب", "ع"))[0] == "مستفع"
+
+
+from emirati_poetry.wazn import notation
+
+
+def test_syllable_notation_round_trips_and_marks_the_lone_sakin():
+    """Bu Nasser 6 Nov 2026 (rule 1 and 4): ب = moving, – = moving + sākin, 0 = the sākin left alone; | between taf'īlāt"""
+    assert notation.syllabic("//0/0/0") == "ب – – –" and notation.syllabic("/00") == "– 0"
+    assert notation.syllabic("//0/0/0//0//0", [[0, 6], [7, 12]]) == "ب – – – | ب – ب –"
+    assert notation.to_khalili("ب – – – | ب – ب –") == "//0/0/0//0//0" and notation.to_khalili("ب — 0") == "//00"
+    assert tafilat.syllabic_of("مستفعلن") == "– – ب –" and tafilat.syllabic_of("مستفعلان") == "– – ب – 0"
+    for f in tafilat.FORMS:
+        assert notation.to_khalili(f["syllabic"]) == f["khalili"], f["label"]
+
+
+def test_r3_first_letter_of_a_shatr_must_be_moving():
+    """Bu Nasser 6 Nov 2026 (rule 2): a shaṭr never starts on a sākin; a flag for the owner, never an edit"""
+    assert [f["rule"] for f in phonotactics.check("0/0//0")] == ["R3"]
+    assert phonotactics.check("/0/0//0") == []
+    bad = {"id": "X", "position": "sadr", "bayt_no": 1, "reading": "بْبَ بَبْ", "original": "بب بب", "source": "owner", "status": "confirmed"}
+    v = engine.scan_poem("P", [bad, line(2, "sadr", "/0/0", 2), line(3, "sadr", "/0/0", 3)], "shatrayn")["lines"]
+    x = next(l for l in v if l["hemistich_id"] == "X")
+    assert x["rule_flags"][0]["rule"] == "R3" and x["verdict"]["wazn"] == "review" and "R3" in x["verdict"]["reason"]
+
+
+def test_two_sakin_ending_points_to_an_an_at_tafila():
+    """Bu Nasser 6 Nov 2026 (rule 4): every listed form has a مذال twin ending in ان / ات; the twin names the same baḥr"""
+    assert tafilat.mudhal_of("مستفعلن") == "مستفعلان" and tafilat.mudhal_of("فاعلاتن") == "فاعلاتان" and tafilat.mudhal_of("فا") == "فاع"
+    plain, twin = lib.BY_ID["3"], lib.BY_ID["3+"]
+    assert twin["khalili"] == plain["khalili"] + "0" and twin["tafilat"][-1] == "فاعلاتان" and twin["mudhal"] and lib.same_bahr(plain, twin)
+    assert "7a+" not in lib.BY_ID                                   # فا + sākin is already 7b (فاع)
+    res = engine.scan_poem("P", [line(i, "sadr", "/0/0//0/0/0//0/0//0/0" + "0", i) for i in range(1, 4)], "shatrayn")
+    assert res["poem"]["bahr"] == "المسحوب" and res["lines"][0]["tafilat"][-1]["label"] == "فاعلاتان"
+    assert res["poem"]["references_syllabic"]["sadr"] == "– – ب – | – – ب – | – ب – – 0"
+
+
+def test_three_foot_hajini_is_named():
+    """6 Nov 2026 (Asma's note on MIT-0090): مستفعلن فاعلن مستفعلن and مستفعلن فاعل مستفعلن are الهجيني; with the extra sākin too"""
+    sadr = [line(i, "sadr", "/0/0//0" + "/0//0" + "/0/0//0" + "0", i) for i in range(1, 4)]
+    ajuz = [line(10 + i, "ajuz", "/0/0//0" + "/0/0" + "/0/0//0" + "0", i) for i in range(1, 4)]
+    p = engine.scan_poem("P", sadr + ajuz, "shatrayn")["poem"]
+    assert p["bahr"] == "الهجيني" and p["naming_status"] == "ok"
+
+
+def test_zihaf_layer_switch_keeps_the_candidate_on_record():
+    r = engine.scan_line(line(8, "sadr", "//0//0/0/0//0", 8)); r["variants"] = [(r["metrical"], [])]
+    on, _ = engine.verdict(r, "/0/0//0/0/0//0", None, zihaf_layer=True)
+    off, _ = engine.verdict(r, "/0/0//0/0/0//0", None, zihaf_layer=False)
+    assert on["wazn"] == "salim" and on["reason"] == "zihaf"
+    assert off["wazn"] == "kasr" and off["zihaf_candidate"][0]["name"] == "خبن" and not off.get("fit_with_zihaf")
 
 
 def test_eval17_flagged_line_equal_to_reference_is_still_review():

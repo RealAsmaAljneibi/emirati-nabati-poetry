@@ -28,6 +28,52 @@ SUK, KAS, FAT, DAM, SHD = "ْ", "ِ", "َ", "ُ", "ّ"
 LET = re.compile("[ء-ي]"); MARK = set("ًٌٍَُِّْ")
 MADD_OF = {FAT: "ا", DAM: "و", KAS: "ي"}; MADD = set("اويى")
 RANK = {"strict": 0, None: 0, "licence": 1, "zihaf": 2}
+_V = f"[{KAS}{FAT}{DAM}]"; _C = "[ب-نه-ي]"; _CONS = "[ب-نه]"
+_bare = lambda w: re.sub("[ً-ْ]", "", w)
+PROSTHETIC = set()   # P24 (Asma, 9 Nov 2026): the word stems she herself writes with a prosthetic اِ (train/val readings only), filled in main()
+
+
+def learn_prosthetic(rd, hem, poems):
+    """stems (letters only) of words written اِ + consonant + sukūn anywhere in her train/val readings: the dialect words that begin
+    with a cluster (اِنْت, اِمْنِل, اِلْيوم, اِعْطاك, اِبْلاك …). A line-initial اِ is proposed only for such a word (P24)."""
+    out = set()
+    for h, r in rd.items():
+        if poems.get(hem[h]["poem_id"], {}).get("split") == "test":
+            continue
+        for w in N(r["text"]).split():
+            if w.startswith("ا" + KAS) and len(w) > 3 and w[3] == SUK:
+                out.add(_bare(w[2:]))
+    return out
+
+
+HOLDS_TSV = os.path.join("src", "emirati_poetry", "config", "owner_holds.tsv")
+
+
+def load_holds():
+    """lines whose last engine proposal Asma overturned (re-typed or reverted): her reading stands; balancing never proposes on them again"""
+    if not os.path.exists(HOLDS_TSV):
+        return {}
+    with open(HOLDS_TSV, encoding="utf-8") as f:
+        rows = [l.rstrip("\n").split("\t") for l in f if l.strip() and not l.startswith("#")]
+    return {r[0]: r[2] if len(r) > 2 else "" for r in rows[1:]}
+
+
+def prosthetic_ok(text):
+    first = text.split()[0] if text.split() else ""
+    return first.startswith("ا" + KAS) and _bare(first[2:]) in PROSTHETIC
+
+
+# moves learned from Asma's own corrections of 9 Nov 2026 (balance workbook of 6 Nov, column "القراءة بعد"; METHODOLOGY §3 P20-P23)
+OWNER_MOVES_9NOV = (
+    # P20 the vowel moves one letter to the right at the END of a word: …CvCْ -> …CْCv (فَعِلْ -> فَعْلِ, لَجِلْ -> لَجْلِ). Only after a
+    # voweled letter (never making a word-initial cluster or splitting a doubled pair), never on two copies of one letter
+    ("نقل الحركة داخل الكلمة", 1, re.compile(f"(?<={_V})({_CONS})({_V})({_CONS}){SUK}(?= |$)"),
+     lambda m: m.group(0) if m.group(1) == m.group(3) else f"{m.group(1)}{SUK}{m.group(3)}{m.group(2)}"),
+    # P21 a word-initial hamza is dropped and its vowel passes to the letter before it, inside a word or across the space
+    ("إسقاط الهمزة ونقل حركتها", 1, re.compile(f"({_CONS}){SUK}( ?)أ({_V})"), lambda m: f"{m.group(1)}{m.group(3)}{m.group(2)}"),
+    # P22 a word-final consonant doubled, the second with a fatha (her كَمْ -> كَمْمَ), beside the kasra form of 4 Nov
+    ("تضعيف آخر الكلمة بفتحة", 2, re.compile(f"({_CONS}){SUK}(?= |$)"), lambda m: f"{m.group(1)}{SUK}{m.group(1)}{FAT}"),
+)
 
 
 def letters(text):
@@ -68,7 +114,15 @@ def moves(text):
         if mk == SUK and ch not in MADD and (i + 1 == len(L) or text[end:end + 1] == " ") and idx != last:   # double a final consonant
             out.append(("تضعيف آخر الكلمة", 2, text[:end] + ch + KAS + text[end:]))
     for name, new in l4.gen(text):
+        if name == "P" and not prosthetic_ok(new):
+            continue                                                     # P24: اِ only on a word she herself says with a prosthetic vowel
         out.append((f"نمط {name}", 1, new))
+    if text.startswith("و" + SUK):                                       # P19 (9 Nov): an initial still و takes its own vowel, kasra first
+        out.append(("واو البداية تُحرَّك (كسرة)", 1, "و" + KAS + text[2:]))
+        out.append(("واو البداية تُحرَّك (ضمة)", 1, "و" + DAM + text[2:]))
+    for name, cost, rx, rep in OWNER_MOVES_9NOV:
+        for m in rx.finditer(text):
+            out.append((name, cost, text[:m.start()] + rep(m) + text[m.end():]))
     seen, uniq = {text}, []
     for k, c, t in out:
         if t not in seen:
@@ -147,11 +201,20 @@ def elect(lines_cls, fitter_vote, bahr):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--apply", action="store_true"); ap.add_argument("--date", default=datetime.date.today().isoformat()); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--apply", action="store_true"); ap.add_argument("--date", default=datetime.date.today().isoformat())
+    ap.add_argument("--no-zihaf", action="store_true", help="search with the deviation layer off (Asma, 9 Nov 2026: deviation = last priority): lines that fit only through a deviation are searched for a strict or licence fit too")
+    ap.add_argument("--tag", default=None, help="marks_source tag for --apply (default owner-balance-<date>)")
+    a = ap.parse_args()
+    a.tag = a.tag or f"owner-balance-{a.date}"
+    if a.no_zihaf:
+        from emirati_poetry.wazn import engine
+        engine.ZIHAF_LAYER = False
     hem, poems = sync.load_corpus("data/ds01/export")
     excl = v3.load_exclusions()
     rd = {r["hemistich_id"]: r for r in sync.read_jsonl("data/ds03/tables/readings.jsonl") if r["source"] == "owner" and r["hemistich_id"] not in excl}
     anch, _ = v3.load_anchors()
+    PROSTHETIC.update(learn_prosthetic(rd, hem, poems)); print("prosthetic stems (train/val):", len(PROSTHETIC))
+    holds = load_holds(); print("owner holds (her reading stands):", len(holds))
     base = v3.scan_poems(rd, hem, poems, set(), anch)
     changes, elected, left = {}, {}, []
     for pid, res in base.items():
@@ -178,6 +241,8 @@ def main():
             for l in ls:
                 if l["hemistich_id"] in fitted and (pid, cls) not in elected:
                     continue
+                if l["hemistich_id"] in holds:
+                    left.append((pid, l["hemistich_id"], "قراءة أسماء ثابتة (رفضت الاقتراح السابق)")); continue
                 if not ft:
                     left.append((pid, l["hemistich_id"], "لا مرجع للصف")); continue
                 got = ft.search(l, l["reading"])
@@ -237,7 +302,7 @@ def main():
         for row in range(2, w.max_row + 1):
             hid = w.cell(row, head["hemistich_id"]).value
             if hid in changes:
-                w.cell(row, head["reading"]).value = changes[hid][1]; w.cell(row, head["marks_source"]).value = f"owner-balance-{a.date}"; n += 1
+                w.cell(row, head["reading"]).value = changes[hid][1]; w.cell(row, head["marks_source"]).value = a.tag; n += 1
     wbk.save(sync.XLSX); print("written:", n, "| salim after:", sum(1 for v in after.values() if v == "salim"), "of", len(after))
 
 

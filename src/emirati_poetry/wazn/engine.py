@@ -10,7 +10,11 @@ string differs from its metrical string and fits only through the fold is سلي
 import collections
 from collections import Counter
 
-from . import bahr_library as lib, consistency, kasr as kasr_mod, khalili, licences as lic, match, phonotactics, qafiya as qf, tafilat as tf, units, zihaf
+from . import bahr_library as lib, consistency, kasr as kasr_mod, khalili, licences as lic, match, notation, phonotactics, qafiya as qf, tafilat as tf, units, zihaf
+
+# The zihāf layer (§11.2, video-source rules). Bu Nasser (6 Nov 2026) does not agree with it; whether it stays is Asma's decision.
+# False = a line that fits only through a zihāf is a kasr candidate; the layer still runs and reports `zihaf_candidate` for the record.
+ZIHAF_LAYER = True
 
 
 def fold(khalili, symbols):
@@ -52,9 +56,11 @@ def _darb(variants, ref, ref_form):
     return None
 
 
-def verdict(line, ref, ref_form, allowed=None, bahr=None):
+def verdict(line, ref, ref_form, allowed=None, bahr=None, zihaf_layer=None):
     """-> (verdict dict, licences_used list). `ref` is the class reference (a metrical string); `allowed` the set of strings the
-    class accepts (the owner's anchors may list more than one, e.g. two ḍarb forms); default {ref}."""
+    class accepts (the owner's anchors may list more than one, e.g. two ḍarb forms); default {ref}.
+    `zihaf_layer` None -> the module default ZIHAF_LAYER."""
+    zihaf_layer = ZIHAF_LAYER if zihaf_layer is None else zihaf_layer
     k = line["metrical"]
     allowed = set(allowed or ()) | ({ref} if ref else set())
     two_sukun = [{"licence": "two_sukun", "index": i, "source": lic.LICENCES["two_sukun"]["source"]} for i in line.get("fold", [])]
@@ -82,7 +88,7 @@ def verdict(line, ref, ref_form, allowed=None, bahr=None):
         z = zihaf.fit(k, a, labels if a == ref else None, bahr)
         if z and (best is None or len(z) < len(best)):
             best = z
-    if best:
+    if best and zihaf_layer:
         if any(u["at_end"] for u in best):
             return {"wazn": "review", "status": "review", "reason": "zihaf_at_end", "fit_strict": False, "fit_with_licences": False,
                     "fit_with_zihaf": False, "zihaf_used": best}, two_sukun
@@ -95,13 +101,15 @@ def verdict(line, ref, ref_form, allowed=None, bahr=None):
     v = {"wazn": "kasr", "status": "review", "reason": "kasr_in_wazn", "fit_strict": False, "fit_with_licences": False,
          "typo_candidate": rep["typo_candidate"], "single_symbol_fix": rep["single_symbol_fix"], "kasr_spans_L0": rep["kasr_spans_L0"],
          "differences": rep["differences"]}
+    if best:                                       # layer off: recorded, not accepted
+        v["zihaf_candidate"] = best
     return v, []
 
 
-def scan_poem(poem_id, lines, verse_structure="shatrayn", anchors=None):
+def scan_poem(poem_id, lines, verse_structure="shatrayn", anchors=None, zihaf_layer=None):
     """lines: [{"id","position","bayt_no","reading","original","source","status"}]; anchors: {class: [metrical strings]} written by
     the owner (DS03_reference_anchors.xlsx) - when given for a class they ARE the reference and the vote is kept only as a check.
-    -> {"poem": {...}, "lines": [...]}"""
+    zihaf_layer: None -> ZIHAF_LAYER. -> {"poem": {...}, "lines": [...]}"""
     scanned = [scan_line(l) for l in lines]
     classes = {}
     for s in scanned:
@@ -137,14 +145,18 @@ def scan_poem(poem_id, lines, verse_structure="shatrayn", anchors=None):
         form = lib.BY_ID.get(naming["form_ids"].get(c)) if naming["form_ids"] else None
         qref, per = qres[c]
         for s, f, q in zip(ls, feats[c], per):
-            v, used = verdict(s, ref, form, refs[c].get("allowed"), naming["bahr"])
+            v, used = verdict(s, ref, form, refs[c].get("allowed"), naming["bahr"], zihaf_layer)
             v.setdefault("fit_with_zihaf", bool(v.get("fit_with_licences")))
             qv = _qafiya_verdict(q, rhyme, c, s, dous)
             labels = _labels(s, form, ref)
+            div = _division(s, form, ref, labels)
             out_lines.append({
                 "hemistich_id": s["hemistich_id"], "position": s["position"], "class": c, "bayt_no": s["bayt_no"],
                 "reading_source": s["reading_source"], "reading_status": s["reading_status"],
-                "khalili": s["khalili"], "khalili_metrical": s["metrical"], "fold_indices": s["fold"], "khalili_map": [{k: x[k] for k in ("letter", "state", "word", "idx", "l0")} for x in s["symbols"]],
+                "khalili": s["khalili"], "khalili_metrical": s["metrical"], "fold_indices": s["fold"],
+                "khalili_divided": div["divided"], "khalili_syllabic": div["syllabic"],
+                "division": {"labels": div["labels"], "spans": div["spans"], "origin": div["origin"], "complete": div["complete"]},
+                "khalili_map": [{k: x[k] for k in ("letter", "state", "word", "idx", "l0")} for x in s["symbols"]],
                 "rule_flags": s["rule_flags"], "units": s["units"], "units_ar": units.arabic(s["units"]),
                 "tafilat": labels, "match": {"form_id": naming["form_ids"].get(c), "bahr": naming["bahr"], "tarooq": naming["tarooq"].get(c)},
                 "verdict": {**v, "qafiya": qv["verdict"], "qafiya_reason": qv["reason"], "label_origin": labels[0]["origin"] if labels else None},
@@ -155,6 +167,7 @@ def scan_poem(poem_id, lines, verse_structure="shatrayn", anchors=None):
             fit[(c, "strict")] += bool(v.get("fit_strict"))
             fit[(c, "licences")] += bool(v.get("fit_with_licences"))
             fit[(c, "zihaf")] += bool(v.get("fit_with_zihaf"))
+    ref_div = {c: _ref_division(r["khalili"], lib.BY_ID.get(naming["form_ids"].get(c)) if naming["form_ids"] else None) for c, r in refs.items()}
     # poem balance (Asma, 4 Nov 2026): the size of the error instead of dropping the poem. A bayt is clean when every line of it is سليم.
     by_bayt = collections.defaultdict(list)
     for L in out_lines:
@@ -170,6 +183,13 @@ def scan_poem(poem_id, lines, verse_structure="shatrayn", anchors=None):
             "tarooq_line": naming["tarooq"].get("line"), "meter_category": naming["meter_category"], "custom": naming["custom"],
             "bayt_form": bayt_form, "rhyme_structure": rhyme, "poem_kind": "qasida" if nbayts >= 7 else "qita",
             "references": {c: r["khalili"] for c, r in refs.items()}, "reference_source": {c: r["source"] for c, r in refs.items()},
+            "references_syllabic": {c: d["syllabic"] for c, d in ref_div.items()},
+            "references_divided": {c: d["divided"] for c, d in ref_div.items()},
+            "reference_feet": {c: d["labels"] for c, d in ref_div.items()},
+            # Bu Nasser (9 Nov 2026): the separator is essential; every line's two writings must carry one between every two feet
+            "division_check": {"lines": len(out_lines), "complete": sum(1 for L in out_lines if L["division"]["complete"]),
+                               "origins": dict(Counter(L["division"]["origin"] or "none" for L in out_lines))},
+            "zihaf_layer": ZIHAF_LAYER if zihaf_layer is None else zihaf_layer,
             "reference_allowed": {c: r.get("allowed", [r["khalili"]]) for c, r in refs.items()}, "vote": vote, "reference_ties": {c: r["tie"] for c, r in refs.items() if r["tie"]},
             "fit_by_class": {c: {"read": fit[(c, "read")], "strict": fit[(c, "strict")], "with_licences": fit[(c, "licences")],
                                  "with_zihaf": fit[(c, "zihaf")], "total": len(ls)} for c, ls in classes.items()},
@@ -189,6 +209,56 @@ def _qafiya_verdict(q, rhyme, cls, s, dous):
     if s["bayt_no"] is not None and (s["bayt_no"], cls) in dous:
         v["reason"] = (v["reason"] + "; " if v["reason"] else "") + "possible_dous"
     return v
+
+
+def _ref_feet(ref, form):
+    """the feet of a class reference: the matched form's, else the free division (match.segment). -> list of labels"""
+    if not ref:
+        return []
+    if form and form["khalili"] == ref:
+        return list(form["tafilat"])
+    return list(match.segment(ref) or [])
+
+
+def _ref_division(ref, form):
+    """the class reference in both writings, divided: {"divided": '/0/0//0 | …', "syllabic": '– – ب – | …', "labels": [...]}"""
+    if not ref:
+        return {"divided": None, "syllabic": None, "labels": []}
+    names = _ref_feet(ref, form)
+    spans = tf.tile(ref, names) if names else None
+    return {"divided": notation.divided(ref, spans), "syllabic": notation.syllabic(ref, spans), "labels": names}
+
+
+def _division(s, form, ref, labels):
+    """Every line gets a division into feet, so that both prosodic writings carry the separator (Bu Nasser: essential; 9 Nov 2026).
+    origin: "form" (the line equals the matched baḥr form), "reference" (equals the class reference; free division), "line" (the
+    line's own string tiled into listed feet: licence, zihāf and kasr lines), "reference_aligned" (no listed feet tile it: cut at the
+    reference's foot lengths, a piece that is no listed foot is labelled '؟'), "undivided" (no reference either), None (no string).
+    The division of a line that is not its reference is a display, not a verdict."""
+    k = s["metrical"]
+    if not k:
+        return {"labels": [], "spans": [], "origin": None, "divided": "", "syllabic": "", "complete": True}
+    if labels:
+        names, origin = [t["label"] for t in labels], "form" if form and k == form["khalili"] else "reference"
+    elif form and k == form["khalili"]:
+        names, origin = list(form["tafilat"]), "form"
+    else:
+        names, origin = list(match.segment(k) or []), "reference" if k == ref else "line"
+    spans = tf.tile(k, names) if names else None
+    if not spans:
+        ref_names = _ref_feet(ref, form)
+        spans, names, pos = [], [], 0
+        for n in ref_names:
+            if pos >= len(k):
+                break
+            piece = k[pos:pos + len(tf.khalili_of(n))]
+            spans.append([pos, pos + len(piece) - 1]); names.append(tf.default_label(piece) or "؟"); pos += len(piece)
+        if pos < len(k):
+            spans.append([pos, len(k) - 1]); names.append(tf.default_label(k[pos:]) or "؟")
+        origin = "reference_aligned" if ref_names else "undivided"
+    divided = notation.divided(k, spans)
+    return {"labels": names, "spans": spans, "origin": origin, "divided": divided, "syllabic": notation.syllabic(k, spans),
+            "complete": notation.complete(divided, len(spans))}
 
 
 def _labels(s, form, ref):

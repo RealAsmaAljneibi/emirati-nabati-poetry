@@ -7,6 +7,7 @@ templates (v3 §8.3) are decided in match.py by rhyme structure and bayt form.
 from . import phonotactics, tafilat as tf
 
 BN, GUIDE, BOOK = "BN-N", "guideline", "book S1 (allowed by the owner)"
+BNR6 = "BN-R 6 Nov 2026"
 _P = lambda s: s.split()
 
 # (form_id, bahr, tarooq, tafilat, source, extra)   extra: {"rhyme": ..., "bayt_form": [...]}
@@ -18,6 +19,9 @@ _ROWS = [
     ("4", "الصخري", None, _P("مفاعيلن مفاعيلن فعولن"), BN + " p.13", {}),
     ("5a", "الهجيني", "الطويل (تام)", _P("مستفعلن فاعلن مستفعلن فاعلن"), BN + " p.13", {}),
     ("5b", "الهجيني", "الطويل (الشائع)", _P("مستفعلن فاعلن مستفعلن فاعل"), BN + " p.13", {}),
+    # Bu Nasser, 6 Nov 2026 (Asma's note on MIT-0090): the three-foot الهجيني, مستفعلن فاعل(ن) مستفعلن; the ṭārūq name is open
+    ("5c", "الهجيني", None, _P("مستفعلن فاعلن مستفعلن"), BNR6, {}),
+    ("5d", "الهجيني", None, _P("مستفعلن فاعل مستفعلن"), BNR6, {}),
     ("6", "الونة", "الهوبال", _P("مستفعلن مستفعل"), BN + " p.13", {"shared": "taghrouda_wanna", "bayt_form": ["mathluth"]}),
     ("7a", "الردح", "الممدود", _P("مستفعلن مستفعلن فا"), BN + " p.14", {}),
     ("7b", "الردح", "الممدود", _P("مستفعلن مستفعلن فاع"), BN + " p.14", {}),
@@ -58,7 +62,16 @@ for fid, bahr, tarooq, labels, src, extra in _ROWS:
     assert not any(tf.is_removed(x) for x in labels), fid
     FORMS.append({"form_id": fid, "bahr": bahr, "tarooq": tarooq, "tafilat": labels, "khalili": k, "source": src,
                   "meter_category": _category(labels), "bayt_form": extra.get("bayt_form"),
-                  "rhyme_structure": extra.get("rhyme"), "shared": extra.get("shared")})
+                  "rhyme_structure": extra.get("rhyme"), "shared": extra.get("shared"), "mudhal": False})
+# Bu Nasser, 6 Nov 2026 (rule 4): a shaṭr ending in two sākins ends in a taf'īlah with ان / ات. Every listed form therefore has a
+# مذال twin whose last foot carries the extra sākin (مستفعلن -> مستفعلان, فاعلاتن -> فاعلاتان, فا -> فاع ...), form_id "<id>+",
+# unless the notes already list that string as a form of its own (7a فا -> 7b فاع).
+_listed = {f["khalili"] for f in FORMS}
+for f in list(FORMS):
+    last = tf.mudhal_of(f["tafilat"][-1])
+    if last and f["khalili"] + "0" not in _listed:
+        FORMS.append({**f, "form_id": f["form_id"] + "+", "tafilat": f["tafilat"][:-1] + [last], "khalili": f["khalili"] + "0",
+                      "source": f["source"] + "; مذال: " + BNR6, "mudhal": True})
 BY_ID = {f["form_id"]: f for f in FORMS}
 BY_KHALILI = {}
 for _f in FORMS:
@@ -77,6 +90,6 @@ def forms_for(khalili):
 
 
 def same_bahr(f1, f2):
-    """are two forms forms of one baḥr? (1a/1b الهلالي, 5a/5b الهجيني, 7a/7b/7c الردح, 8a/8b التغرودة, same name otherwise)"""
+    """are two forms forms of one baḥr? (1a/1b الهلالي, 5a-5d الهجيني, 7a/7b/7c الردح, 8a/8b التغرودة, a form and its مذال twin, same name otherwise)"""
     fam = lambda f: {"المنكوس": "الهلالي"}.get(f["bahr"], f["bahr"])
     return fam(f1) == fam(f2) and f1["bahr"] is not None

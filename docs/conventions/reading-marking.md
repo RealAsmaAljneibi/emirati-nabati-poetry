@@ -1,5 +1,8 @@
 # How the `reading` column is marked (الكتابة الصوتية)
 
+> **Merged into `docs/knowledge/METHODOLOGY.md` §3 on 6 Nov 2026.** The rules below are kept as history and for the tool list; if this
+> file and METHODOLOGY ever differ, METHODOLOGY is right. New rules go there, not here.
+
 Source: the owner's instructions sheet (اقرأني in `data/ds03/owner/prosodic_emirati_pronunciation.xlsx`), her 19 hand-marked hemistichs of MIT-0016, and her decisions of 29 Oct 2026. These rules are decided. The owner's hand-marked rows are the standard: a script that disagrees with them is wrong. See ADR-0003 for why there are two text layers. Dialect questions stay with Bu Nasser through the `disputed` column.
 
 1. **Write what is pronounced.** `reading` holds only pronounced letters, including letters pronounced but not written in the book.

@@ -394,6 +394,8 @@ def export(out, ds01, include_drafts=False):
         s = scans.get(r["reading_id"]) if r else None
         return {"raw_book_text": h["original_text"], "vocalized_emirati_text": r["text"] if r else None,
                 "reading_status": r["status"] if r else None, "khalili": s and s["khalili"],
+                "khalili_divided": s and s.get("khalili_divided"), "syllabic": s and s.get("khalili_syllabic"),
+                "division_origin": s and (s.get("division") or {}).get("origin"),
                 "units": s and s["units_ar"], "mapped_tafilat": s and [t["label"] for t in s["tafilat"]],
                 "wazn": s and s["verdict"]["wazn"], "disambiguation_notes": ""}
 
@@ -410,13 +412,20 @@ def export(out, ds01, include_drafts=False):
         master.append({
             "poem_id": pid, "poet": p["poet"], "source_book": p["book_id"], "source_ref": p["source_ref"],
             "split": p["split"], "group_id": p["group_id"], "verse_structure": p["verse_structure"],
-            "meter_classification": {"bahr": (lab or {}).get("bahr") or None, "alternatives": (lab or {}).get("alternatives") or None,
+            "meter_classification": {"bahr": (lab or {}).get("bahr") or None, "bahr_expert": (lab or {}).get("bahr_expert") or None,
+                                     "alternatives": (lab or {}).get("alternatives") or None,
                                      "meter_category": (lab or {}).get("meter_category") or None,
                                      "tarooq_sadr": (lab or {}).get("tarooq_sadr") or None, "tarooq_ajuz": (lab or {}).get("tarooq_ajuz") or None,
                                      "bayt_form": (lab or {}).get("bayt_form") or None,
                                      "reference_sadr": (lab or {}).get("reference_sadr") or None,
                                      "reference_ajuz": (lab or {}).get("reference_ajuz") or None,
                                      "reference_line": (lab or {}).get("reference_line") or None,
+                                     "reference_sadr_syllabic": (lab or {}).get("reference_sadr_syllabic") or None,
+                                     "reference_ajuz_syllabic": (lab or {}).get("reference_ajuz_syllabic") or None,
+                                     "reference_line_syllabic": (lab or {}).get("reference_line_syllabic") or None,
+                                     "reference_sadr_divided": (lab or {}).get("reference_sadr_divided") or None,
+                                     "reference_ajuz_divided": (lab or {}).get("reference_ajuz_divided") or None,
+                                     "reference_line_divided": (lab or {}).get("reference_line_divided") or None,
                                      "origin": "engine", "status": "draft"},
             "qafiya": {"rhyme_structure": (lab or {}).get("rhyme_structure") or None, "poem_kind": (lab or {}).get("poem_kind") or None,
                        "origin": "engine", "status": "draft"},

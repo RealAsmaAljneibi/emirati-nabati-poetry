@@ -266,7 +266,7 @@ Source of the notes: BN-NOTES-2026-11 («قضايا الوزن في الشعر �
 
 ## 4 Nov 2026 — owner: the two-sākin fold comes before the reference; primary taf'īlāt first; the 1,328 readings stay as written
 - The re-scan of 3 Nov (477 strict / 719 with licences) was low because the owner's readings are phonetic: a word ending in two
-  sākins (`/00`) is heard by the metre as `/0/` (licence two_sukun, S1:2586). Applied only line-by-line, the same foot split into
+  sākins (`/00`) is heard by the meter as `/0/` (licence two_sukun, S1:2586). Applied only line-by-line, the same foot split into
   several strings and no string won the class vote (35 of 116 classes had a majority). Decision: the fold is applied before the
   class reference is chosen; `khalili` stays the raw string, `khalili_metrical` the folded one; strict = no fold needed.
   Result (rescan_2026-11-04): 431 strict / 779 with licences; 81 of 116 classes with a majority; custom poems 17 → 9.
@@ -303,11 +303,11 @@ Source of the notes: BN-NOTES-2026-11 («قضايا الوزن في الشعر �
 - The anchors book was refreshed: readings updated, and the owner's empty cells filled by the engine only where the line equals a
   listed template with no licence (green cells, column «مصدر التعبئة»); the owner reviews them.
 
-## 4 Nov 2026 (night) — Asma: metre-guided harakāt proposals; the 43 approved
+## 4 Nov 2026 (night) — Asma: meter-guided harakāt proposals; the 43 approved
 - Asma's idea: with the class reference known (anchor or template), a non-fitting line is often one or two harakāt away;
-  `pipeline/metre_hints.py` proposes the smallest harakāt change (sukūn→kasra, vowel→sukūn, a missing madd as a hint only; 3+ edits =
+  `pipeline/meter_hints.py` proposes the smallest harakāt change (sukūn→kasra, vowel→sukūn, a missing madd as a hint only; 3+ edits =
   no proposal). 43 lines qualified (39 one edit, 4 two edits); Asma approved all 43 → written with `marks_source` =
-  metre-guided-2026-11-04 (backups `*_before_metre_*`). The datasheet must count metre-guided lines separately.
+  meter-guided-2026-11-04 (backups `*_before_meter_*`). The datasheet must count meter-guided lines separately.
   Result: 776 strict / 851 with licences.
 - The remaining non-fitting lines are structural: 170 fit only at the zihāf level (a sabab heard as one moving letter) — question
   for Bu Nasser, list in `data/reports/rescan_2026-11-04/zihaf_candidates_2026-11-04.xlsx`; 230 differ by a madd letter (length ±1/±2);
@@ -343,8 +343,8 @@ Source of the notes: BN-NOTES-2026-11 («قضايا الوزن في الشعر �
 
 ## 4 Nov 2026 (night, round 4) — 38 anchor edits, 123 anchor rows, epigraph bayt excluded, junction patterns round 4
 - 38 readings edited by Asma in the anchors sheet → golden workbook (owner-anchor-2026-11-04d). Her taf'īlāt now anchor 123 rows.
-- Asma's note on MIT-0107 bayt 1: not by the poet (a lone bayt printed above the poem, different metre) → excluded from the poem's
-  metre via `src/emirati_poetry/config/bayt_exclusions.tsv` (read by `ds03_scan_v3.load_exclusions`; the reading stays in the
+- Asma's note on MIT-0107 bayt 1: not by the poet (a lone bayt printed above the poem, different meter) → excluded from the poem's
+  meter via `src/emirati_poetry/config/bayt_exclusions.tsv` (read by `ds03_scan_v3.load_exclusions`; the reading stays in the
   workbook, the line is not scanned). Open for DS01: whether the bayt should be detached from the poem text (Asma decides).
 - Learned from the 38 (`pipeline/learn_from_anchors4.py`): doubled final (word list from her edits), junction vowel shift in both
   directions, final madd يْ/وْ + kasra before a sākin, lone فْ/وْ → فِ/وِ, أْأَ → اْ, waṣl-alif drops, line-initial اِ, unmarked alif,
@@ -370,9 +370,117 @@ Source of the notes: BN-NOTES-2026-11 («قضايا الوزن في الشعر �
 - Result: **1,041 strict / 1,180 with licences / 1,230 with zihāf of 1,326 (92.8%)**; left: 74 kasr candidates + 22 flagged
   (R1 11, R2 9, F1 1, R1+R2 1); 22 poems fully clean; the 9 poems without a baḥr name unchanged (their lines are the bulk of what is left:
   ZAY-0149 12, TAN-0045 9, ZAY-0198 7, ZAY-0136 5, …).
-- Datasheet note: lines whose reading was adjusted with the metre as a hint are counted by marks_source (metre-guided, learned*, balance).
+- Datasheet note: lines whose reading was adjusted with the meter as a hint are counted by marks_source (meter-guided, learned*, balance).
 
 ## 4 Nov 2026 (night) — poem balance instead of cancelling a poem
 - Asma: give each poem the actual size of its error (lines and bayts with a break) rather than dropping it. Implemented as
   `poem.balance` (METHODOLOGY §11.4) in the engine, the tables and the export. Current: balanced 23, minor 22, partial 11, weak 2
   (TAN-0045 55 %, ZAY-0149 50 %); clean bayts 575 of 663 (86.7 %).
+
+## 6 Nov 2026 — Bu Nasser session (Asma's notes of the session, 10 points) `[BN-R 6 Nov 2026]`
+Question asked: Asma went through the DS03-v3 method, the taf'īlāt list, the zihāf layer and the unnamed poems with Bu Nasser.
+Rulings and what changed:
+1. **Notation.** Beside `/` `0` the notes' second way is used for display: ب = a moving letter, – = a moving letter followed by a sākin (`/0`),
+   `|` between taf'īlāt; a sākin left alone (the second of two) is written 0, e.g. a word ending in two sākins at the shaṭr end = `ب – 0`.
+   Changed: `wazn/notation.py`; `khalili_syllabic` per line in `scans.jsonl` and the review workbook; `reference_*_syllabic` per class in
+   `poem_labels.csv` / `poems_master.jsonl`; every taf'īlah in `tafilat_v3.json` carries its `syllabic`. The `/0` string stays the identity.
+   The buḥūr are not mapped to the notation yet (Asma: not a priority).
+2. **The first letter of a shaṭr is always moving.** Changed: hard check **R3** (`phonotactics.py`), a flag for the owner like R1/R2/F1,
+   never an edit. 13 lines carry it today (11 were kasr candidates, 2 already had R2); each starts on an unmarked or sākin letter.
+3. **No two sākins meet mid-word or mid-shaṭr.** This is the ground of the two-sākin fold (§11.1): a word-final `/00` inside the shaṭr is
+   heard with the second sākin moving. No code change; the fold stays, strict and with-fold numbers both stay reported. Two sākins
+   meeting *across* words stay an R2 flag (the owner writes the helping vowel if it is pronounced).
+4. **A sākin left alone at the shaṭr end** (`– 0`) is allowed and is a strong hint that the last taf'īlah ends in ان or ات. Changed: every
+   library form now has a مذال twin (form id `<id>+`) whose last foot carries the extra sākin (مستفعلن → مستفعلان, فاعلاتن → فاعلاتان,
+   فعولن → فعولات, فاعل → فعلان, مستفعل → مفعولات, فا → فاع); a form and its twin are one baḥr. Effect: MIT-0042 is named اللعبوني
+   (فاعلاتن فاعلاتن فاعلان); 19 lines get their labels from a form instead of the free division.
+5. **Prosodic writing and division.** Go for the primary taf'īlah first; between two fitting divisions take the longer form most of the
+   time (فاعلاتن over فاعلن, مفاعيلن over فعولن), not always. The engine already divides a custom pattern this way (fewest non-basic
+   feet, then fewest feet); a matched baḥr form always wins over the free division (see 10 and MIT-0090 below). No code change.
+6. **Decide the pattern only after the whole poem**: ṣadrs consistent with ṣadrs, ʿajuz with ʿajuz. Confirms the 3 Nov method (§9 S5).
+7. **The zihāf layer.** Bu Nasser does not agree with the zihāf rules of the video source (they add a layer of complexity). Decision
+   pending with Asma (see the 6 Nov note in the session log). Changed: a switch `engine.ZIHAF_LAYER` (and the `zihaf_layer` argument);
+   when off, a line that fits only through a zihāf is a kasr candidate and the zihāf is kept on record as `zihaf_candidate`. Default
+   still on until Asma decides. Numbers if off: 1,181 سليم instead of 1,231 (50 lines: خبن 33, كف 12, طي 9, قبض 2); 18 poems change band.
+8. **A poem by a prominent poet can carry a kasr**; competitions do not tolerate it and judge it harshly. Supports §11.4: the engine
+   reports the size of the error and never excuses it; a band is a label of the data, not of the poet.
+9. **Cancelled labels** (covered by another): مستف → فاعل and مفاعي → فعولن (already removed 3 Nov) and now **فاعلا → فاعلن**.
+   Changed: `tafilat_v3.json` (version 3.3; 21 forms), `tafilat.resolve_label` no longer emits فاعلا, the tests, METHODOLOGY §7 and §13 Q1,
+   the skill. The anchors sheet still carries one مفاعي label on the excluded line MIT-0107_1_S (Asma's cell; the row is skipped).
+10. **MIT-0063 is بحر الونة النبطي** with complexities not covered yet. Changed: `config/poem_bahr_rulings.tsv` (`bahr_expert` beside
+    the engine's name); mapping in `docs/experiments/2026-11-06_MIT-0063_wanna_map.md` with three questions for him (Q-a to Q-c).
+Also at the session (Asma's column-M note on the anchors sheet): **MIT-0090 is الهجيني «مستفعلن فاعل مستفعلن»**. The ṣadr string is
+مستفعلن فاعلن مستفعلان and the ʿajuz مستفعلن فاعل مستفعلان: forms 5c / 5d added (with their مذال twins); the poem is now named
+الهجيني by the engine. One line (MIT-0090_11_S) that fitted through كف of فاعلاتن under the old division is a kasr candidate under
+the الهجيني division.
+Open for Bu Nasser after this session: the zihāf layer (7), the watad shift (146 lines), MIT-0063 Q-a to Q-c, the ṭārūq name of the
+three-foot الهجيني, the 7 poems still without a name (MIT-0055, MIT-0063, TAN-0045, ZAY-0034, ZAY-0136, ZAY-0149, ZAY-0198).
+
+## 6 Nov 2026 — Asma's anchor-sheet edits since the last refresh
+- One reading edited (MIT-0090_7_A, a word re-split) → golden workbook, `marks_source` owner-anchor-2026-11-06, backup
+  `prosodic_emirati_pronunciationbefore_anchor6_20261106_131409.xlsx`. The line is still a kasr candidate: it is one sabab longer than
+  the ʿajuz class (مستفعلن مستفعل مستفعلان against مستفعلن فاعل مستفعلان).
+- One taf'īlāt cell filled (MIT-0079_16_S = the engine's division). ZAY-0006 (her note: two templates): answered 4 Nov; the poem is now
+  balanced, 18 of 18 lines, ṣadr مستفعلن مستفعلن فاع and ʿajuz فعولن فعولن فاعلاتن.
+- Result after pull → scan → export: **1,042 strict / 1,182 with licences / 1,231 with zihāf of 1,326**; kasr candidates 62, flagged 33
+  (R1 17, R2 10, R3 13, F1 1, some lines carry two); bands unchanged (23 / 22 / 11 / 2). Tables backed up to
+  `data/backup/ds03_tables_before_bnr6_20261106_131409/`.
+
+## 9 Nov 2026 — Asma's fixes and clarifications after the 6 Nov session
+1. **The separator is essential** (Bu Nasser, relayed by Asma): prosodic writing always separates the feet, in the `/0` writing and in the
+   ب – 0 writing. Changed: every line and every class reference now carries both writings divided (`khalili_divided`, `khalili_syllabic`,
+   `references_divided`, `references_syllabic`), with `division.origin` and `division.complete`; the validator, `division_check` per poem and
+   the re-scan summary count lines missing a separator (1,326 of 1,326 complete). METHODOLOGY §4; `wazn/notation.py`, `engine._division`.
+2. **The long-over-short preference is explicit** (her reading of rule 5): the pairs فاعلاتن > فاعلن and مفاعيلن > فعولن are data
+   (`tafilat_v3.json: prefer_longer`); the free division tries the longer foot first and falls back to the shorter; a listed form and her
+   anchors still win. The third pair, فاعلا → فاعلن, is a removed label. METHODOLOGY §7; `tafilat.division_key`, `match.segment`.
+3. **Terms:** "meter" and "baḥr" are one word; one English term per concept, for a non-Arabic-speaking reader. METHODOLOGY §2 is now a
+   glossary; the spelling is "meter" everywhere; AGENTS.md and the skill point to it.
+4. **فعولا / فعولات:** the docstring of `notation.py` listed فعولات (the twin of فعولن) and the line wrapped so that it read فعولا. فعولا is
+   not a label anywhere (removed 6 Nov: فاعلا → فاعلن). The line is rewritten with transliterations. The name of the twin of فعولن
+   (فعولات here) is left for Bu Nasser (METHODOLOGY §13).
+5. **Her 44 corrections applied by script** (`pipeline/apply_owner_edits.py`, new; backups `prosodic_emirati_pronunciationbefore_owner-review-2026-11-09_*.xlsx`
+   and `…before_owner-balance-2026-11-09_*.xlsx`; tables `data/backup/ds03_tables_before_fixes9_20261109_141844/`):
+   - the **13 lines that started on a still letter** (R3), typed by her in the re-scan review workbook (sheet للمراجعة): tag `owner-review-2026-11-09`.
+     All 13 R3 flags are gone; 6 lines are now sound (1 strict, 5 by licence), 5 are kasr candidates (ZAY-0136_15_S, MIT-0025_7_A, MIT-0079_2_A,
+     ZAY-0034_9_S, TAN-0045_6_A), 2 still carry R2 (ZAY-0154_2_S, ZAY-0226_10_A).
+   - the **31 balance lines** (sheet التصحيحات, column القراءة بعد): 24 were the engine's proposals accepted as they were, 7 she re-typed, 5 she
+     reverted to the gold reading (not written). Tag `owner-balance-2026-11-09`. 23 of the 31 are sound (19 strict, 3 by licence, 1 by
+     deviation); 8 are kasr candidates: MIT-0090_7_A (as before) and the 7 she re-typed, which fitted before only through a deviation and now
+     fit no reference: MIT-0084_4_A, ZAY-0036_1_S, ZAY-0036_4_A, ZAY-0182_3_A, TAN-0060_8_A, TAN-0064_11_A, MIT-0090_10_A. **Findings for
+     her, not changed again** (each is one sabab off its class or a different pattern; the review workbook of 9 Nov shows the difference).
+   - Patterns learned from the 7 re-typed lines (outside the test split): P20 in-word vowel shift, P21 dropped hamza, P22 doubling with
+     a fatḥa, P23 plain junction shift preferred to doubling; the اِ-prefix proposal rejected in 3 of 7 cases. METHODOLOGY §3; the first
+     three are moves of `balance_poems.py` now.
+6. **Result after apply → pull → scan → export (deviation layer on): 1,062 strict / 1,210 with licences / 1,233 with deviations of 1,326**;
+   kasr candidates 72, flagged 21 (R1 16, R2 10, F1 1; R3 0); bands 25 / 20 / 11 / 2 (weak: ZAY-0149, TAN-0045). Deviation layer **off**:
+   1,210 sound, 95 kasr, bands 21 / 21 / 13 / 3 (ZAY-0036 falls to weak at 50 %, MIT-0090 to 70.8 %). The layer now carries 23 lines
+   (خبن 17, طي 9, كف 2, قبض 1). Readings untouched by any template: 529 (541 before; 12 of the 44 were untouched lines).
+   Balance dry run with the layer off, after the fixes: 24 proposals (14 by the new in-word shift), 92 lines left (69 kasr, 19 flagged,
+   4 blocked by another line) → `data/ds03/owner/DS03_balance_2026-11-09.xlsx`, not applied.
+
+## 9 Nov 2026 (later) — Asma's decisions: the deviation layer, the nature of اِ, approval to update
+1. **The deviation (zihāf) layer is applied, as the last priority** `[OWN]`: strict, then licence, then deviation; the three numbers are
+   reported apart; balancing searches deviation-only lines for a strict or licence fit (`--no-zihaf` for the search). Bu Nasser's
+   objection stays on record (6 Nov). METHODOLOGY §9, §11.2, §13; the skill and the datasheet. No code change in the verdict: it already
+   tested the tiers in that order.
+2. **The nature of her اِ work, learned** `[OWN: "my work with اِ prefix could be learnt"]`: in her 632 train/val readings 43 lines start
+   with اِ, on 36 distinct stems, all words that begin with a consonant cluster in the dialect (اِنْت، اِمْنِل، اِلْيوم، اِلْحمد، اِعْطاك،
+   اِبْلاك، اِيْعضّ، اِوْيا); she accepted the engine's اِ proposal on exactly such words and rejected it on سَلام، لَجِل، مِل, whose first
+   letter carries its own vowel, shifting a vowel instead; an initial still و takes its own vowel (وِ 63, وُ 17 line-initial). So P24
+   (METHODOLOGY §3): the balancing proposes اِ only for a stem she has written with اِ herself (`balance_poems.PROSTHETIC`, train/val only)
+   and offers the و its vowel (kasra first). Code: `balance_poems.learn_prosthetic`, `prosthetic_ok`.
+3. **Approval to update everything and move to the next phase** `[OWN]`: the 9 Nov balance proposals are applied by script (below), the
+   tables, reports and docs refreshed, and the work committed.
+4. **What was applied.** The first dry run after her fixes offered 20 proposals, but 6 of them re-proposed the very corrections she had
+   overturned that morning, and the new in-word vowel shift was splitting doubled letters. So: `config/owner_holds.tsv` (12 lines whose
+   proposal she overturned; her reading stands and balancing never proposes on them again), the shift restricted to the word end after a
+   voweled letter, اِ restricted to her prosthetic stems (P24). The second dry run offered **5 proposals**, all from her own moves
+   (ZAY-0018_1_A, ZAY-0149_5_S, ZAY-0154_2_S, ZAY-0198_9_A, ZAY-0198_11_A), applied with tag `owner-balance-2026-11-09b`
+   (backup `prosodic_emirati_pronunciationbefore_owner-balance-2026-11-09b_*`). After pull → scan → export:
+   **1,065 strict / 1,215 with licences / 1,238 with deviations of 1,326 (93.4 %)**; kasr candidates 69, flagged 19 (R1 15, R2 9, F1 1);
+   bands 25 / 20 / 11 / 2; clean verse lines 581 of 663 (87.6 %); every line divided with separators (1,326 of 1,326); readings untouched by
+   any template 525. Deviation tier off: 1,215 sound, bands 21 / 21 / 13 / 3. Report: `data/reports/rescan_2026-11-09/`; balance workbook
+   `data/ds03/owner/DS03_balance_2026-11-09.xlsx` (sheet غير موافق بعد lists the 111 lines left, 12 of them her holds).
+   Still open for Bu Nasser: the watad shift (146 lines), MIT-0063 Q-a to Q-c, the variant name of the three-foot الهجيني, the twin of
+   فعولن, the 7 unnamed poems (MIT-0055, MIT-0063, TAN-0045, ZAY-0034, ZAY-0136, ZAY-0149, ZAY-0198).

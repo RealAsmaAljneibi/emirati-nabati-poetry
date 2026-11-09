@@ -1,0 +1,15 @@
+hemistich_id	date	reason
+# Lines whose last engine proposal Asma overturned (re-typed her own way, or reverted to her reading) in the balance workbook of 6 Nov,
+# reviewed 9 Nov 2026. Her reading stands; pipeline/balance_poems.py never proposes a correction on these lines again (METHODOLOGY §11.3).
+MIT-0084_4_A	2026-11-09	re-typed: plain vowel shift across the junction, not doubling (P23)
+ZAY-0036_1_S	2026-11-09	re-typed: in-word vowel shift and the article's lām joined (P20, P16)
+ZAY-0036_4_A	2026-11-09	re-typed: the verb prefix ي takes kasra, the madd stays (P12)
+ZAY-0182_3_A	2026-11-09	re-typed: plain vowel shift across the junction, not اِ and not doubling (P23, P24)
+TAN-0060_8_A	2026-11-09	re-typed: doubling with a fatḥa (P22)
+TAN-0064_11_A	2026-11-09	re-typed: the sun-letter article not pronounced, the sun letter doubled (P1, P5)
+MIT-0090_10_A	2026-11-09	re-typed by Asma
+MIT-0107_4_S	2026-11-09	reverted to her reading
+ZAY-0039_1_S	2026-11-09	reverted to her reading
+ZAY-0039_7_S	2026-11-09	reverted to her reading
+ZAY-0042_6_S	2026-11-09	reverted to her reading (اِ prefix rejected on a word whose first letter carries its own vowel, P24)
+ZAY-0048_3_S	2026-11-09	reverted to her reading

@@ -4,12 +4,16 @@ Read `docs/knowledge/METHODOLOGY.md`: the one place for every rule. `docs/expert
 `EXPERT_RULES_v3.md` and the BN notes are references; `docs/archive/` holds old guides (history only). Cite the rule set as "Expert Rules"; never name the video lecturer.
 Bu Nasser is the project's one expert and may be named.
 
-## Binding domain rule (3 Nov 2026)
-Scan in this order and no other: letter states → the Khalīlī `/` `0` string → hard checks R1 (at most two moving letters in a row),
-R2 (two sākins meet only at the end of a word or the end of a shaṭr) and F1 (shaṭr ends on a moving letter) → asbāb and awtād of the
-expert's notes (v3 §6) → baḥr templates (v3 §7–8). Consistency is ṣadr with the poem's ṣadrs and ʿajuz with its ʿajuz (a mashṭūr poem is one
-class). R1/R2/F1 are flags for the owner, never edits. There are no 2s and 3s, no divider rules, no group exclusivity and no Pattern A/B.
-The labels مفاعي and مستف are removed (use فعولن and فاعل). Shared templates are told apart by rhyme structure and bayt form (v3 §8.3).
+## Terms (readable by a non-Arabic speaker)
+One English term per concept, from the glossary in METHODOLOGY §2: meter (= baḥr; the two are one word), foot (= taf'īlah), hemistich
+(shaṭr), first / second hemistich (ṣadr / ʿajuz), verse line (bayt), moving / still letter, sound (سليم), break (kasr), deviation (zihāf),
+licence, class reference, separator. Use the English word in prose, reports, comments and chat; the Arabic may follow it once in brackets.
+Spell it "meter". Every reading she edits comes back through `pipeline/apply_owner_edits.py` (sheet, column, tag), never by hand in code.
+
+## Binding domain rule
+The scan order, the hard checks (R1, R2, R3, F1: flags, never edits), the units, taf'īlāt and baḥr library, the per-class consistency,
+the licences, the fold and the disputed zihāf layer are stated once, in METHODOLOGY §4–§11 (rule index by date in §0). Do not restate
+them here or in any other file; a new ruling is logged in `docs/expert-rulings.md` and written into its METHODOLOGY section.
 
 ## Reading the expert's notes
 Read `docs/knowledge/BN_NOTES_2026-11_nabati_wazn.md`, not the PDF. Open the PDF (path in RIGHTS.md) only once, for Step 3b: transcribing the example verses on pp. 13-14 into the fixtures.

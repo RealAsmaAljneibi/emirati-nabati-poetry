@@ -65,9 +65,23 @@ def load_exclusions(path=EXCLUSIONS):
     return {r[0]: r[1] for r in rows if r and r[0]}
 
 
-def scan_poems(chosen, hem, poems, recheck=frozenset(), anchors=None):
+BAHR_RULINGS = os.path.join(os.path.dirname(__file__), "..", "src", "emirati_poetry", "config", "poem_bahr_rulings.tsv")
+
+
+def load_bahr_rulings(path=BAHR_RULINGS):
+    """-> {poem_id: {"bahr", "source", "date", "note"}}: the expert's naming of a poem's baḥr (docs/expert-rulings.md). It is reported
+    beside the engine's name (`bahr_expert`), never used by the scan."""
+    if not os.path.exists(path):
+        return {}
+    rows = [l.rstrip("\n").split("\t") for l in open(path, encoding="utf-8")]
+    head = rows[0]
+    return {r[0]: dict(zip(head[1:], r[1:])) for r in rows[1:] if r and r[0]}
+
+
+def scan_poems(chosen, hem, poems, recheck=frozenset(), anchors=None, zihaf_layer=None):
     """chosen: {hemistich_id: reading row}. -> {poem_id: engine result}; lines of the owner's list get the extra reason owner_recheck"""
     excluded = load_exclusions()
+    rulings = load_bahr_rulings()
     by_poem = collections.defaultdict(list)
     for hid, r in chosen.items():
         h = hem.get(hid)
@@ -79,7 +93,8 @@ def scan_poems(chosen, hem, poems, recheck=frozenset(), anchors=None):
     out = {}
     for pid, ls in by_poem.items():
         ls.sort(key=lambda l: (l["bayt_no"], l["position"] != "sadr"))
-        res = engine.scan_poem(pid, ls, poems[pid]["verse_structure"], (anchors or {}).get(pid))
+        res = engine.scan_poem(pid, ls, poems[pid]["verse_structure"], (anchors or {}).get(pid), zihaf_layer)
+        res["poem"]["bahr_expert"] = (rulings.get(pid) or {}).get("bahr")
         rid = {l["hemistich_id"]: l["reading_id"] for l in ls}
         for row in res["lines"]:
             row["reading_id"] = rid[row["hemistich_id"]]
@@ -99,7 +114,7 @@ def write_tables(out, hem, poems, results, links=None):
             hid = L["hemistich_id"]
             original = hem[hid]["original_text"]
             scans.append({k: L[k] for k in ("reading_id", "hemistich_id", "class", "reading_source", "reading_status", "khalili", "khalili_metrical", "fold_indices",
-                                           "khalili_map", "rule_flags", "units", "units_ar", "tafilat", "match", "licences_used", "zihaf_used",
+                                           "khalili_divided", "khalili_syllabic", "division", "khalili_map", "rule_flags", "units", "units_ar", "tafilat", "match", "licences_used", "zihaf_used",
                                            "kasr_spans_L0", "rhyme")} | {"basis": "owner", "verdict": L["verdict"]})
             v = L["verdict"]
             verdicts.append({"hemistich_id": hid, "reading_id": L["reading_id"], "wazn": v["wazn"], "qafiya": v["qafiya"],
@@ -123,11 +138,16 @@ def write_tables(out, hem, poems, results, links=None):
         fc = p["fit_by_class"]
         n = sum(c["total"] for c in fc.values())
         poem_rows.append({
-            "poem_id": pid, "bahr": p["bahr"] or "", "alternatives": " / ".join(p["alternatives"]), "naming_status": p["naming_status"],
+            "poem_id": pid, "bahr": p["bahr"] or "", "bahr_expert": p.get("bahr_expert") or "", "alternatives": " / ".join(p["alternatives"]), "naming_status": p["naming_status"],
             "meter_category": p["meter_category"] or "", "tarooq_sadr": p["tarooq_sadr"] or "", "tarooq_ajuz": p["tarooq_ajuz"] or "",
             "tarooq_line": p["tarooq_line"] or "", "bayt_form": p["bayt_form"], "rhyme_structure": p["rhyme_structure"],
             "poem_kind": p["poem_kind"], "reference_sadr": p["references"].get("sadr") or "", "reference_ajuz": p["references"].get("ajuz") or "",
             "reference_line": p["references"].get("line") or "",
+            "reference_sadr_syllabic": p["references_syllabic"].get("sadr") or "", "reference_ajuz_syllabic": p["references_syllabic"].get("ajuz") or "",
+            "reference_line_syllabic": p["references_syllabic"].get("line") or "",
+            "reference_sadr_divided": p["references_divided"].get("sadr") or "", "reference_ajuz_divided": p["references_divided"].get("ajuz") or "",
+            "reference_line_divided": p["references_divided"].get("line") or "",
+            "division_complete": p["division_check"]["complete"], "division_lines": p["division_check"]["lines"],
             "reference_source": "/".join(sorted(set(p["reference_source"].values()))),
             "fit_strict": sum(c["strict"] for c in fc.values()), "fit_with_licences": sum(c["with_licences"] for c in fc.values()), "fit_with_zihaf": sum(c.get("with_zihaf", 0) for c in fc.values()),
             "lines_read": sum(c["read"] for c in fc.values()), "lines": n, "verse_structure": poems[pid]["verse_structure"],

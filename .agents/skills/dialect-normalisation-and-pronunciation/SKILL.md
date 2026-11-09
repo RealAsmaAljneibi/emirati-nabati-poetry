@@ -32,7 +32,7 @@ The owner has fully vocalised her readings. Anything she writes or confirms, abo
 3. **docs/knowledge/EXPERT_RULES_v3.md**:
    - §3 phonetic writing (ما يُنطق يُكتب، وما لا يُنطق لا يُكتب, with Bu Nasser's examples)
    - §4 letter states → symbols
-   - §5 R1/R2/F1
+   - §5 R1/R2/R3/F1
 
    It wins over any video or summary.
 4. **docs/knowledge/NABATI_METERS_GUIDELINE.md**: where it does not conflict with v3.
@@ -97,7 +97,7 @@ Every L1/L2 string carries an **offset map back to L0**, so a kasr found on L3 c
 6. **Gate:**
    - Every letter in L3 has exactly one state.
    - Every `added` letter (e.g. tanwīn al-kasr) cites the dialect rule that licensed it.
-   - The engine then runs R1/R2/F1 on the Khalīlī string. For an owner or expert reading, a violation is a FLAG for the owner, never an edit.
+   - The engine then runs R1/R2/R3/F1 on the Khalīlī string. For an owner or expert reading, a violation is a FLAG for the owner, never an edit.
 
 ## Worked example (shape only)
 
@@ -150,7 +150,7 @@ Input «[بيت: corpus_id]»: a ṣadr with a word of the صبر pattern and a 
 
 ## Boundaries
 
-- **→ nabati-wazn-rhyme-engine:** the Khalīlī string, R1/R2/F1, asbāb/awtād, taf'īlāt, baḥr, ṣadr/ʿajuz consistency, qāfiya and verdicts.
+- **→ nabati-wazn-rhyme-engine:** the Khalīlī string, R1/R2/R3/F1, asbāb/awtād, taf'īlāt, baḥr, ṣadr/ʿajuz consistency, qāfiya and verdicts.
 - **→ emirati-poetry-dataset-builder:** writing or changing DS03 records, schema DS03-v3 and splits. This skill produces readings; the dataset builder stores them.
 - **→ heritage-provenance-and-rights:** adding a new source text or lexicon.
 - **→ lexical grounding (attested entries only):** suggesting a different word or expression. Pronunciation correction never swaps words.

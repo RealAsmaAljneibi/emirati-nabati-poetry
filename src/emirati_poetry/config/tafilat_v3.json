@@ -1,8 +1,9 @@
 {
- "version": "3.2",
+ "version": "3.3",
  "removed": {
   "مفاعي": "فعولن",
-  "مستف": "فاعل"
+  "مستف": "فاعل",
+  "فاعلا": "فاعلن"
  },
  "forms": [
   {
@@ -10,154 +11,180 @@
    "display": "مُسْتَفْعِلُنْ",
    "khalili": "/0/0//0",
    "kind": "basic",
-   "note": ""
+   "note": "",
+   "syllabic": "– – ب –"
   },
   {
    "label": "فاعلاتن",
    "display": "فَاعِلَاتُنْ",
    "khalili": "/0//0/0",
    "kind": "basic",
-   "note": ""
+   "note": "",
+   "syllabic": "– ب – –"
   },
   {
    "label": "فاعلن",
    "display": "فَاعِلُنْ",
    "khalili": "/0//0",
    "kind": "basic",
-   "note": "same rhythm as فاعلا; ends in nūn sākin"
+   "note": "covers the cancelled label فاعلا (6 Nov 2026)",
+   "syllabic": "– ب –"
   },
   {
    "label": "فعولن",
    "display": "فَعُولُنْ",
    "khalili": "//0/0",
    "kind": "basic",
-   "note": ""
+   "note": "",
+   "syllabic": "ب – –"
   },
   {
    "label": "مفاعيلن",
    "display": "مَفَاعِيلُنْ",
    "khalili": "//0/0/0",
    "kind": "basic",
-   "note": ""
+   "note": "",
+   "syllabic": "ب – – –"
   },
   {
    "label": "مفعولات",
    "display": "مَفْعُولَاتْ",
    "khalili": "/0/0/00",
    "kind": "basic",
-   "note": "label only: the notes underline it; the earlier list had فاعل"
+   "note": "label only: the notes underline it; the earlier list had فاعل",
+   "syllabic": "– – – 0"
   },
   {
    "label": "مستفعل",
    "display": "مستفعلْ",
    "khalili": "/0/0/0",
    "kind": "derived",
-   "note": ""
+   "note": "",
+   "syllabic": "– – –"
   },
   {
    "label": "متفعلن",
    "display": "مُتَفْعِلُن",
    "khalili": "//0//0",
    "kind": "derived",
-   "note": "written مفاعِلن in الهلالي"
+   "note": "written مفاعِلن in الهلالي",
+   "syllabic": "ب – ب –"
   },
   {
    "label": "مستفع",
    "display": "مستفعْ",
    "khalili": "/0/00",
    "kind": "derived",
-   "note": "same rhythm as فعْلان; the ع is sākin"
+   "note": "same rhythm as فعْلان; the ع is sākin",
+   "syllabic": "– – 0"
   },
   {
    "label": "فاعل",
    "display": "فاعلْ",
    "khalili": "/0/0",
    "kind": "derived",
-   "note": "covers the removed label مستف"
+   "note": "covers the removed label مستف",
+   "syllabic": "– –"
   },
   {
    "label": "فعل",
    "display": "فِعِلْ",
    "khalili": "//0",
    "kind": "derived",
-   "note": ""
+   "note": "",
+   "syllabic": "ب –"
   },
   {
    "label": "مستفعلان",
    "display": "مستفعلان",
    "khalili": "/0/0//00",
    "kind": "derived",
-   "note": ""
-  },
-  {
-   "label": "فاعلا",
-   "display": "فاعلا",
-   "khalili": "/0//0",
-   "kind": "derived",
-   "note": "same rhythm as فاعلن; ends in a madd alif (fāʿilā)"
+   "note": "",
+   "syllabic": "– – ب – 0"
   },
   {
    "label": "مفاعيلان",
    "display": "مفاعيلان",
    "khalili": "//0/0/00",
    "kind": "derived",
-   "note": ""
+   "note": "",
+   "syllabic": "ب – – – 0"
   },
   {
    "label": "فاعلان",
    "display": "فاعلان",
    "khalili": "/0//00",
    "kind": "derived",
-   "note": ""
+   "note": "",
+   "syllabic": "– ب – 0"
   },
   {
    "label": "فاعلاتان",
    "display": "فاعِلاتان",
    "khalili": "/0//0/00",
    "kind": "derived",
-   "note": ""
+   "note": "",
+   "syllabic": "– ب – – 0"
   },
   {
    "label": "فعول",
    "display": "فعولْ",
    "khalili": "//00",
    "kind": "derived",
-   "note": ""
+   "note": "",
+   "syllabic": "ب – 0"
   },
   {
    "label": "فعولات",
    "display": "فعولات",
    "khalili": "//0/00",
    "kind": "derived",
-   "note": ""
+   "note": "",
+   "syllabic": "ب – – 0"
   },
   {
    "label": "فعلان",
    "display": "فعْلان",
    "khalili": "/0/00",
    "kind": "derived",
-   "note": "same rhythm as مستفعْ; alif + nūn"
+   "note": "same rhythm as مستفعْ; alif + nūn",
+   "syllabic": "– – 0"
   },
   {
    "label": "فاع",
    "display": "فاعْ",
    "khalili": "/00",
    "kind": "derived",
-   "note": ""
+   "note": "",
+   "syllabic": "– 0"
   },
   {
    "label": "فا",
    "display": "فا",
    "khalili": "/0",
    "kind": "derived",
-   "note": ""
+   "note": "",
+   "syllabic": "–"
   },
   {
    "label": "فعلن",
    "display": "فَعْلُنْ",
    "khalili": "/0/0",
    "kind": "derived",
-   "note": "الخبب (v3 §8.4); same rhythm as فاعل; never فَعِلن (///0, forbidden by R1)"
+   "note": "الخبب (v3 §8.4); same rhythm as فاعل; never فَعِلن (///0, forbidden by R1)",
+   "syllabic": "– –"
   }
- ]
+ ],
+ "removed_note": "مفاعي and مستف: BN-R 3 Nov 2026; فاعلا: BN-R 6 Nov 2026 (each is covered by the label it maps to)",
+ "prefer_longer": {
+  "pairs": {"فاعلن": "فاعلاتن", "فعولن": "مفاعيلن"},
+  "note": "Bu Nasser 6 Nov 2026, rule 5 (Asma, 9 Nov): when a string can be divided with either foot of a pair, the longer form is taken first; the shorter one is the fallback when the longer does not tile. The third pair of the ruling, فاعلا -> فاعلن, is already a removed label."
+ },
+ "notation": {
+  "ب": "a moving letter",
+  "–": "a moving letter followed by a sākin (/0)",
+  "0": "a sākin left alone (second of two, end of word or shaṭr)",
+  "|": "between taf'īlāt",
+  "source": "BN-N p.11 (second way); Bu Nasser 6 Nov 2026"
+ }
 }

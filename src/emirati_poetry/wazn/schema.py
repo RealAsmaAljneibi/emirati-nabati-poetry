@@ -1,5 +1,5 @@
 """schema.py - validator for the DS03-v3 scan rows (v3 §12). Returns a list of problems; empty = valid."""
-from . import khalili as kh, tafilat as tf
+from . import khalili as kh, notation, tafilat as tf
 
 FORBIDDEN_FIELDS = {"numeric_2_3", "sounds_2_3", "pattern", "fits_blueprint", "blueprint"}
 
@@ -27,11 +27,16 @@ def validate_line(row):
                 p.append("units do not cover the string")
         flags = {f["rule"] for f in row.get("rule_flags") or []}
         v = row.get("verdict") or {}
-        if v.get("wazn") == "salim" and flags & {"R1", "R2", "F1"}:
+        if v.get("wazn") == "salim" and flags & {"R1", "R2", "R3", "F1"}:
             p.append("salim line carries a rule flag")
     for t in row.get("tafilat") or []:
         if tf.is_removed(t["label"]):
             p.append(f"removed label {t['label']}")
+    d = row.get("division")
+    if d is not None and k:                      # Bu Nasser, 9 Nov 2026: a separator between every two feet, in both writings
+        n = len(d.get("spans") or [])
+        if not d.get("complete") or not notation.complete(row.get("khalili_divided"), n) or not notation.complete(row.get("khalili_syllabic"), n):
+            p.append("division without a separator between every two feet")
     return p
 
 

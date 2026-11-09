@@ -29,8 +29,10 @@ def decide(forms, rhyme_structure=None, bayt_form=None):
 
 @lru_cache(maxsize=None)
 def segment(khalili):
-    """a division of a Khalili string into taf'ila labels (display for a custom pattern): fewest non-basic forms, then
-    fewest taf'ilat. -> tuple of labels or None"""
+    """a division of a Khalili string into foot labels (display for a custom pattern, and for any line that is not its class
+    reference). Preference `tf.division_key`: fewest non-basic feet, then the longer foot of a pair before the shorter one
+    (فاعلاتن over فاعلن, مفاعيلن over فعولن: BN-R 6 Nov 2026, rule 5; the shorter is the fallback), then fewest feet.
+    -> tuple of labels, or None when no listed feet tile the string"""
     if not khalili:
         return ()
     best = None
@@ -40,7 +42,7 @@ def segment(khalili):
             if rest is None:
                 continue
             cand = (labels[0],) + rest
-            score = (sum(1 for x in cand if tf.BY_LABEL[x]["kind"] != "basic"), len(cand))
+            score = tf.division_key(cand)
             if best is None or score < best[0]:
                 best = (score, cand)
     return best[1] if best else None
@@ -55,8 +57,9 @@ def nearest(khalili):
 
 
 def _primary_first(forms):
-    """owner, 4 Nov 2026: among forms sharing one string, the one built of basic taf'ilat (مستفعلن فاعلاتن فاعلن فعولن مفاعيلن) comes first"""
-    return sorted(forms, key=lambda f: (sum(1 for x in f["tafilat"] if tf.BY_LABEL.get(x, {}).get("kind") != "basic"), len(f["tafilat"])))
+    """owner, 4 Nov 2026: among forms sharing one string, the one built of basic taf'ilat (مستفعلن فاعلاتن فاعلن فعولن مفاعيلن) comes
+    first; then the longer foot of a pair (BN-R 6 Nov 2026, rule 5) - the same order as `segment` (tf.division_key)"""
+    return sorted(forms, key=lambda f: tf.division_key(f["tafilat"]))
 
 
 def name_poem(references, rhyme_structure=None, bayt_form="shatrayn"):
