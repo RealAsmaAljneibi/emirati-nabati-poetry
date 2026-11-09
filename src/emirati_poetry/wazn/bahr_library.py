@@ -64,7 +64,7 @@ for fid, bahr, tarooq, labels, src, extra in _ROWS:
                   "meter_category": _category(labels), "bayt_form": extra.get("bayt_form"),
                   "rhyme_structure": extra.get("rhyme"), "shared": extra.get("shared"), "mudhal": False})
 # Bu Nasser, 6 Nov 2026 (rule 4): a shaṭr ending in two sākins ends in a taf'īlah with ان / ات. Every listed form therefore has a
-# مذال twin whose last foot carries the extra sākin (مستفعلن -> مستفعلان, فاعلاتن -> فاعلاتان, فا -> فاع ...), form_id "<id>+",
+# extended (مذال) form whose last foot carries the extra sākin (مستفعلن -> مستفعلان, فاعلاتن -> فاعلاتان, فا -> فاع ...), form_id "<id>+",
 # unless the notes already list that string as a form of its own (7a فا -> 7b فاع).
 _listed = {f["khalili"] for f in FORMS}
 for f in list(FORMS):
@@ -90,6 +90,6 @@ def forms_for(khalili):
 
 
 def same_bahr(f1, f2):
-    """are two forms forms of one baḥr? (1a/1b الهلالي, 5a-5d الهجيني, 7a/7b/7c الردح, 8a/8b التغرودة, a form and its مذال twin, same name otherwise)"""
+    """are two forms forms of one baḥr? (1a/1b الهلالي, 5a-5d الهجيني, 7a/7b/7c الردح, 8a/8b التغرودة, a form and its extended (مذال) form, same name otherwise)"""
     fam = lambda f: {"المنكوس": "الهلالي"}.get(f["bahr"], f["bahr"])
     return fam(f1) == fam(f2) and f1["bahr"] is not None

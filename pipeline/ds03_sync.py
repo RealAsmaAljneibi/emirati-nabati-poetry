@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "src"))
 import ds03_states as st
 from export_ds01 import write_jsonl
 import ds03_scan_v3 as v3
+from emirati_poetry.wazn import tafilat as tf
 
 XLSX = "data/ds03/owner/prosodic_emirati_pronunciation.xlsx"
 SHEETS = ("train", "val", "test")
@@ -319,11 +320,105 @@ def scan_all(out, ds01):
     return scans, verdicts, poem_rows
 
 
-# ------------------------------------------------------------------------------------------------ push
-def push(xlsx, out, ds01):
-    """Retired (ADR-0007, 3 Nov 2026): the owner's workbook no longer receives scan columns (rule zero). Columns written by the
-    2s/3s scan stay as they are, as history. The review workbook is written by pipeline/rescan_ds03.py."""
-    print("push: retired - the workbook is not written; see data/reports/rescan_*/ for the review workbook")
+# ------------------------------------------------------------------------------------------------ refresh
+# The owner's columns (never written here) and the columns of the retired 2s/3s scan (removed on refresh; owner, 9 Nov 2026).
+OWNER_COLS = ("hemistich_id", "poem_id", "bayt_no", "position", "original_text", "reading", "reading_expert", "prefilled", "disputed",
+              "owner_note", "expert_note", "marks_source", "reading_status", "reading_suggested", "states", "check", "edits")
+OLD_SCAN_COLS = ("recheck_why", "khalil_seq", "pattern_khalil", "sounds_2_3", "tafilat", "scan", "tafilat_options", "fits_blueprint",
+                 "departs_at", "draft_scan", "expert_check", "fit_hint", "licences_used", "deviation_used", "khalili", "khalili_divided",
+                 "syllabic", "feet", "verdict", "fit", "flags", "class_reference")
+SCAN_COLS = ("khalili", "khalili_divided", "syllabic", "feet", "verdict", "fit", "licences_used", "deviation_used", "flags", "class_reference")
+OLD_POEM_COLS = ("pattern", "meter_name", "blueprint_sadr", "blueprint_ajuz", "meter_category", "parent_bahr", "coverage", "meter", "meter_expert",
+                 "reference_sadr", "reference_ajuz", "feet_sadr", "feet_ajuz", "sound_lines", "lines", "band")
+POEM_COLS = ("meter", "meter_expert", "reference_sadr", "reference_ajuz", "feet_sadr", "feet_ajuz", "sound_lines", "lines", "band")
+VERDICT_AR = {"salim": "سليم", "kasr": "كسر محتمل", "review": "للمراجعة"}
+FIT_EN = (("fit_strict", "strict"), ("fit_with_licences", "licence"), ("fit_with_zihaf", "deviation"))
+SCRIPT_NOTE = ("الأعمدة بعد reading_status يكتبها السكربت (make ds03-refresh) من المسح الحالي (DS03-v3): الرموز /0، الرموز مقسّمة بالفاصل |، "
+               "المقاطع ب – 0 مقسّمة، التفاعيل، الحكم، نوع الملاءمة (strict / licence / deviation)، الرخص، الزحافات، التنبيهات، مرجع الصف. "
+               "لا تُعدَّل يدوياً؛ أعمدة 2 و3 القديمة أُزيلت في 9 نوفمبر 2026.")
+
+
+def _owner_snapshot(ws, cols):
+    """the owner columns of a line sheet as a set of row tuples (cols: the owner columns present before the rewrite)"""
+    head = [c.value for c in ws[1]]
+    idx = [head.index(c) for c in cols]
+    return {tuple(r[i] for i in idx) for r in ws.iter_rows(min_row=2, values_only=True) if any(r[i] is not None for i in idx)}
+
+
+def _line_scan_cells(s, ref):
+    if not s:
+        return [None] * len(SCAN_COLS)
+    v, d = s["verdict"], s.get("division") or {}
+    fit = next((name for key, name in FIT_EN if v.get(key)), "")
+    return [s["khalili"], s.get("khalili_divided"), s.get("khalili_syllabic"), " | ".join(d.get("labels") or []),
+            VERDICT_AR.get(v["wazn"], v["wazn"]), fit, "، ".join(sorted({u["licence"] for u in s.get("licences_used") or []})),
+            "، ".join(f"{u['name']} ({u['label']})" for u in v.get("zihaf_used") or []) if v["wazn"] == "salim" else "",
+            "، ".join(f["rule"] for f in s.get("rule_flags") or []), ref or ""]
+
+
+def _rewrite_sheet(ws, keep_cols, drop_cols, new_cols, values_for):
+    """rewrite a sheet in place: owner/kept columns in their order, dropped columns removed, new_cols filled by values_for(row dict)"""
+    head = [c.value for c in ws[1]]
+    kept = [c for c in head if c not in drop_cols and c not in new_cols] + [c for c in keep_cols if c not in head]
+    rows = [dict(zip(head, r)) for r in ws.iter_rows(min_row=2, values_only=True)]
+    new_head = kept + list(new_cols)
+    for j, name in enumerate(new_head, 1):
+        ws.cell(row=1, column=j).value = name
+    for i, r in enumerate(rows, 2):
+        vals = [r.get(c) for c in kept] + (values_for(r) if any(v is not None for v in r.values()) else [None] * len(new_cols))
+        for j, val in enumerate(vals, 1):
+            ws.cell(row=i, column=j).value = val          # explicit: cell(value=None) would keep the old content
+    if ws.max_column > len(new_head):
+        ws.delete_cols(len(new_head) + 1, ws.max_column - len(new_head))
+    return kept
+
+
+def refresh(xlsx, out, ds01):
+    """Owner, 9 Nov 2026: the workbook's script columns show the current method. Writes ONLY the derived columns (SCAN_COLS on the line
+    sheets, POEM_COLS on `poems`) from the tables of the last `scan`, removes the retired 2s/3s columns, and aborts if any owner
+    column changed (rule zero). Backup first; refuse while Excel holds the file. The review workbook stays with rescan_ds03.py."""
+    from openpyxl import load_workbook
+    lock_check(xlsx)
+    scans = {s["hemistich_id"]: s for s in read_jsonl(os.path.join(out, "scans.jsonl")) if s.get("basis") == "owner"}
+    prow_path = os.path.join(out, "poem_labels.csv")
+    poem_rows = {r["poem_id"]: r for r in csv.DictReader(open(prow_path, encoding="utf-8"))} if os.path.exists(prow_path) else {}
+    wb = load_workbook(xlsx)
+    owner_cols = {sh: [c for c in OWNER_COLS if c in [x.value for x in wb[sh][1]]] for sh in wb.sheetnames if sh in ("train", "val", "test")}
+    before = {sh: _owner_snapshot(wb[sh], cols) for sh, cols in owner_cols.items()}
+    backup(xlsx, "before_refresh")
+
+    def ref_of(pid, cls):
+        p = poem_rows.get(pid) or {}
+        return p.get(f"reference_{cls}_divided") or ""
+
+    for sh in ("train", "val", "test"):
+        if sh not in wb.sheetnames:
+            continue
+        _rewrite_sheet(wb[sh], OWNER_COLS, OLD_SCAN_COLS, SCAN_COLS,
+                       lambda r: _line_scan_cells(scans.get(r.get("hemistich_id")), ref_of(r.get("poem_id"), (scans.get(r.get("hemistich_id")) or {}).get("class"))))
+    if "poems" in wb.sheetnames:
+        def poem_cells(r):
+            p = poem_rows.get(r.get("poem_id"))
+            if not p:
+                return [None] * len(POEM_COLS)
+            sadr, ajuz = p.get("reference_sadr_divided") or p.get("reference_line_divided") or "", p.get("reference_ajuz_divided") or ""
+            feet = lambda ref: " | ".join(tf.default_label(x.strip()) or "؟" for x in ref.split("|")) if ref else ""
+            return [p.get("bahr") or "يُسمّى لاحقاً", p.get("bahr_expert") or "", sadr, ajuz, feet(sadr), feet(ajuz),
+                    _num(p.get("fit_with_zihaf")), _num(p.get("lines_read")), p.get("balance_band") or ""]
+        _rewrite_sheet(wb["poems"], (), OLD_POEM_COLS, POEM_COLS, poem_cells)
+    if "اقرأني" in wb.sheetnames:
+        for row in wb["اقرأني"].iter_rows():
+            c = row[0]
+            if isinstance(c.value, str):
+                if "الأعمدة الزرقاء" in c.value:
+                    c.value = SCRIPT_NOTE
+                c.value = c.value.replace("المالكة", "أسماء")
+    after = {sh: _owner_snapshot(wb[sh], cols) for sh, cols in owner_cols.items()}
+    if after != before:
+        sys.exit("ABORT (rule zero): an owner column would change in the refresh; nothing written")
+    wb.save(xlsx)
+    n = sum(1 for sh in before for _ in wb[sh].iter_rows(min_row=2) )
+    print(f"refresh: {len(before)} line sheets ({n} rows) and the poems sheet rewritten with the current scan columns; owner columns identical")
 
 
 # ------------------------------------------------------------------------------------------------ export
@@ -463,7 +558,7 @@ def export(out, ds01, include_drafts=False):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=("pull", "scan", "push", "export", "all"))
+    ap.add_argument("command", choices=("pull", "scan", "refresh", "export", "all"))
     ap.add_argument("--xlsx", default=XLSX)
     ap.add_argument("--ds01", default="data/ds01/export")
     ap.add_argument("--out", default="data/ds03/tables")
@@ -473,8 +568,8 @@ def main():
         pull(a.xlsx, a.out, a.ds01)
     if a.command in ("scan", "all"):
         scan_all(a.out, a.ds01)
-    if a.command in ("push", "all"):
-        push(a.xlsx, a.out, a.ds01)
+    if a.command in ("refresh", "all"):
+        refresh(a.xlsx, a.out, a.ds01)
     if a.command in ("export", "all"):
         export(a.out, a.ds01, a.include_drafts)
 

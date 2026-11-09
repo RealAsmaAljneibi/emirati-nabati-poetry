@@ -17,10 +17,10 @@ Masoud (traditional Nabati poetry expert and educator).
 
 ## Status (4 Nov 2026)
 - **Data:** DS01 corpus frozen (`corpus-v1`). **DS03 data collection is closed** (tag `ds03-freeze-2026-11-04`): 58 poems, 1,328 confirmed
-  readings, 1,231 of 1,326 scanned lines fit a template (92.8 %), each poem carries its balance band. See `docs/datasheet_DS03.md`.
+  readings, 1,238 of 1,326 scanned lines fit a template (93.4 %; 1,065 strict, 1,215 with licences), each poem carries its balance band. See `docs/datasheet_DS03.md`.
 - **Engine:** `src/emirati_poetry/wazn/` (Expert Rules v3: Khalīlī string, R1/R2/F1, asbāb/awtād, taf'īlāt, baḥr templates, zihāf, qāfiya),
   no LLM. `src/emirati_poetry/normalise/` and `similarity/` are built and tested.
-- **Next:** see `docs/plans/2026-11-04_where_next.md`. Milestones and hours: `docs/rights/Emirati_Poetry_Capstone_Tracker.xlsx`.
+- **Next:** see `docs/plans/2026-11-09_next_steps.md` (supersedes the 4 Nov plan). Milestones and hours: `docs/rights/Emirati_Poetry_Capstone_Tracker.xlsx`.
 
 ## Repository layout
 ```
@@ -35,8 +35,8 @@ docs/
   knowledge/       METHODOLOGY.md (every rule), the expert's notes (BN_NOTES), Expert Rules v3, the zihāf rules
   expert-rulings.md, decisions/ (ADRs), experiments/EXPERIMENT_LOG.md, conventions/   the dated log and the choices behind the method
   datasheet_*.md   one datasheet per dataset
-  plans/           phase plan, November model plan, where_next
-  inputs/, interface/, pipeline/, ip/, glossary.md, ai-use-log.md   reference, generated interface registry, script notes, IP ledger
+  plans/           phase plan, November model plan, overnight log, next_steps (the live one is the latest date)
+  inputs/, interface/, pipeline/, ip/, ai-use-log.md   reference, generated interface registry, script notes, IP ledger (the glossary is METHODOLOGY §2)
   archive/         superseded guides and session prompts (history only)
   rights/, diwans/, aidha_masoud/, papers/   rights evidence, book sources, expert PDF, third-party papers: git-ignored
 ```

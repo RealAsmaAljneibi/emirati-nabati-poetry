@@ -38,7 +38,7 @@ The reading is read-only. Output goes to new files. Hash the owner fields before
 - Syllable writing (display only, Bu Nasser 6 Nov 2026): ب = `/`, – = `/0`, 0 = a still letter left alone (`/00` → `– 0`); `wazn/notation.py`. The `/0` string stays the identity.
 - The separator ` | ` between feet is essential (Bu Nasser via Asma, 9 Nov 2026) and is written for EVERY line in BOTH writings: `khalili_divided` and `khalili_syllabic` (line), `references_divided` / `references_syllabic` (class), with `division.origin` (form / reference / line / reference_aligned) and `division.complete`; the validator and the re-scan summary count lines missing one. A division of a non-fitting line is a display, not a verdict.
 - Terms: one English word per concept (METHODOLOGY §2 glossary): meter = baḥr, foot = taf'īlah, hemistich = shaṭr, sound = سليم, break = kasr, deviation = zihāf. Use the English word; the Arabic once in brackets.
-- A shaṭr ending in `00` ends in a taf'īlah with ان/ات (Bu Nasser 6 Nov 2026, rule 4): every library form has a مذال twin `<id>+` (مستفعلن → مستفعلان …); a form and its twin are one baḥr. Never add such a sākin to a reading.
+- A shaṭr ending in `00` ends in a taf'īlah with ان/ات (Bu Nasser 6 Nov 2026, rule 4): every library form has an extended (مذال) form `<id>+` (مستفعلن → مستفعلان …); a form and its extended form are one meter. Never add such a sākin to a reading. "Twin" means the short/long foot pair (فعولن ↔ مفاعيلن, فاعلن ↔ فاعلاتن; Asma, 9 Nov 2026), never the extended form.
 - The three-foot الهجيني (مستفعلن فاعلن / فاعل مستفعلن, 5c/5d) is a listed form; a matched form always decides the division before the longest-foot preference.
 - A poem of fewer than 7 abyat is a قطعة, not a قصيدة. `possible_dous` is raised only when the same rhyme word recurs within 7 abyat of its class; the meaning decides, so it is evidence, not a verdict. عسف is not detectable.
 - A flagged (R1/R2/R3/F1) line is never سليم, even if its string equals the reference; it is `review`.
@@ -83,7 +83,7 @@ The reading is read-only. Output goes to new files. Hash the owner fields before
 | 18 | `/0//0` whatever the last letter | label فاعلن (فاعلا is removed) |
 | 22 | `0/0//0` | R3 flag at symbol 0; status review |
 | 23 | `//0/0/0` and `/00` | notation `ب – – –` and `– 0`; `to_khalili` round-trips |
-| 24 | three ṣadrs `/0/0//0 /0/0//0 /0//0/0` + `0` | named المسحوب through the مذال twin; last label فاعلاتان |
+| 24 | three ṣadrs `/0/0//0 /0/0//0 /0//0/0` + `0` | named المسحوب through the extended (مذال) form; last label فاعلاتان |
 | 25 | a kasr line and an R3 line in a poem of مستفعلن×3 | both carry `khalili_divided` and `khalili_syllabic` with ` \| ` between every two feet; `division.complete` true; validator silent |
 | 26 | `//0/0/0//0/0` and `/0//0/0/0//0` as free divisions | مفاعيلن فعولن and فاعلاتن فاعلن (the longer foot first; the shorter only where the longer does not tile) |
 | 19 | three ṣadrs `/0/0//0…`, three `/0/00/0…` (same foot, phonetic `00`) | one reference `/0/0//0…`; all six سليم, three via two_sukun |

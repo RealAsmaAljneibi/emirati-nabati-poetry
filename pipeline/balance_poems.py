@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 from openpyxl import load_workbook, Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
-import ds03_sync as sync, ds03_scan_v3 as v3, learn_from_anchors4 as l4
+import ds03_sync as sync, ds03_scan_v3 as v3
 from emirati_poetry.wazn import engine, bahr_library as lib, match
 
 N = lambda s: unicodedata.normalize("NFC", str(s).strip()) if s is not None else ""
@@ -31,6 +31,57 @@ RANK = {"strict": 0, None: 0, "licence": 1, "zihaf": 2}
 _V = f"[{KAS}{FAT}{DAM}]"; _C = "[ب-نه-ي]"; _CONS = "[ب-نه]"
 _bare = lambda w: re.sub("[ً-ْ]", "", w)
 PROSTHETIC = set()   # P24 (Asma, 9 Nov 2026): the word stems she herself writes with a prosthetic اِ (train/val readings only), filled in main()
+DOUBLED = set()      # pattern D: word stems she herself writes with a doubled final consonant + kasra (train/val readings only), filled in main()
+
+# Patterns learned from the owner's anchor-sheet edits of 4 Nov 2026 (round 4; METHODOLOGY §3 P-patterns, §11.3). Moved here from the
+# retired learn_from_anchors4.py on 9 Nov 2026. Each is a regex over the reading and a replacement; cost 1.
+#   S→  «Cْ CِC» → «Cِ CْC»  the vowel moves back across the word junction;  S←  the reverse
+#   Y   a final madd يْ/وْ before a word starting with a still letter takes a kasra;  F   a lone still particle فْ/وْ → فِ/وِ
+#   H   «أْأَ» written for a long vowel → «اْ»;  W / J2 / J3 / J4  madd or still letter + hamzat al-waṣl: the alif drops, its vowel moves
+#   P   a line-initial word that starts with a still letter gets «اِ» (only for a stem in PROSTHETIC: P24)
+#   A   an unmarked alif after a fatḥa gets its sukūn;  V   «يَاْ » → «يَ » (vocative shortened)
+LEARNED_4NOV = (
+    ("S→", re.compile(f"({_CONS}){SUK} ({_C}){KAS}({_C})"), lambda m: f"{m.group(1)}{KAS} {m.group(2)}{SUK}{m.group(3)}"),
+    ("S←", re.compile(f"({_CONS}){KAS} ({_C}){SUK}({_C})"), lambda m: f"{m.group(1)}{SUK} {m.group(2)}{KAS}{m.group(3)}"),
+    ("Y", re.compile(f"([{KAS}{DAM}])([يو]){SUK} ({_C}){SUK}"), lambda m: f"{m.group(1)}{m.group(2)}{KAS} {m.group(3)}{SUK}"),
+    ("F", re.compile(f"(^| )([فو]){SUK} "), lambda m: f"{m.group(1)}{m.group(2)}{KAS} "),
+    ("H", re.compile(f"أ{SUK}أ{FAT}"), lambda m: f"ا{SUK}"),
+    ("W", re.compile(f"{KAS}ي{SUK} [اأ]{KAS}({_C}){SUK}"), lambda m: f"{KAS} {m.group(1)}{SUK}"),
+    ("J2", re.compile(f"({_C}){SUK} [اأ]({_V})({_C}){SUK}"), lambda m: f"{m.group(1)}{m.group(2)} {m.group(3)}{SUK}"),
+    ("J3", re.compile(f"({_V}) [اأ]{_V}({_C})"), lambda m: f"{m.group(1)} {m.group(2)}"),
+    ("J4", re.compile(f"({_CONS}){SUK} و{DAM}({_C})"), lambda m: f"{m.group(1)}{DAM}و{SUK}{m.group(2)}"),
+    ("P", re.compile(f"^({_C}){SUK}"), lambda m: f"ا{KAS}{m.group(1)}{SUK}"),
+    ("A", re.compile(f"{FAT}ا(?![ً-ْ])"), lambda m: f"{FAT}ا{SUK}"),
+    ("A", re.compile(f"(^| )لا(?![ً-ْ])"), lambda m: f"{m.group(1)}ل{FAT}ا{SUK}"),
+    ("V", re.compile(f"(^| )ي{FAT}ا{SUK} "), lambda m: f"{m.group(1)}ي{FAT} "),
+)
+
+
+def learn_doubled(rd, hem, poems):
+    """stems of words she writes with a doubled final consonant + kasra (كَمْمِ, عَدْدِ …) in her train/val readings: the stem is the
+    word's letters without the doubled copy. Pattern D doubles such a word's final still consonant when it appears single."""
+    out = set()
+    for h, r in rd.items():
+        if poems.get(hem[h]["poem_id"], {}).get("split") == "test":
+            continue
+        for w in N(r["text"]).split():
+            b = _bare(w)
+            if len(b) >= 3 and b[-1] == b[-2] and w.endswith(b[-1] + KAS) and b[-1] not in MADD:
+                out.add(b[:-1])
+    return out
+
+
+def learned_moves(text):
+    """the 4 Nov patterns applied to one reading -> [(name, new_text)]"""
+    out, words = [], text.split()
+    for i, w in enumerate(words):                                        # D
+        b = _bare(w)
+        if b in DOUBLED and re.fullmatch(f".*{_C}{SUK}", w) and w[-2] not in MADD:
+            out.append(("D", " ".join(words[:i] + [w + w[-2] + KAS] + words[i + 1:])))
+    for name, rx, rep in LEARNED_4NOV:
+        for m in rx.finditer(text):
+            out.append((name, text[:m.start()] + rep(m) + text[m.end():]))
+    return [(n, t) for n, t in out if t != text]
 
 
 def learn_prosthetic(rd, hem, poems):
@@ -113,7 +164,7 @@ def moves(text):
                 out.append(("فِ تُسمع فِيْ", 2, text[:end] + "ي" + SUK + text[end:]))
         if mk == SUK and ch not in MADD and (i + 1 == len(L) or text[end:end + 1] == " ") and idx != last:   # double a final consonant
             out.append(("تضعيف آخر الكلمة", 2, text[:end] + ch + KAS + text[end:]))
-    for name, new in l4.gen(text):
+    for name, new in learned_moves(text):
         if name == "P" and not prosthetic_ok(new):
             continue                                                     # P24: اِ only on a word she herself says with a prosthetic vowel
         out.append((f"نمط {name}", 1, new))
@@ -214,6 +265,7 @@ def main():
     rd = {r["hemistich_id"]: r for r in sync.read_jsonl("data/ds03/tables/readings.jsonl") if r["source"] == "owner" and r["hemistich_id"] not in excl}
     anch, _ = v3.load_anchors()
     PROSTHETIC.update(learn_prosthetic(rd, hem, poems)); print("prosthetic stems (train/val):", len(PROSTHETIC))
+    DOUBLED.update(learn_doubled(rd, hem, poems)); print("doubled-final stems (train/val):", len(DOUBLED))
     holds = load_holds(); print("owner holds (her reading stands):", len(holds))
     base = v3.scan_poems(rd, hem, poems, set(), anch)
     changes, elected, left = {}, {}, []

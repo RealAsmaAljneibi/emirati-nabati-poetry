@@ -234,10 +234,17 @@ def test_llm_drafts_are_not_scanned(world):
         assert "P1_4_S" not in {r["hemistich_id"] for r in map(json.loads, open(os.path.join(world["out"], name)))}
 
 
-def test_push_is_retired_and_leaves_the_workbook_alone(world):
-    import hashlib
+def test_refresh_writes_only_the_script_columns_and_keeps_owner_fields(world):
     run_all(world)
-    h = lambda: hashlib.sha256(open(world["xlsx"], "rb").read()).hexdigest()
-    before = h()
-    sync.push(world["xlsx"], world["out"], world["ds01"])
-    assert h() == before
+    ws0 = load_workbook(world["xlsx"])["val"]
+    head0 = [c.value for c in ws0[1]]
+    owner_before = {r[head0.index("hemistich_id")]: (r[head0.index("reading")], r[head0.index("marks_source")]) for r in ws0.iter_rows(min_row=2, values_only=True)}
+    sync.refresh(world["xlsx"], world["out"], world["ds01"])
+    ws = load_workbook(world["xlsx"])["val"]
+    head = [c.value for c in ws[1]]
+    assert "khalil_seq" not in head and "sounds_2_3" not in head and "edits" in head and head[-len(sync.SCAN_COLS):] == list(sync.SCAN_COLS)
+    rows = {r[head.index("hemistich_id")]: dict(zip(head, r)) for r in ws.iter_rows(min_row=2, values_only=True)}
+    assert {h: (r["reading"], r["marks_source"]) for h, r in rows.items()} == owner_before
+    assert all(r["khalili_divided"] and r["verdict"] for r in rows.values())
+    assert all(r["khalili_divided"].count("|") == len(r["feet"].split("|")) - 1 for r in rows.values())
+    assert rows["P1_3_A"]["verdict"] != "سليم" and rows["P1_1_S"]["fit"] == "strict"

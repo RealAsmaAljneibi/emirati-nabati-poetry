@@ -482,5 +482,38 @@ three-foot الهجيني, the 7 poems still without a name (MIT-0055, MIT-0063,
    bands 25 / 20 / 11 / 2; clean verse lines 581 of 663 (87.6 %); every line divided with separators (1,326 of 1,326); readings untouched by
    any template 525. Deviation tier off: 1,215 sound, bands 21 / 21 / 13 / 3. Report: `data/reports/rescan_2026-11-09/`; balance workbook
    `data/ds03/owner/DS03_balance_2026-11-09.xlsx` (sheet غير موافق بعد lists the 111 lines left, 12 of them her holds).
-   Still open for Bu Nasser: the watad shift (146 lines), MIT-0063 Q-a to Q-c, the variant name of the three-foot الهجيني, the twin of
-   فعولن, the 7 unnamed poems (MIT-0055, MIT-0063, TAN-0045, ZAY-0034, ZAY-0136, ZAY-0149, ZAY-0198).
+   Still open for Bu Nasser: the watad shift (146 lines), MIT-0063 Q-a to Q-c, the variant name of the three-foot الهجيني, the label of
+   the extended form of فعولن (`//0/00`); the 7 unnamed poems (MIT-0055, MIT-0063, TAN-0045, ZAY-0034, ZAY-0136, ZAY-0149, ZAY-0198) are
+   named at a later stage (item 2 of the next section).
+
+## 9 Nov 2026 (evening) — Asma: the twin of فعولن, the workbook, housekeeping
+
+1. **"The twin of فعولن is مفاعيلن"** `[OWN]`. "Twin" means the short/long pair of feet of §7 (فعولن ↔ مفاعيلن, فاعلن ↔ فاعلاتن; the
+   longer is tried first, the shorter is the fallback; `prefer_longer` in `tafilat_v3.json`). The forms with one more still letter at the
+   end (Bu Nasser's rule 4 of 6 Nov) are called **extended (مذال) forms** from now on, never twins; the wording is changed in METHODOLOGY
+   §2 and §8, the skill, the datasheet and the comments of `bahr_library.py`. What stays open for Bu Nasser is only the *label* of the
+   extended form of فعولن, `//0/00` (written فعولات; it occurs on 3 lines of ZAY-0018 and in library forms 4+, g10+, g11+).
+2. **The unnamed poems** `[OWN]`: their meters "will be placed at a later stage". The 7 poems stay custom patterns with their divided
+   class references; the re-scan summary and the workbook show «يُسمّى لاحقاً»; they are no longer listed as open for the next sitting.
+3. **The owner's workbook shows the current method** `[OWN]`: "it still doesn't have separator and has the 2 and 3s which is an old
+   methodology". `ds03_sync.py refresh` (replaces the retired `push`; `make ds03-refresh`, also part of `all`) rewrites only the script
+   columns from the last scan and removes the 2s/3s columns (`khalil_seq`, `pattern_khalil`, `sounds_2_3`, `tafilat`, `scan`,
+   `tafilat_options`, `fits_blueprint`, `departs_at`, `draft_scan`, `expert_check`, `fit_hint`, `recheck_why`, and on `poems` `pattern`,
+   `meter_name`, `blueprint_*`, `meter_category`, `parent_bahr`, `coverage`). New script columns on train/val/test: `khalili`,
+   `khalili_divided`, `syllabic` (ب – 0), `feet`, `verdict`, `fit` (strict / licence / deviation), `licences_used`, `deviation_used`,
+   `flags`, `class_reference` — all divided with ` | `; on `poems`: `meter`, `meter_expert`, `reference_sadr`, `reference_ajuz`,
+   `feet_sadr`, `feet_ajuz`, `sound_lines`, `lines`, `band`. The owner columns are compared before and after (set of row tuples) and the
+   run aborts on any difference; backup `prosodic_emirati_pronunciationbefore_refresh_*`. Run on 9 Nov: 1,328 rows, owner columns
+   identical, 1,326 lines with separators (the 2 excluded epigraph lines of MIT-0107 have no scan). The اقرأني sheet now says أسماء,
+   not المالكة, and describes the script columns. `states` / `check` / `edits` (the letter-state script) are kept and refilled.
+4. **Housekeeping** `[OWN: "delete what is not needed, keep what is needed"]`. Deleted from the repository (history in git, last at
+   `d028958`): the finished once-scripts `metre_hints.py`, `learn_from_anchors3.py`, `learn_from_anchors4.py`, `apply_reading_rules.py`,
+   `import_typed_lines.py`, `ds03_fill_expert.py`, `apply_mashtour.py`, `apply_duplicate_drops.py`, `drop_empty_bayts.py`,
+   `add_book_poems_to_khaleeji.py`, `expert_marks_to_reading.py` (their rulings are logged here and their patterns live in
+   `balance_poems.py`); `docs/glossary.md` (duplicate of METHODOLOGY §2); the 2s/3s comparison inside `rescan_ds03.py` (the "previous
+   verdict" columns and the MIT-0016 old-vs-new section). Moved, not deleted (data is never committed): the superseded review workbooks
+   of 4 Nov (`DS03_balance_2026-11-04`, `DS03_learned*`, `DS03_metre_hints`, `DS03_article_lam_proposal`, `DS03_readings_rules_proposal`,
+   `train_second_eye`) to `data/backup/owner_workbooks_superseded_2026-11-09/`; the reports of 3 and 4 Nov to `data/reports/archive/`.
+   Kept: the gold workbook, `DS03_reference_anchors.xlsx`, the balance workbooks of 6 and 9 Nov, the reports of 6 and 9 Nov, every
+   backup, `load_expert_marks.py` / `apply_gold_allocation.py` / `ds03_charmodel.py` / `ds03_lexicon.py` / `prefill_reading.py` (tested,
+   or imported by tested code). Numbers unchanged by any of this: 1,065 / 1,215 / 1,238 of 1,326; tests 195.

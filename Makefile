@@ -51,25 +51,23 @@ ui-test:
 # JSONL exports numbered as in Emirati_Poetry_Datasets_Spec3.xlsx: DS01 poems/hemistichs/id_map, DS12 segmentation.
 # Mashtour re-split of an existing DS01 workbook (owner, 30 Oct 2026): apply-mashtour; `extract` does it on a full run.
 .PHONY: ds01-export ds12-segmentation apply-mashtour
-apply-mashtour:
-	$(PY) pipeline/apply_mashtour.py
-
 ds01-export:
 	$(PY) pipeline/export_ds01.py
 
 ds12-segmentation:
 	$(PY) pipeline/build_ds12_segmentation.py
 
-# DS03 sync between the owner's workbook and data/ds03/ (ADR-0005). Close Excel before ds03-push / ds03-all.
-.PHONY: ds03-pull ds03-scan ds03-push ds03-export ds03-all scan rescan-ds03
+# DS03 sync between the owner's workbook and data/ds03/ (ADR-0005). Close Excel before ds03-refresh / ds03-all.
+# ds03-refresh rewrites only the script columns of the owner's workbook from the last scan (owner fields are checked unchanged).
+.PHONY: ds03-pull ds03-scan ds03-refresh ds03-export ds03-all scan rescan-ds03
 ds03-pull:
 	$(PY) pipeline/ds03_sync.py pull
 
 ds03-scan:
 	$(PY) pipeline/ds03_sync.py scan
 
-ds03-push:
-	$(PY) pipeline/ds03_sync.py push
+ds03-refresh:
+	$(PY) pipeline/ds03_sync.py refresh
 
 ds03-export:
 	$(PY) pipeline/ds03_sync.py export
