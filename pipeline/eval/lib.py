@@ -196,10 +196,16 @@ def verdicts_from_readings(corpus, readings, scope="poem"):
                       "reading": readings.get(r["hid"], r["reading"]), "original": r["original"], "source": "owner", "status": "confirmed",
                       "reading_id": r["hid"]} for r in grp]
             res = engine.scan_poem(pid, lines, grp[0]["verse_structure"], anchors.get(pid))
+            allowed = res["poem"]["reference_allowed"]
             for L in res["lines"]:
                 if L["hemistich_id"] in readings:
                     out[L["hemistich_id"]] = {"wazn": L["verdict"]["wazn"], "qafiya": L["verdict"]["qafiya"],
-                                              "flags": [f["rule"] for f in L["rule_flags"]]}
+                                              "flags": [f["rule"] for f in L["rule_flags"]],
+                                              # 12 Nov 2026 (poem-level metrics): the folded string, the class and the strings its class accepts,
+                                              # the fit flags and the rhyme features of the predicted reading
+                                              "metrical": L["khalili_metrical"], "class": L["class"], "allowed": list(allowed.get(L["class"]) or []),
+                                              "fit_strict": L["verdict"].get("fit_strict"), "fit_with_licences": L["verdict"].get("fit_with_licences"),
+                                              "rhyme": L["rhyme"]}
     return out
 
 
@@ -292,3 +298,35 @@ def states_from_reading(row, reading):
         if s["l0"] is not None:
             by[s["l0"]].append(s["state"])
     return ["silent" if not by.get(i) else "doubled" if len(by[i]) > 1 else "moving" if by[i][0] == "/" else "sakin" for i, _, _ in row["letters"]]
+
+
+# ---------------------------------------------------------------- shared helpers added 10 Nov 2026 (protocol §4.1, §5)
+def poem_lines(corpus, pid, readings=None, originals=None):
+    """the scanner input of one poem (all its gold lines, bayt order); `readings` / `originals` override single lines by hid (copies only)"""
+    rs = sorted([r for r in corpus.values() if r["poem_id"] == pid and r.get("gold_verdict") is not None],
+                key=lambda r: (r["bayt_no"], r["position"] != "sadr"))
+    readings, originals = readings or {}, originals or {}
+    return rs, [{"id": r["hid"], "hemistich_id": r["hid"], "position": r["position"], "bayt_no": r["bayt_no"],
+                 "reading": readings.get(r["hid"], r["reading"]), "original": originals.get(r["hid"], r["original"]),
+                 "source": "owner", "status": "confirmed", "reading_id": r["hid"]} for r in rs]
+
+
+def bootstrap_by_poem(items, fn, boots=1000, seed=7):
+    """items: list of (poem_id, payload); fn(list of payloads) -> float. -> (point, lo, hi), 95 % percentile bootstrap over POEMS.
+    Label every use 'sampling noise only'."""
+    by = collections.defaultdict(list)
+    for pid, x in items:
+        by[pid].append(x)
+    pids = sorted(by)
+    if not pids:
+        return float("nan"), float("nan"), float("nan")
+    point = fn([x for p in pids for x in by[p]])
+    rng = random.Random(seed); draws = []
+    for _ in range(boots):
+        v = fn([x for p in (rng.choice(pids) for _ in pids) for x in by[p]])
+        if v == v:
+            draws.append(v)
+    draws.sort()
+    if not draws:
+        return point, float("nan"), float("nan")
+    return point, draws[int(.025 * len(draws))], draws[max(0, int(.975 * len(draws)) - 1)]

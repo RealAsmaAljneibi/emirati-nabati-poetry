@@ -1,6 +1,6 @@
-# Final test evaluation (one run per model)
+# Trial test evaluation, 5 Nov 2026 (archived)
 
-Models trained on train only, configurations fixed on val. Test gold was produced by correcting model drafts (datasheet), and 787 of the 1,328 gold lines were adjusted with a template in view; the `clean` rows are the ones to quote for the engine and the models. The two weak poems (ZAY-0149, TAN-0045) are in test, so each result is also shown without them. 95 % CIs: poem-level bootstrap. No LLM rows (see the overnight log).
+Archived trial, superseded by `results/test_byt5.md` (19 Nov 2026). This first pass used the gold of 5 Nov (before the freeze `ds03-freeze-2026-11-09`), models trained on the 316 train lines only, one seed, and the metric set of that date. It is kept as a record of the method's history and is not the reported result. The sets `full_minus_weak` and `clean_minus_weak` leave out two poems (ZAY-0149, TAN-0045). 95 % intervals: poem-level bootstrap, sampling noise only.
 
 ## OOV on test (words not in train)
 

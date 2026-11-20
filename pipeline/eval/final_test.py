@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """
-final_test.py - the ONE test-split evaluation per model (T8). Configurations are the ones chosen on val; nothing is tuned here.
+final_test.py - the 5 Nov 2026 trial test evaluation (T8), archived in results/archive/test_trial_2026-11-05.md;
+the reported test run is fold_runs.py --test + test_report.py (results/test_byt5.md). Kept for the record; do not re-run on test. Configurations are the ones chosen on val; nothing is tuned here.
 Models are trained on TRAIN only. Reported on full test, poet-disjoint test, clean test, and each again without the 2 weak poems
 (ZAY-0149, TAN-0045) where that applies. Usage: python pipeline/eval/final_test.py {crf|lexicon|byt5|report}
-Run each of crf / lexicon / byt5 once; `report` re-scores cached predictions into results/test_final.md.
+Run each of crf / lexicon / byt5 once; `report` re-scores cached predictions into results/archive/test_trial_2026-11-05.md.
 """
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -51,10 +52,11 @@ def rescore_reading(corpus, sets, name, scope="poem"):
 def build_report():
     corpus, train, sets = setup()
     oov = {k: lib.oov_rate(v, train) for k, v in sets.items()}
-    L = ["# Final test evaluation (one run per model)", "",
-         "Models trained on train only, configurations fixed on val. Test gold was produced by correcting model drafts (datasheet), and 787 of the 1,328 gold lines "
-         "were adjusted with a template in view; the `clean` rows are the ones to quote for the engine and the models. The two weak poems (ZAY-0149, TAN-0045) are in test, "
-         "so each result is also shown without them. 95 % CIs: poem-level bootstrap. No LLM rows (see the overnight log).", "",
+    L = ["# Trial test evaluation, 5 Nov 2026 (archived)", "",
+         "Archived trial, superseded by `results/test_byt5.md` (19 Nov 2026). This first pass used the gold of 5 Nov (before the freeze "
+         "`ds03-freeze-2026-11-09`), models trained on the 316 train lines only, one seed, and the metric set of that date. It is kept as a record of the "
+         "method's history and is not the reported result. The sets `full_minus_weak` and `clean_minus_weak` leave out two poems (ZAY-0149, TAN-0045). "
+         "95 % intervals: poem-level bootstrap, sampling noise only.", "",
          "## OOV on test (words not in train)", "", "| set | lines | OOV tokens | lines with an OOV word |", "|---|---|---|---|"]
     L += [f"| {k} | {len(sets[k])} | {oov[k]['oov_tokens']:.3f} | {oov[k]['lines_with_oov']:.3f} |" for k in TSETS]
     cols = ["reading_exact", "reading_cer", "state_acc", "state_macro_f1", "verdict_wazn_acc", "verdict_qafiya_acc", "broken_P", "broken_R", "broken_F1"]
@@ -72,7 +74,7 @@ def build_report():
                   report.table([(s, lib.evaluate(sets[s], preds)) for s in TSETS], ["state_acc", "state_macro_f1", "f1_silent", "f1_sakin", "f1_moving"])]
     wazn = {s: sum(r["gold_verdict"]["wazn"] == "salim" for r in sets[s] if r["gold_verdict"]) / max(1, sum(1 for r in sets[s] if r["gold_verdict"])) for s in TSETS}
     L += ["", "### Reference: accuracy of always answering سليم (wazn)", "", "| set | accuracy |", "|---|---|"] + [f"| {s} | {wazn[s]:.3f} |" for s in TSETS]
-    print(report.write("test_final.md", "\n".join(L)))
+    print(report.write("archive/test_trial_2026-11-05.md", "\n".join(L)))
 
 
 if __name__ == "__main__":
