@@ -1,0 +1,13 @@
+100 prompts built; every example from train: ok
+ZAY-0018_3_S {'in': 74, 'out': 1500, 'reasoning': 1479, 's': 14.24, 'raw': {'completion_tokens': 21, 'prompt_tokens': 74, 'total_tokens': 1574}}
+ZAY-0136_5_A {'in': 71, 'out': 3094, 'reasoning': 3079, 's': 26.89, 'raw': {'completion_tokens': 15, 'prompt_tokens': 71, 'total_tokens': 3165}}
+ZAY-0219_8_A {'in': 76, 'out': 6509, 'reasoning': 6481, 's': 47.21, 'raw': {'completion_tokens': 28, 'prompt_tokens': 76, 'total_tokens': 6585}}
+MIT-0016_8_S {'in': 84, 'out': 3790, 'reasoning': 3760, 's': 29.31, 'raw': {'completion_tokens': 30, 'prompt_tokens': 84, 'total_tokens': 3874}}
+ZAY-0196_3_S {'in': 72, 'out': 2064, 'reasoning': 2047, 's': 19.9, 'raw': {'completion_tokens': 17, 'prompt_tokens': 72, 'total_tokens': 2136}}
+100 prompts built; every example from train: ok
+ZAY-0018_3_S {'in': 253, 'out': 5168, 'reasoning': 5146, 's': 43.07, 'raw': {'completion_tokens': 22, 'prompt_tokens': 253, 'total_tokens': 5421}}
+ZAY-0136_5_A {'in': 231, 'out': 3635, 'reasoning': 3619, 's': 30.94, 'raw': {'completion_tokens': 16, 'prompt_tokens': 231, 'total_tokens': 3866}}
+ZAY-0219_8_A {'in': 300, 'out': 5009, 'reasoning': 4981, 's': 37.9, 'raw': {'completion_tokens': 28, 'prompt_tokens': 300, 'total_tokens': 5309}}
+MIT-0016_8_S {'in': 254, 'out': 9865, 'reasoning': 9833, 's': 72.95, 'raw': {'completion_tokens': 32, 'prompt_tokens': 254, 'total_tokens': 10119}}
+ZAY-0196_3_S {'in': 257, 'out': 7140, 'reasoning': 7120, 's': 58.22, 'raw': {'completion_tokens': 20, 'prompt_tokens': 257, 'total_tokens': 7397}}
+exit 0

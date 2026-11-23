@@ -26,6 +26,7 @@ export interface SegmentResult {
 
 export interface RhythmResult {
   pattern: "A" | "B" | "undetermined";
+  rhythmName?: string | null; // the named rhythm form the engine matched, when there is one
   referenceHemistichIds: string[];
   hemistichs: {
     id: string;
@@ -37,7 +38,7 @@ export interface RhythmResult {
     hemistichId: string;
     span: CharSpan;
     departsFromReferenceId: string;
-    confidence: number;
+    confidence?: number; // absent for the deterministic scan
     noteCode: string;
   }[];
   flags: Flag[];
@@ -70,7 +71,7 @@ export interface RetrieveResult {
     poet: string;
     sourceId: string;
     score: number;
-    method: "bm25" | "embedding";
+    method: "bm25" | "embedding" | "rule";
     matchedSpan?: CharSpan;
   }[];
 }

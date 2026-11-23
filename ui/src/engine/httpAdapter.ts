@@ -1,8 +1,8 @@
 import type { EngineAdapter } from "./adapter";
 import type { EngineResponse } from "./types";
 
-// TODO(owner): the engine endpoint. Left unwired on purpose; nothing imports this file yet.
-const ENDPOINT = "";
+// The local engine server (pipeline/serve_engine.py). Set VITE_ENGINE_URL, for example in ui/.env.local; empty = not connected.
+const ENDPOINT: string = import.meta.env.VITE_ENGINE_URL ?? "";
 
 async function post<T>(path: string, body: unknown): Promise<EngineResponse<T>> {
   if (!ENDPOINT) return { status: "unavailable", messageCode: "engine_not_connected" };
@@ -18,6 +18,8 @@ async function post<T>(path: string, body: unknown): Promise<EngineResponse<T>> 
     return { status: "error", messageCode: "network_error" };
   }
 }
+
+export const engineConfigured = ENDPOINT !== "";
 
 export const httpAdapter: EngineAdapter = {
   segment: (text) => post("/segment", { text }),

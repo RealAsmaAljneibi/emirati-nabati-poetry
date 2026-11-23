@@ -112,6 +112,13 @@ export const en: Strings = {
     pasted: "Lines",
     lineNumber: "Line {n}",
   },
+  beats: {
+    title: "Hear the rhythm",
+    note: "Each moving letter followed by a still letter is one long beat (–); a moving letter alone is a short beat (ب). Hemistichs of the same position share one beat sequence, so a hemistich that sounds different is easy to hear.",
+    listen: "Listen",
+    reference: "reference",
+    strip: "Short and long beats",
+  },
   highlight: {
     legend: "Highlight key",
     kasr: "Possible rhythm departure",
@@ -138,6 +145,10 @@ export const en: Strings = {
   messageCodes: {
     engine_not_connected: "The engine is not connected yet, so there are no results.",
     network_error: "Could not reach the engine.",
+    reading_model_not_built: "This text has no short-vowel marks and the reading model is not installed. Type the text with its marks, as pronounced.",
+    embedding_index_not_built: "Embedding search is not available; use text search.",
+    no_text: "There is no text to analyse.",
+    input_too_long: "The text is longer than the engine accepts.",
   },
   flags: {
     possible_ocr_noise: "This may come from text recognition, not a real break",
@@ -161,6 +172,7 @@ export const en: Strings = {
     sourcesEmpty: "No sources to show yet.",
     socraticTitle: "A question to think about",
     patternLabel: "Poem pattern",
+    rhythmNameLabel: "Rhythm form",
     patternUndetermined: "Undetermined",
     referenceLabel: "Reference hemistich",
     confidence: "Confidence",

@@ -14,6 +14,7 @@ import { FragmentSearch } from "./FragmentSearch";
 import { HitsList } from "./HitsList";
 import { PronunciationPair } from "./PronunciationPair";
 import { EmptyState } from "./EmptyState";
+import { BeatStrip } from "./BeatStrip";
 
 type Phase = "idle" | "analysing" | "unavailable" | "error" | "done";
 
@@ -93,6 +94,7 @@ export function FeatureWorkspace({ tool, text, onText }: Props) {
     (f) => f.kind === "kasr" || (f.kind === "rawi" && f.consistent === false) || f.kind === "normalise" || f.kind === "pronounce",
   );
   const pattern = result?.kind === "rhythm" ? result.data.pattern : result?.kind === "rhythm_rhyme" ? result.rhythm.pattern : undefined;
+  const rhythmName = result?.kind === "rhythm" ? result.data.rhythmName : result?.kind === "rhythm_rhyme" ? result.rhythm.rhythmName : undefined;
   const rhythmData = result?.kind === "rhythm" ? result.data : result?.kind === "rhythm_rhyme" ? result.rhythm : null;
   const hits = result?.kind === "retrieve" ? result.data.hits : null;
   const sources = hits ? [...new Set(hits.map((h) => h.sourceId))] : [];
@@ -120,7 +122,7 @@ export function FeatureWorkspace({ tool, text, onText }: Props) {
       {statusBlock}
       {phase === "done" && !hits && issues.length === 0 && <EmptyState>{t.states.noFindings}</EmptyState>}
       {phase === "done" && findings.length > 0 && !hits && (
-        <FindingsList findings={findings} activeId={activeId} onSelect={setActiveId} pattern={pattern} />
+        <FindingsList findings={findings} activeId={activeId} onSelect={setActiveId} pattern={pattern} rhythmName={rhythmName} />
       )}
       {phase === "done" && hits && <HitsList hits={hits} activeId={activeId} onSelect={setActiveId} />}
     </div>
@@ -209,6 +211,17 @@ export function FeatureWorkspace({ tool, text, onText }: Props) {
           <section>
             <h3 className="mb-2 text-sm font-semibold text-muted">{t.workspace.resultsTitle}</h3>
             <HitsList hits={hits} activeId={activeId} onSelect={setActiveId} />
+          </section>
+        )}
+        {rhythmData && rhythmData.hemistichs.some((h) => h.letterStates) && (
+          <section className="rounded-xl border border-line bg-surface p-3">
+            <h3 className="mb-1 text-sm font-semibold text-muted">{t.beats.title}</h3>
+            <p className="mb-2 text-sm text-muted">{t.beats.note}</p>
+            <ul className="flex flex-col gap-2">
+              {rhythmData.hemistichs.map((h) => (
+                <BeatStrip key={h.id} id={h.id} states={h.letterStates ?? ""} reference={rhythmData.referenceHemistichIds.includes(h.id)} consistent={h.consistent} />
+              ))}
+            </ul>
           </section>
         )}
         {letterStates && rhythmData && (

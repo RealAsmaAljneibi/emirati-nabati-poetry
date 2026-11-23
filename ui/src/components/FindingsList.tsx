@@ -8,9 +8,10 @@ interface Props {
   activeId: string | null;
   onSelect: (id: string) => void;
   pattern?: RhythmResult["pattern"];
+  rhythmName?: RhythmResult["rhythmName"];
 }
 
-export function FindingsList({ findings, activeId, onSelect, pattern }: Props) {
+export function FindingsList({ findings, activeId, onSelect, pattern, rhythmName }: Props) {
   const { t } = useApp();
   return (
     <ul className="flex flex-col gap-2">
@@ -30,7 +31,15 @@ export function FindingsList({ findings, activeId, onSelect, pattern }: Props) {
                 <>
                   <p className="font-semibold">{t.panel.kasrPossible}</p>
                   <p className="text-muted">
-                    {t.panel.patternLabel}: {pattern && pattern !== "undetermined" ? pattern : t.panel.patternUndetermined}
+                    {rhythmName ? (
+                      <>
+                        {t.panel.rhythmNameLabel}: <bdi>{rhythmName}</bdi>
+                      </>
+                    ) : (
+                      <>
+                        {t.panel.patternLabel}: {pattern && pattern !== "undetermined" ? pattern : t.panel.patternUndetermined}
+                      </>
+                    )}
                     {" · "}
                     {t.panel.referenceLabel}: <bdi>{f.referenceId}</bdi>
                   </p>

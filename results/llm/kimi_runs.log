@@ -1,0 +1,203 @@
+=== kimi kimi-k3.1-pro zero 12:52
+100 prompts built; every example from train: ok
+Traceback (most recent call last):
+  File "/Users/Asma Salem Mubarak Najem Aljneibi/emirati-poetry/pipeline/eval/llm_baseline.py", line 155, in <module>
+    main()
+    ~~~~^^
+  File "/Users/Asma Salem Mubarak Najem Aljneibi/emirati-poetry/pipeline/eval/llm_baseline.py", line 128, in main
+    preds[h] = [call(a.model, SYSTEM, p, key)]; stops[h] = STOP[0]
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/Asma Salem Mubarak Najem Aljneibi/emirati-poetry/pipeline/eval/llm_baseline.py", line 76, in call
+    ch = json.load(urllib.request.urlopen(req, timeout=120))["choices"][0]
+                   ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 1367, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 1323, in do_open
+    r = h.getresponse()
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 1430, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 331, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 292, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+FAILED kimi zero
+=== kimi kimi-k3.1-pro few 12:54
+=== kimi kimi-k3.1-pro zero workers 6 13:14
+100 prompts built; every example from train: ok
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+refused: 0; cut off at max_tokens: 0; empty answers scored as empty: 20
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.460 [0.391, 0.538] | 0.070 [0.034, 0.117] |
+=== kimi kimi-k3.1-pro few workers 6 20:09
+100 prompts built; every example from train: ok
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+kimi TimeoutError: The read operation timed out; retrying
+Traceback (most recent call last):
+  File "/Users/Asma Salem Mubarak Najem Aljneibi/emirati-poetry/pipeline/eval/llm_baseline.py", line 170, in <module>
+    main()
+    ~~~~^^
+  File "/Users/Asma Salem Mubarak Najem Aljneibi/emirati-poetry/pipeline/eval/llm_baseline.py", line 143, in main
+    h = futs[f]; preds[h], stops[h] = [f.result()[0]], f.result()[1]
+                                       ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/Asma Salem Mubarak Najem Aljneibi/emirati-poetry/pipeline/eval/llm_baseline.py", line 84, in ask
+    ch = json.load(urllib.request.urlopen(req, timeout=600))["choices"][0]     # Kimi k3.1 thinks for minutes on one line: 120 s timed out (11 Nov)
+                   ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 429: Too Many Requests
+FAILED kimi few
+KIMI DONE Wed Nov 11 23:48:44 +04 2026
+=== kimi kimi-k3.1-pro zero re-ask of cut-off lines, budget 32000, workers 6 23:49
+100 prompts built; every example from train: ok
+Traceback (most recent call last):
+  File "/Users/Asma Salem Mubarak Najem Aljneibi/emirati-poetry/pipeline/eval/llm_baseline.py", line 170, in <module>
+    main()
+    ~~~~^^
+  File "/Users/Asma Salem Mubarak Najem Aljneibi/emirati-poetry/pipeline/eval/llm_baseline.py", line 143, in main
+    h = futs[f]; preds[h], stops[h] = [f.result()[0]], f.result()[1]
+                                       ~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/Asma Salem Mubarak Najem Aljneibi/emirati-poetry/pipeline/eval/llm_baseline.py", line 84, in ask
+    ch = json.load(urllib.request.urlopen(req, timeout=600))["choices"][0]     # Kimi k3.1 thinks for minutes on one line: 120 s timed out (11 Nov)
+                   ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 429: Too Many Requests
+FAILED kimi zero re-ask
+KIMI REASK DONE Wed Nov 11 23:49:17 +04 2026
+=== kimi kimi-k3.1-pro few: last lines, budget 32000, workers 6 23:50
+100 prompts built; every example from train: ok
+kimi kimi-k3.1-pro: HTTP 429 b'{"error":{"message":"Your project org-6417d98bc8fb471c869fb77424dbdc50 / proj-3e5cfcf2f28d466995268790a96eaa24 \\u003cak-fdspi8rqft6111dehmu1\\u003e has exceeded the consumption budget, please check your project settings and billing details","type":"exceeded_current_quota_error"}}'
+FAILED kimi few re-ask
+KIMI FEW DONE Wed Nov 11 23:50:08 +04 2026

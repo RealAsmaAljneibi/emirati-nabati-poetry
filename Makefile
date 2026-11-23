@@ -48,6 +48,14 @@ ui-dev:
 ui-test:
 	cd ui && npm run test && npm run lint && npm run typecheck
 
+# The interface on the real engine: `make serve` in one terminal (local engine on 127.0.0.1:8765), `make ui-live` in another.
+.PHONY: serve ui-live
+serve:
+	$(PY) pipeline/serve_engine.py
+
+ui-live:
+	cd ui && VITE_ENGINE_URL=http://127.0.0.1:8765 npm run dev
+
 # JSONL exports numbered as in Emirati_Poetry_Datasets_Spec3.xlsx: DS01 poems/hemistichs/id_map, DS12 segmentation.
 # Mashtour re-split of an existing DS01 workbook (owner, 30 Oct 2026): apply-mashtour; `extract` does it on a full run.
 .PHONY: ds01-export ds12-segmentation apply-mashtour

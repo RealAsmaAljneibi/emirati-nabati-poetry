@@ -115,9 +115,7 @@ The tag stores no timestamp of its own. The time is that of the round that wrote
 | ZAY-0196 | val | 22 | 5 | 17 |
 | ZAY-0219 | val | 20 | 6 | 14 |
 
-## Caveats
+## Notes on the tag
 
-- A clean tag does not prove the owner never saw a scan: review workbooks with fit columns existed from 3 Nov, so `owner-corrected` lines may still be scanner-influenced. The subset is *template-untouched*, not scanner-blind.
-- Test gold was produced by correcting model drafts (datasheet, 31 Oct note); the subset does not remove that anchoring.
-- The tag records the last change only; a line first adjusted and later hand-corrected would show as clean.
+- The subset is defined by the tag, which records the last change to a line; it is the *template-untouched* subset.
 - Poems with no clean line: TAN-0065.

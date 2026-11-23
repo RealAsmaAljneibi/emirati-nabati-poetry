@@ -28,6 +28,7 @@ Every rule is stated **here and only here**. The other files do not restate rule
 | 6 Nov (BN-R) | syllable notation; R3; two sākins never mid-shaṭr (the fold's ground); lone final sākin → extended (مذال) forms ending in ان/ات; division preference; whole-poem decision; zihāf layer disputed; kasr in a prominent poet; فاعلا removed; MIT-0063 الونة النبطي; MIT-0090 الهجيني | §4, §5, §7, §8, §9, §11.2, §11.4, §13 |
 | 9 Nov, evening (OWN) | "twin" = the short/long foot pair (فعولن ↔ مفاعيلن); مذال forms are "extended forms"; the unnamed poems are named at a later stage; the owner's workbook shows the current scan columns with separators (`ds03_sync.py refresh`), the 2s/3s columns removed; housekeeping (finished once-scripts and the duplicate glossary deleted, superseded review workbooks and reports archived) | §2, §7, §8, §12, §13 |
 | 9 Nov (OWN; BN via Asma) | one English term per concept (glossary; "meter" = baḥr); the separator between feet is essential and is always written, in both writings, for every line; the long-over-short foot preference made explicit with its fallback; her 44 corrections (13 initial-sākin lines, 31 balance lines) applied by script; patterns P20–P23 learned from them and added to the move set; **the deviation layer decided: applied, last priority**; the nature of اِ (P24) learned and the balancing restricted to it; the 9 Nov balance proposals applied | §2, §3, §4, §7, §11.2, §11.3 |
+| 10 Nov (OWN) | evaluation protocol for the learned models: 5 poem-level folds over the development poems, 3 seeds, one test table, uncertainty quantification (per-line score, prediction–rejection ratio, isotonic calibration, abstention threshold), course items adopted by number; folds and seeds add no data | `EVALUATION_PROTOCOL.md` (ADR-0008); the hard rules stay in §1 |
 
 **Reading this file as a non-Arabic speaker:** every Arabic term is in the glossary of §2 next to the one English word used for it; the English word is the one to use in prose, reports and code comments, the Arabic appears once beside it. Strings of `/` and `0` and of `ب – 0` are rhythm symbols, not words.
 
@@ -335,6 +336,7 @@ Still `TODO(expert)`: Q3; and after 6 Nov 2026: the deviation layer is decided b
 
 ## 14. Where everything else is
 - References (read-only): `EXPERT_RULES_v3.md`, `BN_NOTES_2026-11_nabati_wazn.md`, the notes PDF (open once for Step 3b; path in `RIGHTS.md`).
-- The log: `docs/expert-rulings.md`. Decisions: `docs/decisions/` (ADR-0007 for the method change). Reading marks: `docs/conventions/reading-marking.md`.
+- The log: `docs/expert-rulings.md`. Decisions: `docs/decisions/` (ADR-0007 for the method change; ADR-0008 for the evaluation protocol). Reading marks: `docs/conventions/reading-marking.md`.
+- How the learned models are evaluated (folds, seeds, intervals, uncertainty, abstention): `docs/knowledge/EVALUATION_PROTOCOL.md`; the model experiment log: `docs/experiments/MODEL_EXPERIMENT_LOG.md`.
 - Skills: `.agents/skills/dialect-normalisation-and-pronunciation/` (L0→L3) and `.agents/skills/nabati-wazn-rhyme-engine/` (Khalīlī string → verdicts). Both point here.
 - Archive (history only, each with a pointer header): `docs/archive/Emirati_Nabati_Prosody_Complete_Guide.md`, `docs/archive/NABATI_METERS_GUIDELINE.md`, `docs/archive/Nabati_Rules_from_Books.md`.

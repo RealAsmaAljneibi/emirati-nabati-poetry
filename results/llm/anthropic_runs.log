@@ -1,0 +1,28 @@
+=== anthropic claude-opus-5-5 zero
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.429 [0.362, 0.500] | 0.180 [0.114, 0.252] |
+=== anthropic claude-opus-5-5 few
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.040 [0.009, 0.082] | 0.227 [0.166, 0.289] | 0.500 [0.424, 0.577] |
+=== anthropic claude-fable-5-1 zero
+100 prompts built; every example from train: ok
+refused by the safety classifier: 89 lines (scored as empty)
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.956 [0.920, 0.990] | 0.000 [0.000, 0.000] |
+=== anthropic claude-fable-5-1 few
+100 prompts built; every example from train: ok
+refused by the safety classifier: 91 lines (scored as empty)
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.010 [0.000, 0.031] | 0.970 [0.940, 0.999] | 0.010 [0.000, 0.031] |
+=== anthropic claude-sonnet-5-5 zero
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.364 [0.323, 0.400] | 0.130 [0.078, 0.192] |
+=== anthropic claude-sonnet-5-5 few

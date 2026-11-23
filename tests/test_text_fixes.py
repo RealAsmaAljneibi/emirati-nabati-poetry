@@ -70,3 +70,22 @@ def test_owner_workbook_is_corrected_when_closed(tmp_path, monkeypatch):
     assert tf.apply_owner_workbook(str(f), FIX) == ["P_1_S"]
     w = load_workbook(f)["val"]
     assert w["B2"].value == "ببب جلدد" and w["C2"].value == "x"
+
+
+def test_a_word_in_two_lines_of_the_poem_is_fixed_in_each_line_of_raw_text():
+    wb = Workbook()
+    p = wb.active
+    p.title = "poems"
+    p.append(["poem_id", "raw_text"])
+    p.append(["P", "ببب ْجدد\nسسس ْجدد"])
+    h = wb.create_sheet("hemistichs")
+    h.append(["hemistich_id", "poem_id", "bayt_no", "position", "original_text", "normalised_text"])
+    h.append(["P_1_S", "P", 1, "sadr", "ببب ْجدد", "ببب ْجدد"])
+    h.append(["P_1_A", "P", 1, "ajuz", "سسس ْجدد", "سسس ْجدد"])
+    fixes = [("P_1_S", "ْجدد", "جْدد", "mark moved"), ("P_1_A", "ْجدد", "جْدد", "mark moved")]
+    assert tf.apply_workbook(wb, lambda s: s, fixes) == ["P_1_S", "P_1_A"]
+    assert wb["poems"]["B2"].value == "ببب جْدد\nسسس جْدد"
+
+
+def test_a_fix_that_extends_the_word_is_not_applied_twice():
+    assert tf.fix_text("ببب جددي", "جدد", "جددي") == ("ببب جددي", "already")

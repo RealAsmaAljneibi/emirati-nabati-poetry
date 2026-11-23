@@ -35,7 +35,7 @@ def fix_text(text, old, new):
     if toks.count(old) == 1:                                     # a whole word: a short word must not match inside another one
         toks[toks.index(old)] = new
         return " ".join(toks), "applied"
-    if new in toks and old not in (text or ""):
+    if new in toks:                                              # also when the new word only extends the old one (بايساد -> بايسادي)
         return text, "already"
     n = (text or "").count(old)
     if n == 1:
@@ -43,6 +43,14 @@ def fix_text(text, old, new):
     if n == 0:
         return text, "already" if new in (text or "") else "missing"
     return text, "ambiguous"
+
+
+def fix_raw(raw, before, after, old, new):
+    """The poem's raw_text: the change is made inside this hemistich's own text when that text occurs once in the poem, so a word
+    that also occurs in another line of the poem (10 Nov 2026: the same word fixed in two lines) is not ambiguous. -> (text, status)"""
+    if before and (raw or "").count(before) == 1:
+        return raw.replace(before, after), "applied"
+    return fix_text(raw, old, new)
 
 
 MOVE = "@moveto:"
@@ -105,14 +113,15 @@ def apply_workbook(wb, normalise, fixes=None):
                 if "manual_applied" in wb.sheetnames:
                     wb["manual_applied"].append([r[head["poem_id"]].value, "owner text correction", f"{hid}: one word moved to {new[len(MOVE):]}, {why}"])
             continue                                            # the poem's raw_text keeps the same word order
-        text, st = fix_text(r[head["original_text"]].value, old, new)
+        before = r[head["original_text"]].value
+        text, st = fix_text(before, old, new)
         _check(st, hid)
         if st == "already":
             continue
         r[head["original_text"]].value = text
         r[head["normalised_text"]].value = normalise(text)
         p = prow[r[head["poem_id"]].value][phead["raw_text"]]
-        p.value, st2 = fix_text(p.value, old, new)
+        p.value, st2 = fix_raw(p.value, before, text, old, new)
         _check(st2, hid + " (raw_text)")
         changed.append(hid)
         if "manual_applied" in wb.sheetnames:

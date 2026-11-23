@@ -1,0 +1,37 @@
+100 prompts built; every example from train: ok
+ZAY-0018_3_S {'in': 126, 'out': 727, 'reasoning': None, 's': 11.12}
+ZAY-0136_5_A {'in': 121, 'out': 845, 'reasoning': None, 's': 10.49}
+ZAY-0219_8_A {'in': 133, 'out': 719, 'reasoning': None, 's': 8.56}
+MIT-0016_8_S {'in': 139, 'out': 869, 'reasoning': None, 's': 11.6}
+ZAY-0196_3_S {'in': 123, 'out': 1010, 'reasoning': None, 's': 12.41}
+100 prompts built; every example from train: ok
+ZAY-0018_3_S {'in': 431, 'out': 717, 'reasoning': None, 's': 8.97}
+ZAY-0136_5_A {'in': 393, 'out': 646, 'reasoning': None, 's': 8.82}
+ZAY-0219_8_A {'in': 517, 'out': 554, 'reasoning': None, 's': 7.17}
+MIT-0016_8_S {'in': 417, 'out': 694, 'reasoning': None, 's': 8.51}
+ZAY-0196_3_S {'in': 432, 'out': 822, 'reasoning': None, 's': 10.7}
+100 prompts built; every example from train: ok
+ZAY-0018_3_S {'in': 126, 'out': 965, 'reasoning': None, 's': 10.31}
+ZAY-0136_5_A {'in': 121, 'out': 765, 'reasoning': None, 's': 7.91}
+ZAY-0219_8_A {'in': 133, 'out': 616, 'reasoning': None, 's': 8.87}
+MIT-0016_8_S {'in': 139, 'out': 715, 'reasoning': None, 's': 7.69}
+ZAY-0196_3_S {'in': 123, 'out': 954, 'reasoning': None, 's': 9.82}
+100 prompts built; every example from train: ok
+ZAY-0018_3_S {'in': 431, 'out': 713, 'reasoning': None, 's': 9.66}
+ZAY-0136_5_A {'in': 393, 'out': 864, 'reasoning': None, 's': 9.06}
+ZAY-0219_8_A {'in': 517, 'out': 897, 'reasoning': None, 's': 8.45}
+MIT-0016_8_S {'in': 417, 'out': 772, 'reasoning': None, 's': 7.38}
+ZAY-0196_3_S {'in': 432, 'out': 944, 'reasoning': None, 's': 10.19}
+100 prompts built; every example from train: ok
+ZAY-0018_3_S {'in': 126, 'out': 919, 'reasoning': None, 's': 7.13}
+ZAY-0136_5_A {'in': 121, 'out': 692, 'reasoning': None, 's': 4.52}
+ZAY-0219_8_A {'in': 133, 'out': 635, 'reasoning': None, 's': 4.03}
+MIT-0016_8_S {'in': 139, 'out': 1161, 'reasoning': None, 's': 6.98}
+ZAY-0196_3_S {'in': 123, 'out': 824, 'reasoning': None, 's': 4.72}
+100 prompts built; every example from train: ok
+ZAY-0018_3_S {'in': 431, 'out': 672, 'reasoning': None, 's': 4.53}
+ZAY-0136_5_A {'in': 393, 'out': 825, 'reasoning': None, 's': 4.63}
+ZAY-0219_8_A {'in': 517, 'out': 1038, 'reasoning': None, 's': 6.5}
+MIT-0016_8_S {'in': 417, 'out': 410, 'reasoning': None, 's': 2.93}
+ZAY-0196_3_S {'in': 432, 'out': 658, 'reasoning': None, 's': 4.42}
+exit 0

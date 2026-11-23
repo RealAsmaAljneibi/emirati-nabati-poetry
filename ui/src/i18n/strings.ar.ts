@@ -111,6 +111,13 @@ export const ar = {
     pasted: "الأسطر",
     lineNumber: "السطر {n}",
   },
+  beats: {
+    title: "اسمع الإيقاع",
+    note: "الحرف المتحرك يليه ساكن مقطع طويل (–)، والمتحرك وحده مقطع قصير (ب). وأشطر الموضع الواحد تشترك في تتابع واحد من المقاطع، فيُسمع الشطر المختلف بوضوح.",
+    listen: "استمع",
+    reference: "مرجعي",
+    strip: "المقاطع القصيرة والطويلة",
+  },
   highlight: {
     legend: "دليل التظليل",
     kasr: "اختلاف محتمل في الإيقاع",
@@ -137,6 +144,10 @@ export const ar = {
   messageCodes: {
     engine_not_connected: "المحرك غير متصل بعد، فلا نتائج الآن.",
     network_error: "تعذّر الوصول إلى المحرك.",
+    reading_model_not_built: "النص بلا تشكيل، ونموذج القراءة غير مثبّت. اكتب النص مشكولاً كما يُنطق.",
+    embedding_index_not_built: "البحث بالتضمينات غير متاح، فابحث بالنص.",
+    no_text: "لا نص لتحليله.",
+    input_too_long: "النص أطول مما يقبله المحرك.",
   },
   flags: {
     possible_ocr_noise: "قد يكون من أثر التعرف الضوئي لا كسراً",
@@ -160,6 +171,7 @@ export const ar = {
     sourcesEmpty: "لا مصادر لعرضها بعد.",
     socraticTitle: "سؤال للتفكير",
     patternLabel: "نسق القصيدة",
+    rhythmNameLabel: "الإيقاع",
     patternUndetermined: "غير محدد",
     referenceLabel: "الشطر المرجعي",
     confidence: "الثقة",

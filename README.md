@@ -20,6 +20,8 @@ Masoud (traditional Nabati poetry expert and educator).
   readings, 1,238 of 1,326 scanned lines fit a template (93.4 %; 1,065 strict, 1,215 with licences), each poem carries its balance band. See `docs/datasheet_DS03.md`.
 - **Engine:** `src/emirati_poetry/wazn/` (Expert Rules v3: Khalīlī string, R1/R2/F1, asbāb/awtād, taf'īlāt, baḥr templates, zihāf, qāfiya),
   no LLM. `src/emirati_poetry/normalise/` and `similarity/` are built and tested.
+- **Interface on the engine:** `make serve` (local engine server, `pipeline/serve_engine.py`) and `make ui-live` (the `ui/` interface on it).
+- **Course methods applied:** `docs/course_methods_applied.md` (Applied NLP lab methods by item number, linked to code and results).
 - **Next:** see `docs/plans/2026-11-09_next_steps.md` (supersedes the 4 Nov plan). Milestones and hours: `docs/rights/Emirati_Poetry_Capstone_Tracker.xlsx`.
 
 ## Repository layout
@@ -32,8 +34,8 @@ tests/             pytest; tests/guardrails/ holds the ethics, rights and naming
 ui/                the web interface (feature cards from docs/interface/feature_registry.json)
 data/              git-ignored; one folder per dataset (ds01 ds03 ds04 ds12 khaleeji) plus manual/ backup/ interim/ reports/; see data/README.md
 docs/
-  knowledge/       METHODOLOGY.md (every rule), the expert's notes (BN_NOTES), Expert Rules v3, the zihāf rules
-  expert-rulings.md, decisions/ (ADRs), experiments/EXPERIMENT_LOG.md, conventions/   the dated log and the choices behind the method
+  knowledge/       METHODOLOGY.md (every rule), EVALUATION_PROTOCOL.md (folds, seeds, intervals, uncertainty), the expert's notes (BN_NOTES), Expert Rules v3, the zihāf rules
+  expert-rulings.md, decisions/ (ADRs), experiments/ (EXPERIMENT_LOG, MODEL_EXPERIMENT_LOG), conventions/   the dated log and the choices behind the method
   datasheet_*.md   one datasheet per dataset
   plans/           phase plan, November model plan, overnight log, next_steps (the live one is the latest date)
   inputs/, interface/, pipeline/, ip/, ai-use-log.md   reference, generated interface registry, script notes, IP ledger (the glossary is METHODOLOGY §2)

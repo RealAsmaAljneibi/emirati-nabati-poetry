@@ -1,0 +1,4 @@
+=== openai gpt-5.6-luna zero 12:42
+100 prompts built; every example from train: ok
+openai HTTP 429; waiting 30s
+openai HTTP 429; waiting 60s

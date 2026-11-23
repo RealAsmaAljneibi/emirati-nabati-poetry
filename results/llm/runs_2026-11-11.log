@@ -1,0 +1,46 @@
+=== queue start Wed Nov 11 12:21:26 +04 2026
+=== anthropic claude-opus-5-5 zero 12:21
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.281 [0.261, 0.301] | 0.230 [0.160, 0.311] |
+=== anthropic claude-opus-5-5 few 12:25
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.040 [0.009, 0.082] | 0.118 [0.101, 0.133] | 0.570 [0.471, 0.676] |
+=== anthropic claude-fable-5-1 zero 12:28
+100 prompts built; every example from train: ok
+refused: 78; cut off at max_tokens: 0; empty answers scored as empty: 78
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.838 [0.776, 0.904] | 0.020 [0.000, 0.052] |
+=== anthropic claude-fable-5-1 few 12:33
+100 prompts built; every example from train: ok
+refused: 93; cut off at max_tokens: 0; empty answers scored as empty: 93
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.010 [0.000, 0.031] | 0.949 [0.913, 0.984] | 0.030 [0.000, 0.056] |
+=== anthropic claude-sonnet-5-5 zero 12:35
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.312 [0.290, 0.334] | 0.140 [0.093, 0.195] |
+=== anthropic claude-sonnet-5-5 few 12:37
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.141 [0.123, 0.159] | 0.370 [0.282, 0.476] |
+=== anthropic claude-haiku-5-5 zero 12:50
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.318 [0.299, 0.339] | 0.180 [0.105, 0.260] |
+=== anthropic claude-haiku-5-5 few 12:58
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.183 [0.165, 0.201] | 0.290 [0.213, 0.371] |
+=== gemini gemini-pro-latest zero 13:06
+100 prompts built; every example from train: ok
+gemini TimeoutError: The read operation timed out; retrying

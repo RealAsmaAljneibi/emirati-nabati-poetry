@@ -19,3 +19,6 @@ peft
 accelerate
 sentencepiece
 # ByT5 base for the reading model: Hugging Face `basharalrfooh/Fine-Tashkeel` -> data/models/fine_tashkeel (huggingface_hub.snapshot_download)
+tensorboard
+# LM-Polygraph: cloned to third_party/lm-polygraph and installed with `pip install --no-deps ./third_party/lm-polygraph` plus openai pandas requests datasets nltk sentence-transformers diskcache spacy boostedprob rouge-score sacrebleu bert-score omegaconf (the full pin set stalls the resolver)
+anthropic  # hosted LLM baseline rows (pipeline/eval/llm_baseline.py)

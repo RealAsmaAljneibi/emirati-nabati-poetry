@@ -1,0 +1,15 @@
+=== gemini gemini-pro-latest zero
+100 prompts built; every example from train: ok
+gemini gemini-pro-latest: HTTP 429 b'[{\n  "error": {\n    "code": 429,\n    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceed'
+=== gemini gemini-pro-latest few
+=== gemini gemini-pro-latest zero workers 6 13:22
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.000 [0.000, 0.000] | 0.454 [0.358, 0.583] | 0.240 [0.165, 0.326] |
+=== gemini gemini-pro-latest few workers 6 13:26
+100 prompts built; every example from train: ok
+| set | n lines | reading exact | reading CER | wazn verdict acc |
+|---|---|---|---|---|
+| sample | 100 | 0.050 [0.011, 0.095] | 0.141 [0.104, 0.197] | 0.620 [0.521, 0.731] |
+GEMINI DONE Wed Nov 11 13:38:31 +04 2026

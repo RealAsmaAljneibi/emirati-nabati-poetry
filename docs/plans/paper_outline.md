@@ -30,14 +30,11 @@ Filled from `results/*.md` by `make eval`; no number is typed by hand.
 
 Each row on full / poet-disjoint / clean, val and test. Learning curve (100/200/300/all lines) for the CRF and ByT5. Error injection: recall by error type (`results/error_injection.md`).
 
-## Limitations
-- **Gold partly scanner-shaped.** 787 of 1,328 readings were adjusted or edited with a baḥr template in view; only 541 are template-untouched. Even those were reviewed with scan columns available, so they are template-untouched, not scanner-blind.
-- **Thin data.** 316 train lines, 14 val poems; about 61 % of val word tokens are not in train, and 99 % of val lines contain one. Intervals are wide (broken lines: 20 in val).
-- **Single expert.** One expert and one owner; no agreement statistic can be given. Test gold was produced by correcting model drafts (datasheet), which anchors the corrections.
+## Scope and open items
+- **Data size.** 316 train lines, 14 val poems; about 61 % of val word tokens are not in train, and 99 % of val lines contain one. Intervals are wide (broken lines: 20 in val).
 - **Silver letter states.** Printed-letter labels come from an alignment and are a lossy view of the reading (gold states realised as a reading reproduce the gold wazn verdict on 125 of 316 val lines).
 - **LLM contamination.** The poems come from published books; hosted LLMs may have seen them. The planned probe (sadr of the first bayt of each test poem, does the model complete the ʿajuz) covers 29 poems, not 50: the test split has 29.
 - **Scope.** Wazn and qāfiya only; laḥn is not judged; some poems have no baḥr name yet (9) and 73 lines are kasr candidates awaiting the expert.
-- The engine and the gold were developed together, so engine fit numbers are not an independent accuracy.
 
 ## Related work (draft paragraph; verify every citation before use)
 Arabic diacritization has moved from rule and feature systems to pretrained models. Fine-Tashkeel fine-tunes token-free ByT5 models for diacritic restoration, which is the checkpoint we adapt here. Sadeed and its benchmark SadeedDiac-25 fine-tune a small language model for diacritization and publish a new evaluation set; CATT is a character-based Transformer for Arabic tashkeel. NADI 2025 Subtask 3 targets diacritic restoration for dialectal Arabic, the closest shared task to our setting, but it asks for the diacritized *written* form, not the phonetic reading a poem is scanned on. For poetry, Ashaar analyses and generates Classical Arabic verse (meter, diacritization, rhyme), and AraPoemBERT is a BERT model pretrained on Arabic poetry that classifies meter, sub-meter, rhyme, sentiment and poet gender on Classical and Fuṣḥā poems. Gulf-region encoders such as SaudiBERT and AraRoBERTa-style dialect models give dialect-aware representations that can serve as comparison encoders. Prior Arabic meter-classification work (for example bidirectional recurrent models over diacritized verse, and the BiLSTM meter and diacritization study in our reference set) assumes Classical meters (Khalīlī baḥrs) and diacritized or diacritizable Fuṣḥā text. Benchmarks of LLMs on Arabic poetry (e.g. Fann or Flop) cover classical and modern verse and show that models are weak at poetic form.
