@@ -59,7 +59,7 @@ The gold word in the first examples is `كِتَاْبْ` (four letters, two of 
 | row | fit for use (higher is better) | on the Pareto front | pronunciation score (higher is better) | equal-weight score | answers given (higher is better) | USD per 1,000 hemistichs (lower is better) | seconds per hemistich (lower is better) | text leaves your device | needs your readings at run time | measurement |
 |---|---|---|---|---|---|---|---|---|---|---|
 | gold reading (what a perfect model scores) | 1.000 |  | 1.000 | 1.000 | 1.00 | 0.00 | n/a | no | no |  |
-| byt5 + LoRA r16, out-of-fold, 3 seeds | 0.889 | yes | 0.841 | 0.794 | 1.00 | 0.00 | 0.09 | no | no (trained once on them) | ByT5-small + LoRA on an Apple M4 Max laptop (MPS) |
+| byt5 + LoRA r16, out-of-fold, 3 seeds | 0.889 | yes | 0.841 | 0.794 | 1.00 | 0.00 | 0.09 | no | no (trained once on them) | ByT5 (Fine-Tashkeel, 720M) + LoRA on an Apple M4 Max laptop (MPS) |
 | qwen3-1.7b + LoRA r16, out-of-fold, 3 seeds | 0.858 |  | 0.797 | 0.744 | 1.00 | 0.00 | 2.02 | no | no (trained once on them) | Qwen3-1.7B + LoRA on the same laptop |
 | gpt-5.6-luna few-shot | 0.665 |  | 0.828 | 0.781 | 1.00 | 0.98 | 9.98 | yes | yes, 5 per line | 100 lines measured: 298 tokens in, 770 out per hemistich; list price 0.2 / 1.2 USD per million tokens |
 | claude-haiku-5-5 few-shot | 0.659 |  | 0.809 | 0.758 | 1.00 | 0.40 | 4.60 | yes | yes, 5 per line | 5 lines measured: 438 tokens in, 721 out per hemistich; list price 0.1 / 0.5 USD per million tokens |

@@ -108,7 +108,7 @@ PRICE_NOTE = ("Prices read on 12 Nov 2026: Claude from platform.claude.com/docs/
               "(standard tier, prompts up to 272K); Gemini priced as Gemini 3.1 Pro Preview from aistudio.google.com/docs/pricing (the page does not say which model "
               "the alias gemini-pro-latest resolves to); Kimi K3.1 Pro from an aggregator dated 27 Oct 2026 (the official table did not load). "
               "Output prices cover the thinking tokens where the provider bills them as output (Claude, Gemini, OpenAI reasoning tokens).")
-LOCAL = {"byt5": {"s": None, "train_s": None, "note": "ByT5-small + LoRA on an Apple M4 Max laptop (MPS)"},
+LOCAL = {"byt5": {"s": None, "train_s": None, "note": "ByT5 (Fine-Tashkeel, 720M) + LoRA on an Apple M4 Max laptop (MPS)"},
          "qwen3-1.7b": {"s": None, "train_s": None, "note": "Qwen3-1.7B + LoRA on the same laptop"}}
 
 

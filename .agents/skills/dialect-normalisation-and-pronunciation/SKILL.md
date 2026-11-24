@@ -89,7 +89,7 @@ Every L1/L2 string carries an **offset map back to L0**, so a kasr found on L3 c
 
    Then:
    - Drop any candidate that breaks R1 or R2 (EXPERT_RULES_v3 §5). Call the engine's phonotactics check; do not re-implement it.
-   - The trained model (BiLSTM-CRF / ByT5-small) scores the remaining candidates.
+   - The trained model (BiLSTM-CRF / ByT5 (Fine-Tashkeel) + LoRA) scores the remaining candidates.
    - It may use raw context from the same poem, but **never** the poem's reference strings or word locks.
 3. Apply the poem-wide algorithm: anchors first → same word read the same way throughout the poem → one sub-dialect style per poem.
 4. For anything still unresolved, flag `possible_print_typo` with the minimal fix as a **logged suggestion**. Never apply it silently.

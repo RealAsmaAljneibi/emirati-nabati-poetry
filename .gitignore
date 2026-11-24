@@ -34,3 +34,6 @@ results/*.json
 # cloned reference code (LM-Polygraph, MIT), not ours
 third_party/
 .env.local
+
+# Report build (holds verses and book covers; never committed)
+docs/report/

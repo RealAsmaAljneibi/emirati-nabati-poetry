@@ -117,7 +117,7 @@ export function FeatureWorkspace({ tool, text, onText }: Props) {
 
   const findingsView = (
     <div className="flex flex-col gap-3">
-      {flags.map((f) => <EmptyState key={f} tone="warn">{t.flags[f]}</EmptyState>)}
+      {flags.filter((f) => f !== "low_confidence").map((f) => <EmptyState key={f} tone="warn">{t.flags[f]}</EmptyState>)}
       {flags.includes("low_confidence") && <EmptyState tone="warn">{t.states.lowConfidence}</EmptyState>}
       {statusBlock}
       {phase === "done" && !hits && issues.length === 0 && <EmptyState>{t.states.noFindings}</EmptyState>}

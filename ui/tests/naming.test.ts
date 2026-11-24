@@ -12,8 +12,8 @@ describe("naming", () => {
 });
 
 describe("no partner institution named in ui/ or docs/", () => {
-  // Built from fragments so this file never contains the names it forbids. docs/prompts, inputs and diwans are
-  // skipped: prompts quote what they forbid, the others are data.
+  // Built from fragments so this file never contains the names it forbids. docs/prompts, inputs, diwans and papers are
+  // skipped: prompts quote what they forbid, papers are third-party (git-ignored), the others are data.
   const NAMES = [
     "MB" + "ZUAI",
     "Mohamed bin " + "Zayed",

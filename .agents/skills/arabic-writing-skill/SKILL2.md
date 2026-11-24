@@ -79,7 +79,7 @@ never changing the words.
    dialect rules (cluster holding vs epenthesis, guttural
    resyllabification, unwritten tanwīn al-kasr, variable-length particles,
    waṣl and madd shortening across words). The trained model (BiLSTM-CRF /
-   ByT5-small) scores candidates; it may use raw context from the same poem
+   ByT5 (Fine-Tashkeel) + LoRA) scores candidates; it may use raw context from the same poem
    but **never** the target blueprint or word locks.
 3. Apply the poem-wide algorithm: anchors first → same word read the same
    way throughout the poem → one sub-dialect style per poem.

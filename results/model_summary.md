@@ -8,7 +8,7 @@ readings. No line of verse is reproduced here; lines are referred to by id. Full
 
 | Model | Kind | Trained on the owner's readings? | What it sees at inference |
 |---|---|---|---|
-| ByT5-small + LoRA r16 | encoder–decoder (seq2seq), byte level | yes: 5 poem folds × 3 seeds, 632 development lines | the printed line |
+| ByT5 (Fine-Tashkeel) + LoRA r16 | encoder–decoder (seq2seq), byte level; 720M parameters (24 encoder and 6 decoder layers), 5.3M trained (0.74%) | yes: 5 poem folds × 3 seeds, 632 development lines | the printed line |
 | Qwen3-1.7B + LoRA r16 | decoder-only (causal), reading as continuation | yes: same folds and seeds | the printed line as a prompt |
 | Claude Opus 5.5 / Sonnet 5.5 / Haiku 5.5, Gemini (`gemini-pro-latest`), GPT (`gpt-5.6-luna`), Kimi k3.1-pro | decoder-only hosted LLMs | **no** (never fine-tuned) | zero-shot: the instruction and the line; few-shot: plus 5 train lines with their readings, chosen by character 3-gram similarity |
 | Claude Fable 5.1 | decoder-only hosted LLM | no | refused the task on most lines (API stop reason `refusal`); its row is a format result |
@@ -54,7 +54,7 @@ sampling noise only.
 
 ## The best model
 
-- **Final model: ByT5-small + LoRA, 12 fixed epochs** (`results/folds_byt5.md`). It is the best learned model, runs on the owner's machine,
+- **Final model: ByT5 (Fine-Tashkeel) + LoRA, 12 fixed epochs** (`results/folds_byt5.md`). It is the best learned model, runs on the owner's machine,
   costs nothing per line, sends no text to a hosted service, and is measured on all 632 development lines.
 - **Best hosted row: Opus few-shot.** On the same 100 lines it ties ByT5 on letters and marks (CER 0.118 vs 0.129, within noise) and beats it
   on verdict accuracy (0.57 vs 0.51); Gemini few-shot has the best verdict accuracy (0.62). These rows depend on the owner's 5 example
@@ -74,7 +74,7 @@ sampling noise only.
 3. **Engine-ranked decoding.** Keep ByT5, decode 4 beams or 5 samples, pick the one the engine scans as sound. The oracle in `results/uq_reading.md`
    gives the headroom (verdict right for at least one of 5 samples 0.64 vs 0.49 for the top beam). The engine stays an LLM-free scanner; the choice
    among drafts is new behaviour and needs the owner's ruling.
-4. **A larger ByT5** (base) with the same LoRA recipe: same architecture that won, more capacity; ~4× slower per epoch on this machine.
+4. **A larger ByT5** (ByT5-large, 1.2B) with the same LoRA recipe: same architecture that won, more capacity; slower per epoch on this machine.
 5. **Hosted few-shot as a drafting aid for review**, never as gold and never in the engine; Opus few-shot drafts would be about as good as ByT5's
    and cost a hosted call per line. Training on hosted drafts is excluded (model drafts are never gold).
-6. Not promising: a bigger decoder-only model fine-tuned the same way (Qwen 1.7B lost to ByT5-small on every fold); a zero-shot hosted model.
+6. Not promising: a bigger decoder-only model fine-tuned the same way (Qwen 1.7B lost to the 720M ByT5 on every fold); a zero-shot hosted model.

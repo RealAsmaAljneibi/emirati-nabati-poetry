@@ -21,7 +21,7 @@ export function uiFiles(exts = [".ts", ".tsx", ".css", ".md", ".html", ".json"])
 /** Text docs under the repo's docs/ folder, minus prompts (which quote what they forbid) and bulky inputs. */
 export function docFiles(): { path: string; text: string }[] {
   const root = join(UI_ROOT, "..", "docs");
-  const skip = new Set(["prompts", "inputs", "diwans", "knowledge", "rights"]);
+  const skip = new Set(["prompts", "inputs", "diwans", "knowledge", "rights", "papers"]);
   const out: { path: string; text: string }[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {

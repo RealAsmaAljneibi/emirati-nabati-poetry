@@ -181,7 +181,7 @@ Core technical decisions (do not reopen without asking the owner):
     → verdict: سليم / كسر في الوزن / كسر في القافية / خطأ طباعي
   The steps from letter states onward are deterministic code, not
   learned. The trainable step is raw text → Emirati phonetic writing /
-  letter states (BiLSTM-CRF or ByT5-small). The LLM never judges
+  letter states (BiLSTM-CRF or ByT5 (Fine-Tashkeel) + LoRA). The LLM never judges
   rhythm and never produces gold labels.
 - Consistency (expert ruling, 3 Nov 2026): every ṣadr is compared with
   the poem's other ṣadrs and every ʿajuz with its other ʿajuz; a
