@@ -13,6 +13,8 @@ non-commercial research/education. The holders confirmed this in Oct 2026; the p
 holds the emails (they are not in the repo). Cite book and page. Confirmation date for all books:
 Oct 2026.
 
+Assessor copy (Dec 2026): the owner obtained the holders' permission to share the datasets with the course assessors only. DS01, DS03, DS12 and the reading-model adapters are in a view-only Google Drive folder shared by link (created 3 Dec 2026), with a README that limits use to assessment; it is not in the repository. Remove the link after grading.
+
 Still excluded, for every book: sale, redistribution, publication or any commercial use. The
 standing rule above (never commit or share books or extracted text) is unchanged.
 

@@ -84,7 +84,7 @@ Both weak poems are in the test split, so test-split meter results must be shown
 
 ## Provenance and quality
 - Source of the text: DS01 (`poem_id` → book and page). Source of the reading: the owner. Rows marked `disputed` are ruled on by Bu Nasser, each ruling logged in `docs/expert-rulings.md`.
-- Quality comes from the expert's rulings, the engine's checks (flags, fit, balance) and the owner's line-by-line review. One expert; no agreement statistics.
+- Quality comes from the expert's rulings, the engine's checks (flags, fit, balance) and the owner's line-by-line review. Rules from one expert (Bu Nasser), spot audits by a second expert as a third eye; no agreement statistics.
 
 ## Files (git-ignored; RIGHTS.md)
 - `data/ds03/owner/prosodic_emirati_pronunciation.xlsx`: the gold (`reading`, `marks_source`). Backed up before every write.

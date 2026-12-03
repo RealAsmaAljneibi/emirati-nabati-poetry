@@ -2,7 +2,7 @@
 
 Read `docs/knowledge/METHODOLOGY.md`: the one place for every rule. `docs/expert-rulings.md` is the dated log and wins on conflict.
 `EXPERT_RULES_v3.md` and the BN notes are references; `docs/archive/` holds old guides (history only). Cite the rule set as "Expert Rules"; never name the video lecturer.
-Bu Nasser is the project's one expert and may be named.
+Bu Nasser (Dr. Aidha Masoud) is the project's expert and may be named; a second Emirati poetry expert does spot audits as an independent check (a third eye, not a source of rules).
 
 ## Terms (readable by a non-Arabic speaker)
 One English term per concept, from the glossary in METHODOLOGY §2: meter (= baḥr; the two are one word), foot (= taf'īlah), hemistich
@@ -33,7 +33,7 @@ Output goes to new files. Compare readings only after Unicode normalisation. `or
 - Model drafts are never gold. The LLM baseline runs separately with no access to the owner's lexicon. The datasheet says that test gold
   was produced by correcting drafts.
 - Hand transcription has priority: never overwrite or "fix" the owner's reading; list disagreements instead.
-- Write "gharadh". No inter-annotator agreement or kappa. One expert. No external institution names. Do not decide open capstone questions.
+- Write "gharadh". No inter-annotator agreement or kappa. No external institution names. Do not decide open capstone questions.
 - The engine uses no LLM. Use `.venv/bin/python`.
 - Commit only when asked.
 

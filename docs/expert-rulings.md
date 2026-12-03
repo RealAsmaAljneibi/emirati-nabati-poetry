@@ -1,6 +1,6 @@
 # Expert rulings
 
-Dated rulings from Prof. Aidha Masoud / Bu Nasser (or other named experts), and what each
+Dated rulings from Dr. Aidha Masoud / Bu Nasser (or other named experts), and what each
 one changed (a rule, a dataset label, a test, a skill Gotcha). Log every session, even if
 the answer was "no change needed."
 

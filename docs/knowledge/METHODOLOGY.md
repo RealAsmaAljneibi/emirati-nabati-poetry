@@ -43,7 +43,7 @@ Every rule is stated **here and only here**. The other files do not restate rule
 - Rights: book and extracted text are never committed; `data/` is git-ignored (`RIGHTS.md`). Back up to `data/backup/` before writing. Excel is the editing surface; refuse to write when its lock file `~$<name>.xlsx` exists.
 - The engine uses no LLM. The LLM baseline runs separately with no access to the owner's lexicon; the datasheet says test gold was produced by correcting drafts `[OWN 31 Oct]`.
 - No Nabati verse in code, tests, docs or examples: refer to a line by id «[بيت: corpus_id]» or «[بيت: BN-N p.X]». The only exception is the notes' example verses as fixtures `[OWN 3 Nov]`. Strings of `/` and `0` are not verse.
-- Name the rule set "Expert Rules"; never name the video lecturer. Write "gharadh". No inter-annotator agreement or kappa. One expert (Bu Nasser). Do not decide the open capstone questions.
+- Name the rule set "Expert Rules"; never name the video lecturer. Write "gharadh". No inter-annotator agreement or kappa. Rules come from Bu Nasser; a second expert spot-audits as a third eye. Do not decide the open capstone questions.
 - **Evaluation hard rules** `[OWN 5 Nov 2026, overnight brief]`: never look at or train on the test split, and report test numbers once; every engine or model result is reported twice, on all 1,328 lines and on the readings no template ever touched (541 on 5 Nov, 525 since the owner's fixes and approved proposals of 9 Nov; `marks_source`, datasheet); test-split meter results are shown with and without the two weak poems (ZAY-0149, TAN-0045); the platform never composes poetry and model drafts are never gold; the LLM baseline runs separately with no access to the owner's lexicon or examples; the scanner reads only the tashkeel the owner or Bu Nasser wrote and uses no LLM.
 - **Data writes** `[OWN]`: owner readings change only by her hand or by her explicit instruction to apply accepted proposals by script, each line tagged in `marks_source`, with a backup under `data/backup/` and a whole-corpus check that no fitting line stops fitting; the review workbook lists every change.
 
@@ -88,7 +88,7 @@ may follow it in brackets on first use elsewhere. **"meter" and "baḥr" are the
 | sun letter / moon letter | حرف شمسي / قمري | — | after the article ال the lām is silent and the sun letter doubled; before a moon letter the lām is pronounced |
 | poem balance | التوازن | `balance`, `band` | the share of sound lines and clean verse lines of a poem (§11.4) |
 | custom pattern | نمط خاص | `custom` | a consistent class reference that is no listed form; valid, reported with the nearest named form |
-| the owner | أسماء | — | Asma, who writes every reading; **Bu Nasser** is the project's one expert |
+| the owner | أسماء | — | Asma, who writes every reading; **Bu Nasser** is the project's expert (a second expert spot-audits as a third eye) |
 
 - **Meter categories** `[BN-N p.10]`: pure (صافية: one repeated foot — الهزج، الرجز، الرمل، المتقارب، المتدارك) and mixed (مختلطة — الهلالي، الصخري، المسحوب، الهجيني، المديد، الممتد). The list of meters is open (one source counts 11 meters with 119 variants, another over 150); a consistent custom pattern is valid. Field `meter_category ∈ {safi, mukhtalit}`, computed from the form.
 - **Completeness:** full (تام); shortened (مجزوء: last foot dropped from each hemistich); single-hemistich (مشطور); منهوك is theoretical, with no Nabati attestation `[Guide 2.2]`.
