@@ -6,8 +6,32 @@ An AI critic, prosodic mentor and lexical workbench for Emirati Nabati poetry.
 > composes poetry.** See `docs/inputs/Ethical_Framework_for_Nabati_Poetry.docx` (binding —
 > it wins over anything else in this repo).
 
-Owner: Asma Aljneibi, MBZUAI Master's in Applied AI (MAAI). Domain expert: Prof. Aidha
+Owner: Asma Aljneibi, MBZUAI Master's in Applied AI (MAAI). Domain expert: Dr. Aidha
 Masoud (traditional Nabati poetry expert and educator).
+
+## Quick start for assessors
+Needs Python 3.11+ and Node 20+ (macOS or Linux). The book data is not in this repository (RIGHTS.md); the two zips are in the
+assessor folder linked in the report's Deliverables section, shared for assessment only.
+
+**Getting the data from Google Drive** (no Google account or sign-in needed):
+1. Open the assessor folder: https://drive.google.com/drive/folders/1WO9ycF57eOl76meivO-r0SmmksHgLHI1
+2. It holds two files: `emirati_nabati_datasets_2026-12.zip` (3.9 MB: DS01, DS03 with splits, DS12, datasheets) and
+   `emirati_nabati_reading_model_2026-12.zip` (19.7 MB: the LoRA reading model).
+3. For each file: click it, then the download arrow (top right), or right-click it in the folder and choose **Download**.
+   Keep both zips as they are (do not unzip); they land in `~/Downloads`.
+4. If the link asks for access, the folder is "anyone with the link can view"; try a private window or email the owner.
+5. Run the setup line below; it places everything under `data/` and downloads the ByT5 base model from Hugging Face.
+```
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python pipeline/setup_assessor_data.py ~/Downloads/emirati_nabati_datasets_2026-12.zip ~/Downloads/emirati_nabati_reading_model_2026-12.zip
+make test                      # engine tests (data-dependent tests skip when the data is absent)
+make serve                     # terminal 1: the local engine on 127.0.0.1:8765 (first start loads the models)
+cd ui && npm ci && cd ..       # once
+make ui-live                   # terminal 2: open http://localhost:5173
+```
+The page has three tools (Insert a poem, Poetic scale, Look up a verse) and a **Guide for assessors** at the top: each
+"Try an example" button loads a real poem from the local corpus and runs the tool, so nothing needs typing.
+Reading corrections confirmed in the Poetic scale are saved to `data/feedback/` and used by `make train-with-corrections`.
 
 ## Phases
 - **Phase 1** — MAAI7601 Applied NLP course project, ends late Nov 2026.

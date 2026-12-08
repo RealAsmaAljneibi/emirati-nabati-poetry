@@ -20,5 +20,10 @@ accelerate
 sentencepiece
 # ByT5 base for the reading model: Hugging Face `basharalrfooh/Fine-Tashkeel` -> data/models/fine_tashkeel (huggingface_hub.snapshot_download)
 tensorboard
+huggingface_hub      # pipeline/setup_assessor_data.py downloads the ByT5 base
+sentence-transformers  # e5 embeddings for the hybrid search (make serve, search_score.py)
+matplotlib           # result figures
+lxml
+# optional, only for the classical-prosody comparison (pipeline/eval/classical_*.py): camel-tools, bohour
 # LM-Polygraph: cloned to third_party/lm-polygraph and installed with `pip install --no-deps ./third_party/lm-polygraph` plus openai pandas requests datasets nltk sentence-transformers diskcache spacy boostedprob rouge-score sacrebleu bert-score omegaconf (the full pin set stalls the resolver)
 anthropic  # hosted LLM baseline rows (pipeline/eval/llm_baseline.py)

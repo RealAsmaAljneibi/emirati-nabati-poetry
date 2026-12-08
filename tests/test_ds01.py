@@ -300,6 +300,7 @@ def test_addressed_poems_open_a_mushakah_and_expect_an_answer():
         assert r["reply_to_poem_id"] == "" and r["addressee"] != r["poet"]
 
 
+@pytest.mark.skipif(not DIALOGUE.exists(), reason="run `make dialogue` first")
 def test_dialogue_links_are_consistent():
     import csv
     rows = list(csv.DictReader(open(DIALOGUE, encoding="utf-8")))
