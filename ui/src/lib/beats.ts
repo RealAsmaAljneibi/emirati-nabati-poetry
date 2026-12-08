@@ -50,9 +50,10 @@ export function playBeats(beats: Beat[], onBeat?: (i: number | null) => void): (
     const gain = c.createGain();
     const at = t0 + times[i];
     const dur = b === "short" ? 0.12 : 0.34;
-    osc.type = b === "short" ? "triangle" : "sine";
-    osc.frequency.setValueAtTime(b === "short" ? 880 : 150, at);
-    if (b === "long") osc.frequency.exponentialRampToValueAtTime(95, at + dur);
+    // Both beats stay above ~250 Hz so laptop and phone speakers play them; the long beat is lower and longer.
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(b === "short" ? 880 : 330, at);
+    if (b === "long") osc.frequency.exponentialRampToValueAtTime(262, at + dur);
     gain.gain.setValueAtTime(0.0001, at);
     gain.gain.exponentialRampToValueAtTime(b === "short" ? 0.35 : 0.6, at + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
