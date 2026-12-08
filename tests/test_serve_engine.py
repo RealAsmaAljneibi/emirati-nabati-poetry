@@ -17,7 +17,7 @@ import serve_engine as S  # noqa: E402
 ROWS = [json.loads(l) for l in open(os.path.join(ROOT, "tests", "fixtures", "bn_notes_examples.jsonl"), encoding="utf-8")]
 TEXT = f"{ROWS[0]['raw_text']}   {ROWS[1]['raw_text']}\n{ROWS[2]['raw_text']}   {ROWS[3]['raw_text']}"
 UI = "http://localhost:5173"
-ADAPTER_PATHS = {"/segment", "/rhythm", "/rhyme", "/normalise", "/pronounce", "/retrieve"}   # ui/src/engine/httpAdapter.ts
+ADAPTER_PATHS = {"/segment", "/rhythm", "/rhyme", "/normalise", "/pronounce", "/retrieve", "/poem", "/feedback", "/example"}   # ui/src/engine/httpAdapter.ts
 MODEL = os.path.exists(os.path.join(S.ADAPTER, "adapter_config.json"))
 CORPUS = os.path.exists(os.path.join(ROOT, "data", "ds01", "export", "poems.jsonl"))
 
@@ -78,10 +78,12 @@ def test_without_the_model_unmarked_text_is_refused(url):
 
 
 @pytest.mark.skipif(not CORPUS, reason="DS01 export not present")
-def test_retrieve_returns_ids_never_text(url):
+def test_retrieve_returns_poem_cards(url):
+    # the lookup shows the poem from the local, git-ignored corpus; the server listens on 127.0.0.1 only (RIGHTS.md)
     r, _ = post(url, "/retrieve", {"query": ROWS[0]["raw_text"], "method": "bm25"})
     assert r["status"] == "ok"
-    assert all(set(h) == {"corpusId", "poet", "sourceId", "score", "method"} for h in r["data"]["hits"])
+    card = {"corpusId", "poet", "sourceId", "score", "method", "title", "sourceRef", "nAbyat", "firstBayt", "related", "story"}
+    assert all(set(h) == card for h in r["data"]["hits"])
 
 
 def test_errors_never_echo_the_text(url):

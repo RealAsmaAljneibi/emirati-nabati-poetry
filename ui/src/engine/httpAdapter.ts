@@ -28,4 +28,7 @@ export const httpAdapter: EngineAdapter = {
   normalise: (text) => post("/normalise", { text }),
   pronounce: (text) => post("/pronounce", { text }),
   retrieve: (query, method) => post("/retrieve", { query, method }),
+  poem: (id) => post("/poem", { id }),
+  feedback: (original, model, edited) => post("/feedback", { original, model, edited }),
+  example: () => post("/example", { seed: Math.floor(Math.random() * 1e9) }),
 };

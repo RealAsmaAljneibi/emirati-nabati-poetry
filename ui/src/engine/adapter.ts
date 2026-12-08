@@ -2,6 +2,9 @@ import type {
   EngineResponse,
   RetrieveMethod,
   NormaliseResult,
+  ExampleResult,
+  FeedbackResult,
+  PoemResult,
   PronounceResult,
   RetrieveResult,
   RhymeResult,
@@ -17,4 +20,8 @@ export interface EngineAdapter {
   normalise(text: string): Promise<EngineResponse<NormaliseResult>>;
   pronounce(text: string): Promise<EngineResponse<PronounceResult>>;
   retrieve(query: string, method: RetrieveMethod): Promise<EngineResponse<RetrieveResult>>;
+  poem(id: string): Promise<EngineResponse<PoemResult>>;
+  /** Saves a user-confirmed reading for the next training run; never changes a dataset. */
+  feedback(original: string, model: string, edited: string): Promise<EngineResponse<FeedbackResult>>;
+  example(): Promise<EngineResponse<ExampleResult>>;
 }

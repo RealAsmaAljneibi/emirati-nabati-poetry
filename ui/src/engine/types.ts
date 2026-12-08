@@ -73,7 +73,40 @@ export interface RetrieveResult {
     score: number;
     method: "bm25" | "embedding" | "rule";
     matchedSpan?: CharSpan;
+    /** Poem card, filled by the local engine: title, first verse line, linked poems and the book's story fields. */
+    title?: string;
+    sourceRef?: string;
+    nAbyat?: number;
+    firstBayt?: [string, string | null] | null;
+    related?: RelatedPoem[];
+    story?: PoemStory;
   }[];
+}
+
+export interface RelatedPoem {
+  corpusId: string;
+  title: string;
+  poet: string;
+  /** replies_to, emulates, follows_up; with "_by" when the other poem points at this one; same_exchange for one thread. */
+  relation: string;
+}
+
+export interface PoemStory {
+  exchange_type?: string;
+  relationship?: string;
+  addressee?: string;
+  section?: string;
+}
+
+export interface PoemResult {
+  corpusId: string;
+  poet: string;
+  title: string;
+  sourceRef: string;
+  nAbyat: number;
+  related: RelatedPoem[];
+  story: PoemStory;
+  abyat: [string, string | null][];
 }
 
 /** Reserved shape for explanations that will arrive from the backend. */
@@ -92,3 +125,17 @@ export type AnyResult =
   | { kind: "normalise"; data: NormaliseResult }
   | { kind: "pronounce"; data: PronounceResult }
   | { kind: "retrieve"; data: RetrieveResult };
+
+export interface FeedbackResult {
+  saved: number;
+  changed: number;
+  total: number;
+}
+
+/** A real poem from the local corpus for the guide's example buttons; the interface source holds no verse. */
+export interface ExampleResult {
+  corpusId: string;
+  paragraph: string;
+  line: string;
+  query: string;
+}

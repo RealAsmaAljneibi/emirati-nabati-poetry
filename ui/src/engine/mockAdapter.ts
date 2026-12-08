@@ -10,4 +10,7 @@ export const mockAdapter: EngineAdapter = {
   normalise: notConnected,
   pronounce: notConnected,
   retrieve: notConnected,
+  poem: notConnected,
+  feedback: notConnected,
+  example: notConnected,
 };

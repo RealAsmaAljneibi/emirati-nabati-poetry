@@ -56,6 +56,11 @@ serve:
 ui-live:
 	cd ui && VITE_ENGINE_URL=http://127.0.0.1:8765 npm run dev
 
+# Retrain the reading model with the readings users confirmed in the interface (data/feedback/; test lines are dropped).
+.PHONY: train-with-corrections
+train-with-corrections:
+	$(PY) pipeline/train_reading_model.py --force --with-corrections
+
 # JSONL exports numbered as in Emirati_Poetry_Datasets_Spec3.xlsx: DS01 poems/hemistichs/id_map, DS12 segmentation.
 # Mashtour re-split of an existing DS01 workbook (owner, 30 Oct 2026): apply-mashtour; `extract` does it on a full run.
 .PHONY: ds01-export ds12-segmentation apply-mashtour
